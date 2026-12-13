@@ -1478,7 +1478,7 @@
                     if (baseUrl.startsWith('http')) {
                         return `${baseUrl}?room=${encodeURIComponent(roomCode)}#state=${encodeURIComponent(encoded)}`;
                     }
-                    return `${cleanBase}?url=${encodeURIComponent('https://example.com/94s-dice')}&text=${encodeURIComponent(`Join Master 94s Dice Game 🎲 — Room ${roomCode}`)}`;
+                    return `${cleanBase}?url=${encodeURIComponent('https://t.me/Mstersgamebot')}&text=${encodeURIComponent(`Join Master 94s Dice Game 🎲 — Room ${roomCode}`)}`;
                 } catch (_) {
                     return `Room ${roomCode} | State: ${encoded}`;
                 }
