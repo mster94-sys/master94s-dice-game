@@ -341,6 +341,14 @@
         .game-card.dice .game-go { background: linear-gradient(180deg, #5CF0FF 0%, var(--cyan) 100%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 4px 0 #0A93B0, 0 4px 0 3px var(--ink); }
         .game-card.roulette .game-go { background: linear-gradient(180deg, #FFE066 0%, var(--gold) 55%, var(--orange) 100%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), 0 4px 0 #B35A00, 0 4px 0 3px var(--ink); }
 
+        /* Black Alpha Kings Dice card: sunset purple with a gold rim, King bust thumbnail */
+        .game-card.kings { box-shadow: inset 0 0 0 3px var(--gold), inset 0 3px 0 rgba(255, 255, 255, 0.2), 0 7px 0 var(--ink), 0 14px 20px rgba(0, 0, 0, 0.32); }
+        .game-card.kings:active { box-shadow: inset 0 0 0 3px var(--gold), 0 1px 0 var(--ink); }
+        .game-card.kings .game-icon { background: radial-gradient(70% 70% at 50% 80%, #FF9A3C 0%, #C23A86 55%, #3C1A66 100%); overflow: hidden; padding: 0; }
+        .game-card.kings .game-icon img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 0; }
+        .game-card.kings .game-name { color: #FFD84D; }
+        .game-card.kings .game-go { background: linear-gradient(180deg, #FFE066 0%, var(--gold) 55%, var(--orange) 100%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), 0 4px 0 #B35A00, 0 4px 0 3px var(--ink); }
+
         .badge-18 {
             position: absolute;
             top: -12px;
@@ -515,6 +523,17 @@
                     <span class="game-info">
                         <span class="game-name">Master 94s Poppers Roulette</span>
                         <span class="game-tag">Spin, sniff, tribute. The wheel decides.</span>
+                    </span>
+                    <span class="game-go" aria-hidden="true">PLAY ▶</span>
+                </a>
+
+
+                <a class="game-card kings" id="card-kings" href="../kings-dice/">
+                    <span class="badge-18">NEW</span>
+                    <span class="game-icon" aria-hidden="true"><img src="../kings-dice/king-left.webp" alt="" decoding="async"></span>
+                    <span class="game-info">
+                        <span class="game-name">Black Alpha Kings Dice</span>
+                        <span class="game-tag">2–4 players. Roll against the Kings. Lose, and you pay.</span>
                     </span>
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
