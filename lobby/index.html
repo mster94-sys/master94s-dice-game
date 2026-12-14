@@ -279,9 +279,9 @@
         .game-card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
         .game-card.dice { --accent: var(--teal); }
         .game-card.roulette { --accent: var(--orange); }
-        .game-card.kings, .game-card.locked { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
-        .game-card.kings { --accent: var(--gold); background: var(--wood); padding: 14px 12px 14px 12px; }
-        .game-card.kings::before { content: ""; position: absolute; inset: 0; border-radius: 15px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 40%, rgba(0, 0, 0, 0.18)); pointer-events: none; }
+        .game-card.kings, .game-card.kingopoly, .game-card.locked { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
+        .game-card.kings, .game-card.kingopoly { --accent: var(--gold); background: var(--wood); padding: 14px 12px 14px 12px; }
+        .game-card.kings::before, .game-card.kingopoly::before { content: ""; position: absolute; inset: 0; border-radius: 15px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 40%, rgba(0, 0, 0, 0.18)); pointer-events: none; }
 
         .game-icon {
             flex: 0 0 auto;
@@ -297,8 +297,8 @@
         }
         .game-card.dice .game-icon { background: linear-gradient(180deg, #3FE0D0 0%, #12857A 100%); }
         .game-card.roulette .game-icon { background: linear-gradient(180deg, #FF9A3C 0%, #B23400 100%); }
-        .game-card.kings .game-icon { width: 72px; height: 72px; border-radius: 18px; background: radial-gradient(70% 70% at 50% 80%, #FF9A3C 0%, #C23A86 55%, #3C1A66 100%); }
-        .game-card.kings .game-icon img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+        .game-card.kings .game-icon, .game-card.kingopoly .game-icon { width: 72px; height: 72px; border-radius: 18px; background: radial-gradient(70% 70% at 50% 80%, #FF9A3C 0%, #C23A86 55%, #3C1A66 100%); }
+        .game-card.kings .game-icon img, .game-card.kingopoly .game-icon img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
         .game-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
         .game-name {
             font-family: var(--display);
@@ -314,9 +314,9 @@
         }
         .game-card.dice .game-name { color: #7CF2E4; }
         .game-card.roulette .game-name { color: #FFB347; }
-        .game-card.kings .game-name { color: #FFE04A; font-size: clamp(1.15rem, 6vw, 1.45rem); }
+        .game-card.kings .game-name, .game-card.kingopoly .game-name { color: #FFE04A; font-size: clamp(1.15rem, 6vw, 1.45rem); }
         .game-tag { font-size: clamp(0.72rem, 3.4vw, 0.84rem); font-weight: 800; line-height: 1.28; color: var(--text-dim); overflow-wrap: anywhere; }
-        .game-card.kings .game-tag { color: #FFF6E4; text-shadow: 0 1px 0 rgba(40, 16, 2, 0.6); }
+        .game-card.kings .game-tag, .game-card.kingopoly .game-tag { color: #FFF6E4; text-shadow: 0 1px 0 rgba(40, 16, 2, 0.6); }
         .game-go {
             position: relative;
             overflow: hidden;
@@ -338,7 +338,7 @@
         }
         .game-card.dice .game-go { background: var(--teal-grad); color: #062A26; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 4px 0 #0B5C55, 0 4px 0 3px var(--ink); }
         .game-card.roulette .game-go { background: var(--orange-grad); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #5A2404, 0 4px 0 3px var(--ink); }
-        .game-card.kings .game-go, .game-card.locked .game-go { align-self: center; padding-left: 12px; padding-right: 12px; }
+        .game-card.kings .game-go, .game-card.kingopoly .game-go, .game-card.locked .game-go { align-self: center; padding-left: 12px; padding-right: 12px; }
 
         .badge-18 {
             position: absolute;
@@ -435,8 +435,8 @@
             .main { padding-left: 10px; padding-right: 10px; gap: 14px; }
             .game-list { gap: 14px 9px; }
             .game-card { padding-left: 8px; padding-right: 8px; }
-            .game-card.kings { padding-left: 9px; padding-right: 9px; gap: 9px; }
-            .game-card.kings .game-icon { width: 60px; height: 60px; }
+            .game-card.kings, .game-card.kingopoly { padding-left: 9px; padding-right: 9px; gap: 9px; }
+            .game-card.kings .game-icon, .game-card.kingopoly .game-icon { width: 60px; height: 60px; }
             .pay-btn { font-size: 0.88rem; padding: 6px 6px; }
             .tribute-card { padding-left: 8px; padding-right: 8px; }
             .rule { padding: 9px 16px 10px 13px; }
@@ -519,6 +519,7 @@
         .game-card.locked .game-go::after { animation: none; opacity: 0; }
         .game-card.roulette .game-go::after { animation-delay: 0.9s; }
         .game-card.kings .game-go::after { animation-delay: 1.8s; }
+        .game-card.kingopoly .game-go::after { animation-delay: 2.6s; }
         @keyframes btnSweep { 0%, 60% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
         .badge-18 { animation: badgeWiggle 3s ease-in-out infinite; }
         @keyframes badgeWiggle { 0%, 80%, 100% { rotate: 0deg; } 85% { rotate: -5deg; } 90% { rotate: 5deg; } 95% { rotate: -3deg; } }
@@ -527,9 +528,10 @@
         .hero { animation: riseIn 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) 0.05s backwards; }
         .game-card { animation: riseIn 0.5s cubic-bezier(0.22, 1.3, 0.36, 1) backwards; }
         .game-card.kings { animation-delay: 0.12s; }
+        .game-card.kingopoly { animation-delay: 0.3s; }
         .game-card.dice { animation-delay: 0.19s; }
         .game-card.roulette { animation-delay: 0.26s; }
-        .game-card.locked { animation-delay: 0.33s; }
+        .game-card.locked { animation-delay: 0.37s; }
         .tribute-card { animation: riseIn 0.5s cubic-bezier(0.22, 1.3, 0.36, 1) 0.4s backwards; }
         @keyframes riseIn { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
         .top-hud .kt-line { animation: titleDrop 0.6s cubic-bezier(0.34, 1.6, 0.5, 1) backwards; }
@@ -589,7 +591,7 @@
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card dice" id="card-dice" href="../?v=1797265135">
+                <a class="game-card dice" id="card-dice" href="../?v=1797269103">
                     <span class="game-icon" aria-hidden="true">🎲</span>
                     <span class="game-info">
                         <span class="game-name">Master 94s Dice Game</span>
@@ -598,12 +600,22 @@
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card roulette" id="card-roulette" href="../poppers-roulette/?v=1797265135">
+                <a class="game-card roulette" id="card-roulette" href="../poppers-roulette/?v=1797269103">
                     <span class="badge-18">18+</span>
                     <span class="game-icon" aria-hidden="true">🎡</span>
                     <span class="game-info">
                         <span class="game-name">Master 94s Poppers Roulette</span>
                         <span class="game-tag">Spin, sniff, tribute. The wheel decides.</span>
+                    </span>
+                    <span class="game-go" aria-hidden="true">PLAY ▶</span>
+                </a>
+
+                <a class="game-card kingopoly" id="card-kingopoly" href="../kingopoly/?v=1797269103">
+                    <span class="badge-18 new">NEW</span>
+                    <span class="game-icon" aria-hidden="true"><img src="king-host.webp" alt="" decoding="async"></span>
+                    <span class="game-info">
+                        <span class="game-name">KINGOPOLY</span>
+                        <span class="game-tag">Roll around the King's board. Land, lose, and pay up.</span>
                     </span>
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
