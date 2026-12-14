@@ -324,6 +324,11 @@
 
         .timer-card { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
         .timer-card.sniff { border-color: rgba(34, 211, 238, 0.4); }
+        .timer-card.hold { border-color: rgba(251, 191, 36, 0.5); background: linear-gradient(180deg, rgba(251, 191, 36, 0.09), rgba(255, 255, 255, 0.03)); }
+        .timer-card.exhale { border-color: rgba(34, 211, 238, 0.45); background: linear-gradient(180deg, rgba(34, 211, 238, 0.09), rgba(255, 255, 255, 0.03)); }
+        .phase-title { font-size: clamp(1.35rem, 8vw, 1.8rem); font-weight: 800; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; }
+        .timer-card.hold .phase-title { color: #FBBF24; }
+        .timer-card.exhale .phase-title { color: var(--cyan); }
         .timer-card.cool { border-color: rgba(52, 211, 153, 0.4); background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), rgba(255, 255, 255, 0.03)); }
         .timer-title { font-size: clamp(0.95rem, 4.6vw, 1.15rem); font-weight: 800; line-height: 1.3; }
         .ring-wrap { position: relative; width: clamp(130px, 44vw, 170px); aspect-ratio: 1 / 1; }
@@ -457,8 +462,24 @@
                     </svg>
                     <div class="ring-label"><span class="ring-num" id="sniff-num">10</span><span class="ring-unit">seconds</span></div>
                 </div>
-                <div class="timer-sub">Stay seated. Breathe normally when it ends.</div>
+                <div class="timer-sub">Stay seated. When it ends: hold, then exhale.</div>
                 <button type="button" class="ghost-btn danger" id="stop-btn">Stop now (dizzy)</button>
+            </section>
+
+            <section class="card timer-card hold" id="phase-card" hidden aria-live="polite">
+                <div class="phase-title" id="phase-title">Hold 🫁</div>
+                <div class="ring-wrap">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="gHold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBBF24"/><stop offset="1" stop-color="#F472B6"/></linearGradient>
+                            <linearGradient id="gExh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#34D399"/></linearGradient>
+                        </defs>
+                        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                        <circle class="ring-fg" id="phase-ring" cx="60" cy="60" r="52" stroke="url(#gHold)"/>
+                    </svg>
+                    <div class="ring-label"><span class="ring-num" id="phase-num">5</span><span class="ring-unit">seconds</span></div>
+                </div>
+                <div class="timer-sub" id="phase-sub"></div>
             </section>
 
             <section class="card timer-card cool" id="cool-card" hidden aria-live="polite">
@@ -469,7 +490,7 @@
                         <circle class="ring-bg" cx="60" cy="60" r="52"/>
                         <circle class="ring-fg" id="cool-ring" cx="60" cy="60" r="52" stroke="url(#gCool)"/>
                     </svg>
-                    <div class="ring-label"><span class="ring-num" id="cool-num">30</span><span class="ring-unit">seconds</span></div>
+                    <div class="ring-label"><span class="ring-num" id="cool-num">15</span><span class="ring-unit">seconds</span></div>
                 </div>
                 <div class="timer-sub">Cooldown. Next spin unlocks when the ring is empty.</div>
             </section>
@@ -499,7 +520,11 @@
             <h2 class="sheet-heading">Master 94s Poppers Roulette 🎡 — Rules</h2>
             <div class="rule-box">
                 <h3>SPIN → SNIFF → BREATHE</h3>
-                <p>Spin the wheel. Whatever it lands on is your <strong>sniff time</strong> and the <strong>tribute</strong> you owe. Hit <strong>Start sniff</strong> for the countdown, then <strong>Breathe 🌬️</strong> for at least 30 seconds before the next spin.</p>
+                <p>Spin the wheel. Whatever it lands on is your <strong>sniff time</strong> and the <strong>tribute</strong> you owe. Hit <strong>Start sniff</strong> for the countdown, then a guided <strong>Hold 🫁</strong> and <strong>Exhale 😮‍💨</strong>, then <strong>Breathe 🌬️</strong> for <span id="rules-cool">15</span> seconds before the next spin.</p>
+            </div>
+            <div class="rule-box">
+                <h3>HOLD &amp; EXHALE</h3>
+                <p id="rules-flow"></p>
             </div>
             <div class="rule-box safe">
                 <h3>HOUSE RULE</h3>
@@ -527,7 +552,10 @@
            EDITABLE SETTINGS — change these to tune the game
            ===================================================================== */
         const MAX_SECONDS = 15;        // hard cap: no sniff is ever longer than this
-        const COOLDOWN_SECONDS = 30;   // mandatory Breathe time after a sniff (never below 30)
+        const COOLDOWN_SECONDS = 15;   // mandatory Breathe time after the exhale (never below 15, not skippable)
+        const HOLD_MIN = 2;            // HOLD after a sniff: shortest hold (given to the LONGEST sniff). Never below 2
+        const HOLD_MAX = 7;            // longest hold (given to the SHORTEST sniff). Never above 7
+        const EXHALE_SECONDS = 5;      // guided exhale after the hold (fixed)
 
         // Payment / contact links. role: 'primary' | 'secondary' = tribute buttons, 'contact' = rules + footer.
         const PAYMENT_LINKS = [
@@ -554,13 +582,23 @@
         const MUTE_KEY = 'm94_poppers_mute';
         /* ===================================================================== */
 
-        const COOL_MS = Math.max(30, COOLDOWN_SECONDS) * 1000;
+        const COOL_MS = Math.max(15, COOLDOWN_SECONDS) * 1000;
+        const EXHALE_MS = Math.max(1, EXHALE_SECONDS) * 1000;
+        const HOLD_LO = Math.max(2, HOLD_MIN), HOLD_HI = Math.min(7, Math.max(HOLD_LO, HOLD_MAX));
         const slices = SLICES.map(s => ({
             ...s,
             secs: s.rest ? 0 : Math.min(MAX_SECONDS, Math.max(1, Math.floor(s.secs))),
             usd: Math.max(0, Math.round(s.usd))
         }));
         const N = slices.length;
+        const SNIFF_SECS = slices.filter(x => !x.rest).map(x => x.secs);
+        const SNIFF_MIN = Math.min(...SNIFF_SECS), SNIFF_MAX = Math.max(...SNIFF_SECS);
+        /* HOLD is inverse to sniff length: shortest slice -> HOLD_MAX, longest slice -> HOLD_MIN (linear, rounded, clamped). */
+        function holdFor(secs) {
+            if (!(SNIFF_MAX > SNIFF_MIN)) return HOLD_HI;
+            const f = (Math.max(SNIFF_MIN, Math.min(SNIFF_MAX, secs)) - SNIFF_MIN) / (SNIFF_MAX - SNIFF_MIN);
+            return Math.max(HOLD_LO, Math.min(HOLD_HI, Math.round(HOLD_HI - f * (HOLD_HI - HOLD_LO))));
+        }
         const SEG = (Math.PI * 2) / N;
         const TAU = Math.PI * 2;
         const mod = (a, n) => ((a % n) + n) % n;
@@ -602,7 +640,7 @@
                 }
             } catch (_) {}
             try {
-                if (typeof navigator.vibrate === 'function') navigator.vibrate(kind === 'heavy' || kind === 'success' ? [25, 25, 50] : (kind === 'select' ? 6 : 14));
+                if (typeof navigator.vibrate === 'function' && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(kind === 'heavy' || kind === 'success' ? [25, 25, 50] : (kind === 'select' ? 6 : 14));
             } catch (_) {}
         }
 
@@ -621,9 +659,9 @@
         try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (_) {}
         let audioCtx = null;
         function beep(freq, dur, vol, type) {
-            if (muted) return;
+            if (muted || document.hidden || !Music.gestured) return;
             try {
-                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                audioCtx = audioCtx || Music.ac || new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
                 const o = audioCtx.createOscillator(), g = audioCtx.createGain();
                 o.type = type || 'sine'; o.frequency.value = freq;
@@ -634,8 +672,283 @@
             } catch (_) {}
         }
 
+
+        /* ---------------- Music: procedural Web Audio (no audio files) ----------------
+           Calm dark ambient bed (detuned pads, sub drone, airy noise, sparse bells). During a sniff the
+           intensity climbs every second (heartbeat, pulses, filter, riser, layers), holds suspended
+           during HOLD, releases in EXHALE and settles into an extra-calm bed for the Breathe cooldown.
+           Everything is scheduled on the AudioContext clock with a lookahead scheduler. */
+        const MUSIC = (() => {
+            const LOOK = 0.25, DT = 0.1, CHORD_LEN = 10;
+            const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+            const CHORDS = [
+                { pad: [45, 52, 55, 59], sub: 33, bells: [69, 72, 76, 79] },  // Am9
+                { pad: [41, 48, 52, 57], sub: 29, bells: [65, 69, 72, 76] },  // Fmaj7
+                { pad: [50, 53, 57, 64], sub: 38, bells: [62, 69, 74, 77] },  // Dm9
+                { pad: [43, 50, 55, 59], sub: 31, bells: [67, 71, 74, 79] }   // G
+            ];
+            const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+            const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
+            /* Which musical mode is playing at wall time w (ms), given a timeline T (ms). Pure. */
+            function modeAtWall(w, T) {
+                const amb = { mode: 'amb', lev: 0, u: 0, k: 0, tickW: null, startW: null };
+                if (!T) return amb;
+                if (T.sniffEnd > T.sniffStart && w >= T.sniffStart && w < T.sniffEnd) {
+                    const total = Math.max(1, T.total);
+                    const k = Math.max(0, Math.min(total - 1, Math.floor((w - T.sniffStart) / 1000)));
+                    const stepped = (k + 1) / total, cont = clamp01((w - T.sniffStart) / (total * 1000));
+                    const lev = Math.min(1, 0.15 + 0.85 * (0.7 * stepped + 0.3 * cont));
+                    return { mode: 'sniff', lev, u: cont, k, tickW: k + 1 < total ? T.sniffStart + (k + 1) * 1000 : null, startW: T.sniffStart };
+                }
+                if (T.holdEnd > T.sniffEnd && w >= T.sniffEnd && w < T.holdEnd) {
+                    const k = Math.floor((w - T.sniffEnd) / 1000), nt = T.sniffEnd + (k + 1) * 1000;
+                    return { mode: 'hold', lev: 1, u: clamp01((w - T.sniffEnd) / (T.holdEnd - T.sniffEnd)), k, tickW: nt < T.holdEnd ? nt : null, startW: T.sniffEnd };
+                }
+                if (T.exEnd > T.holdEnd && w >= T.holdEnd && w < T.exEnd) return { mode: 'exhale', lev: 1 - clamp01((w - T.holdEnd) / (T.exEnd - T.holdEnd)), u: clamp01((w - T.holdEnd) / (T.exEnd - T.holdEnd)), k: 0, tickW: null, startW: T.holdEnd };
+                if (T.coolEnd > T.exEnd && w >= T.exEnd && w < T.coolEnd) return { mode: 'cool', lev: 0, u: clamp01((w - T.exEnd) / (T.coolEnd - T.exEnd)), k: 0, tickW: null, startW: T.exEnd };
+                return amb;
+            }
+
+            /* Sound parameters for a mode. Pure, so tests can read them without audio. */
+            function paramsFor(m, tc, spinning) {
+                const l = m.lev;
+                const P = { mode: m.mode, lev: l, padGain: 0.28, padCut: 700, detune: 0, subGain: 0.28, noiseGain: 0.05, noiseFreq: 1800, riserGain: 0, riserFreq: 200, upperGain: 0, heartBpm: 0, pulseRate: 0, pulseGain: 0, master: 0.7, bellRate: 0.22, sparkRate: 0 };
+                const slowA = Math.sin(tc * 2 * Math.PI / 11), slowB = Math.sin(tc * 2 * Math.PI / 7 + 1);
+                if (m.mode === 'sniff') {
+                    P.padGain = 0.28 + 0.4 * l; P.padCut = 600 * Math.pow(10, l); P.detune = 350 * l;
+                    P.subGain = 0.28 + 0.55 * l; P.noiseGain = 0.05 + 0.3 * l; P.noiseFreq = 1800 + 5000 * l;
+                    P.riserGain = 0.22 * Math.pow(l, 1.5); P.riserFreq = 200 * Math.pow(8, l);
+                    P.upperGain = 0.18 * Math.max(0, (l - 0.5) * 2);
+                    P.heartBpm = 52 + 100 * l; P.pulseRate = 2 + 10 * l; P.pulseGain = 0.04 + 0.1 * l;
+                    P.master = 0.7 + 0.45 * l; P.bellRate = 0.08 * (1 - l);
+                } else if (m.mode === 'hold') {
+                    P.padGain = 0.2; P.padCut = 3500; P.detune = 350; P.subGain = 0.08; P.noiseGain = 0.05; P.noiseFreq = 6500;
+                    P.riserGain = 0.07; P.riserFreq = 1600; P.upperGain = 0.09; P.master = 0.55; P.bellRate = 0;
+                } else if (m.mode === 'exhale') {
+                    const u = m.u, e = 1 - u;
+                    P.padGain = 0.28 + 0.3 * e; P.padCut = 700 * Math.pow(8, e * e) * (1 + 0.1 * slowA); P.detune = 350 * e * e;
+                    P.subGain = 0.6 * e + 0.28 * u; P.noiseGain = 0.25 * e * e + 0.05 * u; P.noiseFreq = 1800 + 3500 * e;
+                    P.upperGain = 0.1 * e * e; P.master = 1.0 - 0.3 * u; P.bellRate = 0.3 * u;
+                } else if (m.mode === 'cool') {
+                    const br = Math.sin(tc * 2 * Math.PI / 8);   // slow 8s breathing swell
+                    P.padGain = 0.22 * (0.88 + 0.12 * br); P.padCut = 460 * (1 + 0.12 * br); P.subGain = 0.2; P.noiseGain = 0.03; P.noiseFreq = 1200;
+                    P.master = 0.55; P.bellRate = 0.1;
+                } else {
+                    P.padCut = 700 * (1 + 0.25 * slowA); P.noiseFreq = 1800 * (1 + 0.35 * slowB);
+                    if (spinning) { P.sparkRate = 7; P.noiseGain = 0.08; P.padCut = 1100; }
+                }
+                return P;
+            }
+
+            function createEngine(ac, prov, seed) {
+                const rnd = rng(seed || 7);
+                const stats = { ctl: 0, kick: 0, pulse: 0, arp: 0, tick: 0, bell: 0, spark: 0, release: 0 };
+                const eng = { stats, last: null, lastMode: null, active: false };
+                const gain = (v) => { const g = ac.createGain(); g.gain.value = v; return g; };
+                const fade = gain(0), mix = gain(0.8);
+                const comp = ac.createDynamicsCompressor();
+                comp.threshold.value = -18; comp.knee.value = 14; comp.ratio.value = 3.5; comp.attack.value = 0.01; comp.release.value = 0.3;
+                mix.connect(fade); fade.connect(comp); comp.connect(ac.destination);
+
+                const len = Math.floor(ac.sampleRate * 2.6), ir = ac.createBuffer(2, len, ac.sampleRate);
+                for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
+                const verb = ac.createConvolver(); verb.buffer = ir;
+                const verbIn = gain(1), verbOut = gain(0.55);
+                verbIn.connect(verb); verb.connect(verbOut); verbOut.connect(mix);
+                const feed = (node, send) => { node.connect(mix); if (send > 0) { const g = gain(send); node.connect(g); g.connect(verbIn); } };
+
+                const nlen = ac.sampleRate * 2, noiseBuf = ac.createBuffer(1, nlen, ac.sampleRate), nd = noiseBuf.getChannelData(0);
+                for (let i = 0; i < nlen; i++) nd[i] = rnd() * 2 - 1;
+
+                const osc = (type, f, dest, v) => { const o = ac.createOscillator(), g = gain(v); o.type = type; o.frequency.value = f; o.connect(g); g.connect(dest); o.start(); return o; };
+                // detuned pad
+                const padF = ac.createBiquadFilter(); padF.type = 'lowpass'; padF.Q.value = 0.7; padF.frequency.value = 700;
+                const padG = gain(0.5); padF.connect(padG); feed(padG, 0.5);
+                const pads = [], basePitch = [];
+                CHORDS[0].pad.forEach((n, i) => [-9, 8].forEach((d, j) => { const o = osc(j ? 'triangle' : 'sawtooth', mtof(n), padF, 0.09); o.detune.value = d; pads.push({ o, i, d }); }));
+                // sub drone
+                const subG = gain(0.45); feed(subG, 0.05);
+                const sub1 = osc('sine', mtof(CHORDS[0].sub), subG, 1), sub2 = osc('sine', mtof(CHORDS[0].sub + 12), subG, 0.22);
+                // upper dissonant layer (only heard at high intensity)
+                const upG = gain(0); feed(upG, 0.6);
+                const ups = [osc('triangle', mtof(CHORDS[0].pad[3] + 12), upG, 0.5), osc('triangle', mtof(CHORDS[0].pad[1] + 25), upG, 0.4)];
+                // airy noise
+                const nz = ac.createBufferSource(); nz.buffer = noiseBuf; nz.loop = true;
+                const nbp = ac.createBiquadFilter(); nbp.type = 'bandpass'; nbp.Q.value = 0.9; nbp.frequency.value = 1800;
+                const noiseG = gain(0.05); nz.connect(nbp); nbp.connect(noiseG); feed(noiseG, 0.4); nz.start();
+                // riser
+                const riseF = ac.createBiquadFilter(); riseF.type = 'lowpass'; riseF.frequency.value = 3500;
+                const riseG = gain(0); riseF.connect(riseG); feed(riseG, 0.5);
+                const riser = osc('triangle', 200, riseF, 1);
+
+                // one-shots
+                const env = (g, t, vol, atk, end) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(0.0008, t + end); };
+                const kick = (t, vol) => { const o = ac.createOscillator(), g = gain(0); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13); env(g, t, vol, 0.004, 0.34); o.connect(g); g.connect(mix); o.start(t); o.stop(t + 0.36); };
+                const hat = (t, vol) => { const s = ac.createBufferSource(); s.buffer = noiseBuf; const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000; const g = gain(0); env(g, t, vol, 0.002, 0.05); s.connect(hp); hp.connect(g); g.connect(mix); s.start(t, rnd() * 1.5, 0.07); };
+                const pluck = (t, f, vol, send) => { const o = ac.createOscillator(), o2 = ac.createOscillator(), g = gain(0); o.frequency.value = f; o2.frequency.value = f * 2; o2.type = 'triangle'; env(g, t, vol, 0.004, 0.45); o.connect(g); o2.connect(g); feed(g, send); o.start(t); o2.start(t); o.stop(t + 0.5); o2.stop(t + 0.5); };
+                const bell = (t, midi, vol) => { const f = mtof(midi); [[1, 1], [2.76, 0.35], [5.4, 0.12]].forEach(([r, a]) => { const o = ac.createOscillator(), g = gain(0); o.frequency.value = f * r; env(g, t, vol * a, 0.006, 3.2); o.connect(g); feed(g, 0.9); o.start(t); o.stop(t + 3.3); }); stats.bell++; };
+                const blip = (t, lev, soft) => { const o = ac.createOscillator(), g = gain(0); o.frequency.value = (soft ? 700 : 1000) + lev * 1400; env(g, t, 0.045 * (soft ? 0.6 : 1) * (0.7 + 0.5 * lev), 0.003, 0.07); o.connect(g); g.connect(mix); o.start(t); o.stop(t + 0.09); stats.tick++; };
+                const chordAt = (t) => CHORDS[Math.floor(t / CHORD_LEN) % CHORDS.length];
+                const release = (t) => {
+                    const o = ac.createOscillator(), g = gain(0);
+                    o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(26, t + 1.3); env(g, t, 0.6, 0.006, 1.8); o.connect(g); g.connect(mix); o.start(t); o.stop(t + 1.9);
+                    const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(5000, t); lp.frequency.exponentialRampToValueAtTime(260, t + 2.2);
+                    const ng = gain(0); env(ng, t, 0.32, 0.008, 2.4); s.connect(lp); lp.connect(ng); feed(ng, 0.5); s.start(t); s.stop(t + 2.5);
+                    const c = chordAt(t); [0, 1, 2].forEach((i) => bell(t + i * 0.06, c.bells[i] + 12, 0.06));
+                    stats.release++;
+                };
+
+                // parameter automation (linear ramps on the audio clock, anchored after any gap)
+                const lastV = new Map(); let anchor = true, nextCtl = -1, chordIdx = -1;
+                const ramp = (p, v, t0, t1) => { if (anchor) { p.cancelScheduledValues(t0); p.setValueAtTime(lastV.has(p) ? lastV.get(p) : v, t0); } p.linearRampToValueAtTime(v, t1); lastV.set(p, v); };
+                let nextBeat = -1, nextPulse = -1, nextBell = -1, nextSpark = -1, lastTick = -1e9, arpI = 0;
+
+                function ctlStep(ct) {
+                    const t1 = ct + DT;
+                    const m0 = prov.at(ct), m1 = prov.at(t1);
+                    const P = paramsFor(m1, t1, m1.spinning);
+                    ramp(padF.frequency, P.padCut, ct, t1); ramp(padG.gain, P.padGain, ct, t1);
+                    pads.forEach((p) => ramp(p.o.detune, p.d + P.detune, ct, t1));
+                    ups.forEach((o) => ramp(o.detune, P.detune, ct, t1));
+                    ramp(subG.gain, P.subGain, ct, t1); ramp(upG.gain, P.upperGain, ct, t1);
+                    ramp(nbp.frequency, P.noiseFreq, ct, t1); ramp(noiseG.gain, P.noiseGain, ct, t1);
+                    ramp(riser.frequency, P.riserFreq, ct, t1); ramp(riseG.gain, P.riserGain, ct, t1);
+                    ramp(mix.gain, P.master, ct, t1);
+                    anchor = false;
+                    // slow chord glide
+                    const ci = Math.floor(t1 / CHORD_LEN) % CHORDS.length;
+                    if (ci !== chordIdx) {
+                        const first = chordIdx < 0; chordIdx = ci; const c = CHORDS[ci];
+                        const setF = (p, f) => { if (first) p.setValueAtTime(f, ct); else p.setTargetAtTime(f, ct, 1.2); };
+                        pads.forEach((p) => setF(p.o.frequency, mtof(c.pad[p.i])));
+                        setF(sub1.frequency, mtof(c.sub)); setF(sub2.frequency, mtof(c.sub + 12));
+                        setF(ups[0].frequency, mtof(c.pad[3] + 12)); setF(ups[1].frequency, mtof(c.pad[1] + 25));
+                    }
+                    const chord = CHORDS[ci];
+                    // mode entry accents
+                    if (m1.mode !== eng.lastMode) {
+                        const tt = Math.max(ct, m1.modeStart);
+                        if (eng.lastMode !== null || m1.modeStart >= ct - 0.3) {
+                            if (m1.mode === 'exhale') release(tt);
+                            else if (m1.mode === 'hold') blip(tt, 1, true);
+                            else if (m1.mode === 'sniff') blip(tt, m1.lev, false);
+                            else if (m1.mode === 'cool') bell(tt, chord.bells[0] - 12, 0.05);
+                        }
+                        eng.lastMode = m1.mode;
+                    }
+                    // per-second tick
+                    if (m0.tickAt != null && m0.tickAt <= t1 && m0.tickAt - lastTick > 0.4) {
+                        lastTick = m0.tickAt; blip(Math.max(ct, m0.tickAt), m0.lev, m0.mode === 'hold');
+                    }
+                    // heartbeat (lub-dub) that speeds up
+                    if (P.heartBpm > 0) {
+                        if (nextBeat < 0) nextBeat = Math.max(ct, m1.modeStart);
+                        if (nextBeat < ct - 0.05) nextBeat = ct;
+                        const iv = 60 / P.heartBpm;
+                        while (nextBeat < t1) { kick(nextBeat, 0.55 + 0.35 * P.lev); kick(nextBeat + Math.min(0.28, iv * 0.3), 0.33 + 0.2 * P.lev); stats.kick++; nextBeat += iv; }
+                    } else nextBeat = -1;
+                    // pulses: hats, then an arpeggio at higher intensity
+                    if (P.pulseRate > 0) {
+                        if (nextPulse < 0) nextPulse = Math.max(ct, m1.modeStart);
+                        if (nextPulse < ct - 0.05) nextPulse = ct;
+                        const iv = 1 / P.pulseRate;
+                        while (nextPulse < t1) {
+                            stats.pulse++;
+                            if (P.lev >= 0.2) hat(nextPulse, P.pulseGain);
+                            if (P.lev >= 0.5) { pluck(nextPulse, mtof(chord.bells[arpI++ % 4] + (P.lev > 0.8 ? 12 : 0)), 0.03 + 0.05 * P.lev, 0.3); stats.arp++; }
+                            nextPulse += iv;
+                        }
+                    } else nextPulse = -1;
+                    // sparse soft bells
+                    if (P.bellRate > 0) {
+                        if (nextBell < 0) nextBell = ct + 1 + rnd() * 2;
+                        while (nextBell < t1) { if (nextBell >= ct - 0.05) bell(Math.max(ct, nextBell), chord.bells[Math.floor(rnd() * 4)] + (rnd() < 0.5 ? 0 : 12), 0.045); nextBell += (0.5 + rnd()) / P.bellRate; }
+                    } else nextBell = -1;
+                    // light shimmer while the wheel spins
+                    if (P.sparkRate > 0) {
+                        if (nextSpark < ct) nextSpark = ct;
+                        while (nextSpark < t1) { pluck(nextSpark, mtof(chord.bells[Math.floor(rnd() * 4)] + 24), 0.014, 0.8); stats.spark++; nextSpark += (0.5 + rnd()) / P.sparkRate; }
+                    } else nextSpark = -1;
+                    stats.ctl++;
+                    eng.last = { at: ct, m: m1, P };
+                }
+
+                eng.pump = () => {
+                    const now = ac.currentTime;
+                    if (nextCtl < 0 || nextCtl < now - 0.3) { nextCtl = now + 0.02; anchor = true; }
+                    const until = now + LOOK;
+                    while (nextCtl < until) { ctlStep(nextCtl); nextCtl += DT; }
+                };
+                eng.renderRange = (from, to) => { nextCtl = from; anchor = true; while (nextCtl < to) { ctlStep(nextCtl); nextCtl += DT; } };
+                eng.setActive = (on, instant) => {
+                    const now = ac.currentTime; eng.active = on;
+                    fade.gain.cancelScheduledValues(now); fade.gain.setValueAtTime(fade.gain.value, now);
+                    if (instant) fade.gain.setValueAtTime(on ? 0.6 : 0, now); else fade.gain.setTargetAtTime(on ? 0.6 : 0, now, on ? 0.7 : 0.04);
+                };
+                return eng;
+            }
+
+            /* Pairs a timeline with an audio clock. clk() => { c2w(ctxSeconds)->wallMs, w2c(wallMs)->ctxSeconds } */
+            function provider(getT, clk, spinningFn) {
+                return { at(t) {
+                    const k = clk(), m = modeAtWall(k.c2w(t), getT());
+                    return { mode: m.mode, lev: m.lev, u: m.u, tickAt: m.tickW == null ? null : k.w2c(m.tickW), modeStart: m.startW == null ? -1e9 : k.w2c(m.startW), spinning: !!(spinningFn && spinningFn()) };
+                } };
+            }
+            return { modeAtWall, paramsFor, createEngine, provider };
+        })();
+
+        const Music = { ac: null, eng: null, timer: null, gestured: false, failed: false, susT: null };
+        function liveTimeline() {
+            const s = state, EXm = EXHALE_SECONDS * 1000;
+            let sniffStart, sniffEnd, holdEnd, exEnd, coolEnd;
+            if (s.phase === 'sniff') {
+                sniffEnd = s.endsAt; sniffStart = sniffEnd - s.sniffTotal * 1000;
+                holdEnd = sniffEnd + holdFor(s.sniffTotal) * 1000; exEnd = holdEnd + EXm; coolEnd = exEnd + COOL_MS;
+            } else if (s.phase === 'hold') {
+                holdEnd = s.holdEnd; sniffEnd = holdEnd - s.holdTotal * 1000; sniffStart = sniffEnd - s.sniffTotal * 1000;
+                exEnd = holdEnd + EXm; coolEnd = exEnd + COOL_MS;
+            } else if (s.phase === 'exhale') {
+                exEnd = s.exhaleEnd; holdEnd = exEnd - EXm; sniffEnd = holdEnd; sniffStart = holdEnd; coolEnd = exEnd + COOL_MS;
+            } else if (s.phase === 'cooldown') {
+                coolEnd = s.coolEnd; exEnd = coolEnd - COOL_MS; holdEnd = exEnd - EXm; sniffEnd = holdEnd; sniffStart = holdEnd;
+            } else return null;
+            return { sniffStart, sniffEnd, holdEnd, exEnd, coolEnd, total: s.sniffTotal || 1 };
+        }
+        function musicPump() { if (Music.eng && !muted && !document.hidden) { try { Music.eng.pump(); } catch (_) {} } }
+        function musicStartPump() { if (!Music.timer) Music.timer = setInterval(musicPump, 40); }
+        function musicStopPump() { if (Music.timer) { clearInterval(Music.timer); Music.timer = null; } }
+        function musicEnsure() {
+            if (muted || Music.failed || document.hidden) return;
+            try {
+                if (!Music.ac) {
+                    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { Music.failed = true; return; }
+                    Music.ac = new AC();
+                    const ac = Music.ac;
+                    Music.eng = MUSIC.createEngine(ac, MUSIC.provider(liveTimeline, () => { const nc = ac.currentTime, nw = Date.now(); return { c2w: (t) => nw + (t - nc) * 1000, w2c: (w) => nc + (w - nw) / 1000 }; }, () => spinning));
+                    Music.eng.setActive(true);
+                } else if (!Music.eng.active) Music.eng.setActive(true);
+                if (Music.ac.state === 'suspended') Music.ac.resume();
+                musicStartPump();
+            } catch (_) { Music.failed = true; }
+        }
+        function musicGesture() { Music.gestured = true; if (!Music.ac || !Music.timer || (Music.ac && Music.ac.state === 'suspended')) musicEnsure(); }
+        function musicMuteChanged() {
+            if (muted) {
+                if (Music.eng) { Music.eng.setActive(false); musicStopPump(); clearTimeout(Music.susT); Music.susT = setTimeout(() => { if (muted && Music.ac && Music.ac.state === 'running') Music.ac.suspend().catch(() => {}); }, 250); }
+            } else { clearTimeout(Music.susT); if (Music.gestured) musicEnsure(); }
+        }
+        function musicVisibility() {
+            if (document.hidden) { musicStopPump(); clearTimeout(Music.susT); if (Music.ac && Music.ac.state === 'running') Music.ac.suspend().catch(() => {}); }
+            else if (Music.ac && !muted) { Music.ac.resume().catch(() => {}); Music.eng.setActive(true); musicStartPump(); }
+        }
+        ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, musicGesture, true));
+        document.addEventListener('visibilitychange', musicVisibility);
+        window.addEventListener('pagehide', () => { musicStopPump(); if (Music.ac && Music.ac.state === 'running') Music.ac.suspend().catch(() => {}); });
+
         /* ---------------- State ---------------- */
-        const fresh = () => ({ owed: 0, spins: 0, secs: 0, best: 0, history: [], phase: 'idle', current: null, endsAt: 0, sniffTotal: 0, coolEnd: 0, pending: null, angle: 0 });
+        const fresh = () => ({ owed: 0, spins: 0, secs: 0, best: 0, history: [], phase: 'idle', current: null, endsAt: 0, sniffTotal: 0, holdTotal: 0, holdEnd: 0, exhaleEnd: 0, coolEnd: 0, pending: null, angle: 0 });
         let state = fresh();
         function load() {
             try {
@@ -816,16 +1129,30 @@
             save(); haptic('heavy'); beep(700, 0.1, 0.05);
             render(true);
         }
-        function endSniff(at) {
-            state.phase = 'cooldown';
-            state.coolEnd = (at || Date.now()) + COOL_MS;
-            save(); haptic('success'); beep(988, 0.25, 0.06);
+        function endSniff(at) {   // sniff countdown reached 0 -> HOLD
+            const t = at || Date.now();
+            state.holdTotal = holdFor(state.sniffTotal);
+            state.phase = 'hold'; state.holdEnd = t + state.holdTotal * 1000;
+            save(); haptic('heavy'); beep(988, 0.25, 0.06);
             render(true);
         }
-        function stopSniffEarly() {
+        function beginExhale(at) {
+            const t = at || Date.now();
+            state.phase = 'exhale'; state.exhaleEnd = t + EXHALE_MS;
+            save(); haptic('success'); beep(523, 0.3, 0.05);
+            render(true);
+        }
+        function beginCooldown(at) {
+            const t = at || Date.now();
+            state.phase = 'cooldown'; state.coolEnd = t + COOL_MS;
+            save(); haptic('light'); beep(440, 0.18, 0.04);
+            render(true);
+        }
+        function stopSniffEarly() {   // dizzy: skip HOLD, straight to EXHALE
             if (state.phase !== 'sniff') return;
             haptic('warning');
-            endSniff(Date.now());
+            state.holdTotal = 0;
+            beginExhale(Date.now());
         }
         function endCooldown() {
             state.phase = 'idle'; state.current = null; save(); haptic('light'); beep(600, 0.1, 0.04);
@@ -848,6 +1175,15 @@
                 $('sniff-num').textContent = sec;
                 setRing($('sniff-ring'), rem / (state.sniffTotal * 1000));
                 if (sec !== lastSecShown) { lastSecShown = sec; if (sec > 0 && sec < state.sniffTotal) { haptic('select'); } syncMain(); }
+            } else if (state.phase === 'hold' || state.phase === 'exhale') {
+                const hold = state.phase === 'hold';
+                const end = hold ? state.holdEnd : state.exhaleEnd, totalMs = hold ? state.holdTotal * 1000 : EXHALE_MS;
+                const rem = end - now;
+                if (rem <= 0) { if (hold) beginExhale(state.holdEnd); else beginCooldown(state.exhaleEnd); return; }
+                const sec = Math.ceil(rem / 1000);
+                $('phase-num').textContent = sec;
+                setRing($('phase-ring'), rem / totalMs);
+                if (sec !== lastSecShown) { lastSecShown = sec; haptic('select'); syncMain(); }
             } else if (state.phase === 'cooldown') {
                 const rem = state.coolEnd - now;
                 if (rem <= 0) { endCooldown(); return; }
@@ -906,6 +1242,8 @@
                 if (spinning) { txt = 'SPINNING…'; en = false; }
                 else if (state.phase === 'result') txt = state.current && state.current.rest ? 'SPIN AGAIN' : 'START SNIFF';
                 else if (state.phase === 'sniff') { txt = 'SNIFFING…'; en = false; }
+                else if (state.phase === 'hold') { txt = 'HOLD 🫁 ' + Math.max(0, Math.ceil((state.holdEnd - Date.now()) / 1000)) + 's'; en = false; }
+                else if (state.phase === 'exhale') { txt = 'EXHALE 😮‍💨 ' + Math.max(0, Math.ceil((state.exhaleEnd - Date.now()) / 1000)) + 's'; en = false; }
                 else if (state.phase === 'cooldown') { txt = 'BREATHE 🌬️ ' + Math.max(0, Math.ceil((state.coolEnd - Date.now()) / 1000)) + 's'; en = false; }
                 mb.setText(txt);
                 if (en) mb.enable(); else mb.disable();
@@ -926,14 +1264,24 @@
             $('result-card').hidden = !showResult;
             $('sniff-card').hidden = ph !== 'sniff';
             $('cool-card').hidden = ph !== 'cooldown';
-            $('spin-btn').hidden = ph === 'result' || ph === 'sniff';
+            const inPhase = ph === 'hold' || ph === 'exhale';
+            $('phase-card').hidden = !inPhase;
+            $('spin-btn').hidden = ph === 'result' || ph === 'sniff' || inPhase;
+            if (inPhase) {
+                const hold = ph === 'hold';
+                $('phase-card').classList.toggle('hold', hold); $('phase-card').classList.toggle('exhale', !hold);
+                $('phase-title').textContent = hold ? 'Hold 🫁' : 'Exhale 😮‍💨';
+                $('phase-sub').textContent = hold ? 'Hold it in. Stay seated and still.' : 'Slow, steady exhale. Let it all out.';
+                $('phase-ring').setAttribute('stroke', hold ? 'url(#gHold)' : 'url(#gExh)');
+                $('phase-num').textContent = Math.ceil(Math.max(0, (hold ? state.holdEnd : state.exhaleEnd) - Date.now()) / 1000);
+            }
 
             const spin = $('spin-btn');
             spin.disabled = spinning || ph !== 'idle';
             spin.classList.toggle('cool', ph === 'cooldown');
             if (spinning) spin.textContent = 'Spinning…';
             else if (ph === 'idle') spin.textContent = 'Spin the wheel';
-            $('wheel-hint').textContent = spinning ? 'Good luck…' : ph === 'idle' ? 'Tap the wheel or the button to spin' : ph === 'cooldown' ? 'Cooldown: spin unlocks soon' : 'Max ' + MAX_SECONDS + 's per sniff';
+            $('wheel-hint').textContent = spinning ? 'Good luck…' : ph === 'idle' ? 'Tap the wheel or the button to spin' : ph === 'hold' ? 'Hold it in…' : ph === 'exhale' ? 'Slow exhale…' : ph === 'cooldown' ? 'Cooldown: spin unlocks soon' : 'Max ' + MAX_SECONDS + 's per sniff';
 
             if (showResult) {
                 $('res-secs').innerHTML = cur.rest ? '—' : String(cur.secs) + '<small>s</small>';
@@ -950,7 +1298,7 @@
             tick();
             syncMain();
             if (scroll) {
-                const target = ph === 'result' ? $('result-card') : ph === 'sniff' ? $('sniff-card') : ph === 'cooldown' ? $('cool-card') : null;
+                const target = ph === 'result' ? $('result-card') : ph === 'sniff' ? $('sniff-card') : ph === 'cooldown' ? $('cool-card') : inPhase ? $('phase-card') : null;
                 if (target && !target.hidden) setTimeout(() => { try { target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} }, 60);
             }
         }
@@ -1016,6 +1364,8 @@
                 fc.textContent = ''; fc.appendChild(a);
                 $('rules-contact').href = contact.url; $('rules-contact').dataset.url = contact.url;
             } else { fc.textContent = ''; $('rules-contact').removeAttribute('href'); }
+            $('rules-cool').textContent = Math.round(COOL_MS / 1000);
+            $('rules-flow').innerHTML = 'When the sniff ends you get a guided <strong>HOLD 🫁</strong> of ' + HOLD_LO + '–' + HOLD_HI + ' seconds. The shorter the sniff, the longer the hold (' + holdFor(SNIFF_MIN) + 's after a ' + SNIFF_MIN + 's sniff, down to ' + holdFor(SNIFF_MAX) + 's after a ' + SNIFF_MAX + 's sniff). Then a <strong>' + EXHALE_SECONDS + 's EXHALE 😮‍💨</strong>, then the <strong>' + Math.round(COOL_MS / 1000) + 's Breathe 🌬️</strong> cooldown, which can’t be skipped. <strong>Stop now (dizzy)</strong> skips the hold and goes straight to the exhale. 🔊 Ambient music builds every second of the sniff; tap 🔊 to mute.';
             const tbl = $('slice-table'); tbl.textContent = '';
             slices.forEach(s => {
                 const sp = document.createElement('span');
@@ -1043,7 +1393,7 @@
             $('sheet-backdrop').addEventListener('click', () => openRules(false));
             $('btn-sound').addEventListener('click', () => {
                 muted = !muted; try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) {}
-                setSoundIcon(); haptic('light'); if (!muted) beep(660, 0.08, 0.05);
+                setSoundIcon(); haptic('light'); musicMuteChanged(); if (!muted) beep(660, 0.08, 0.05);
             });
             document.addEventListener('click', (e) => {
                 const a = e.target.closest && e.target.closest('a[data-url]');
@@ -1066,8 +1416,13 @@
         // Resume after reload
         const now0 = Date.now();
         if (state.pending) { angle = state.pending.finalAngle; const idx = idxUnder(angle); state.pending = null; save(); land(idx); }
-        if (state.phase === 'sniff' && now0 >= state.endsAt) { state.phase = 'cooldown'; state.coolEnd = state.endsAt + COOL_MS; }
-        if (state.phase === 'cooldown' && now0 >= state.coolEnd) { state.phase = 'idle'; state.current = null; }
+        for (let i = 0; i < 6; i++) {   // silently fast-forward phases that ended while the page was closed
+            if (state.phase === 'sniff' && now0 >= state.endsAt) { state.holdTotal = holdFor(state.sniffTotal); state.phase = 'hold'; state.holdEnd = state.endsAt + state.holdTotal * 1000; }
+            else if (state.phase === 'hold' && now0 >= state.holdEnd) { state.phase = 'exhale'; state.exhaleEnd = state.holdEnd + EXHALE_MS; }
+            else if (state.phase === 'exhale' && now0 >= state.exhaleEnd) { state.phase = 'cooldown'; state.coolEnd = state.exhaleEnd + COOL_MS; }
+            else if (state.phase === 'cooldown' && now0 >= state.coolEnd) { state.phase = 'idle'; state.current = null; }
+            else break;
+        }
         if (state.phase === 'result' && !state.current) state.phase = 'idle';
         save();
         renderStatic(); renderGreeting(); setSoundIcon(); bind();
@@ -1076,7 +1431,16 @@
         setInterval(tick, 100);
 
         // Read-only debug handle (used by the automated tests)
-        window.__roulette = { get angle() { return angle; }, get state() { return state; }, slices, idxUnder, MAX_SECONDS, COOL_MS };
+        window.__roulette = { get angle() { return angle; }, get state() { return state; }, slices, idxUnder, MAX_SECONDS, COOL_MS, EXHALE_MS, HOLD_LO, HOLD_HI, holdFor };
+        window.__music = {
+            get ctx() { return Music.ac; },
+            get engine() { return Music.eng; },
+            get stats() { return Music.eng ? Music.eng.stats : null; },
+            get last() { return Music.eng ? Music.eng.last : null; },
+            status() { return { ctx: !!Music.ac, state: Music.ac ? Music.ac.state : null, pumping: !!Music.timer, muted, hidden: document.hidden, gestured: Music.gestured }; },
+            paramsNow(spin) { const m = MUSIC.modeAtWall(Date.now(), liveTimeline()); return MUSIC.paramsFor(m, 0, spin !== undefined ? spin : spinning); },
+            modeAtWall: MUSIC.modeAtWall, paramsFor: MUSIC.paramsFor, createEngine: MUSIC.createEngine, provider: MUSIC.provider
+        };
     })();
     </script>
 </body>
