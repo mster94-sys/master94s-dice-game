@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0B1A5C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Master 94's Game Room 👑</title>
+    <!-- Official Telegram Mini Apps SDK with graceful fallback outside Telegram -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================================
+           MASTER 94'S GAME ROOM — LOBBY (arena UI, matches Poppers Roulette)
+           ========================================================================= */
+        :root {
+            --ink: #050816;
+            --bg: #070D2E;
+            --bg-2: #0B1A5C;
+            --panel: #16298C;
+            --panel-2: #0F1D6B;
+            --panel-dark: rgba(5, 8, 22, 0.42);
+            --text: #F4F8FF;
+            --text-dim: #B3C4F5;
+            --text-mute: #8DA2DD;
+            --blue: #2F6BFF;
+            --cyan: #19E3FF;
+            --lime: #B6FF1A;
+            --orange: #FF7A00;
+            --gold: #FFC400;
+            --red: #FF2D3D;
+            --purple: #8A3CFF;
+            --mint: #1DF2B0;
+            --steel: #8FA3BF;
+            --radius-lg: 22px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --tg-top-inset: env(safe-area-inset-top, 0px);
+            --tg-bottom-inset: env(safe-area-inset-bottom, 0px);
+            --font: 'Nunito', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --display: 'Lilita One', 'Luckiest Guy', Impact, 'Arial Black', 'Trebuchet MS', system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button, a, [role="button"] { cursor: pointer; font-family: var(--font); touch-action: manipulation; }
+        a { text-decoration: none; color: inherit; }
+        [hidden] { display: none !important; }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(60% 45% at 10% 6%, rgba(25, 227, 255, 0.35) 0%, transparent 70%),
+                radial-gradient(55% 45% at 95% 96%, rgba(255, 122, 0, 0.28) 0%, transparent 70%),
+                linear-gradient(160deg, #0B2BA6 0%, #1A1C8A 45%, #0A1040 100%);
+            color: var(--text);
+            font-family: var(--font);
+            font-weight: 700;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .arcade-shell {
+            width: 100%;
+            max-width: 520px;
+            height: 100dvh;
+            background:
+                repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.045) 0 14px, transparent 14px 44px),
+                radial-gradient(70% 40% at 15% 0%, rgba(25, 227, 255, 0.40) 0%, transparent 72%),
+                radial-gradient(70% 40% at 100% 100%, rgba(255, 122, 0, 0.32) 0%, transparent 72%),
+                linear-gradient(170deg, #0F36C7 0%, #1B1F9E 42%, #0B1450 100%);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-left: 4px solid var(--ink);
+            border-right: 4px solid var(--ink);
+        }
+
+        /* floating arena shapes (decorative only) */
+        .bg-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+        .bg-fx i { position: absolute; display: block; opacity: 0.2; animation: floaty 9s ease-in-out infinite; }
+        .bg-fx .b1, .bg-fx .b2, .bg-fx .b3 { clip-path: polygon(40% 0, 100% 0, 62% 38%, 100% 38%, 25% 100%, 42% 55%, 0 55%); }
+        .bg-fx .b1 { left: 6%; top: 22%; width: 34px; height: 44px; background: var(--gold); }
+        .bg-fx .b2 { left: 70%; top: 48%; width: 28px; height: 36px; background: var(--cyan); animation-delay: -3s; animation-duration: 11s; }
+        .bg-fx .b3 { left: 12%; top: 74%; width: 30px; height: 40px; background: var(--lime); animation-delay: -6s; animation-duration: 10s; }
+        .bg-fx .h1, .bg-fx .h2 { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+        .bg-fx .h1 { left: 72%; top: 14%; width: 38px; height: 34px; background: var(--orange); animation-delay: -2s; opacity: 0.16; }
+        .bg-fx .h2 { left: 38%; top: 86%; width: 30px; height: 28px; background: var(--cyan); animation-delay: -5s; opacity: 0.14; }
+        .bg-fx .s1, .bg-fx .s2 { clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%); }
+        .bg-fx .s1 { left: 58%; top: 70%; width: 30px; height: 30px; background: var(--gold); animation-delay: -4s; opacity: 0.18; }
+        .bg-fx .s2 { left: 24%; top: 40%; width: 24px; height: 24px; background: #fff; animation-delay: -7s; opacity: 0.12; }
+        @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(6deg); } }
+
+        /* ---------------- TOP HUD ---------------- */
+        .top-hud {
+            padding: calc(8px + var(--tg-top-inset)) 12px 16px;
+            background: linear-gradient(180deg, #0B1A5C 0%, #08123F 100%);
+            border-bottom: 4px solid var(--ink);
+            box-shadow: 0 4px 0 var(--gold), 0 8px 0 var(--ink), 0 12px 18px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 25;
+        }
+
+        .tg-user-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+            font-size: 0.72rem;
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: 0.04em;
+            color: var(--text-dim);
+        }
+        .tg-user-greeting {
+            min-width: 0;
+            flex: 1 1 auto;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tg-pill {
+            flex-shrink: 0;
+            font-family: var(--display);
+            font-weight: 900;
+            font-synthesis-weight: none;
+            background: var(--red);
+            color: #fff;
+            border: 3px solid var(--ink);
+            padding: 1px 12px;
+            font-size: 0.7rem;
+            line-height: 1.3;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+            width: 100%;
+        }
+        .crown {
+            width: clamp(54px, 18vw, 72px);
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 0 10px rgba(255, 196, 0, 0.45));
+            animation: crownhop 3.2s ease-in-out infinite;
+        }
+        @keyframes crownhop { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+
+        .title-row { display: flex; justify-content: center; align-items: center; width: 100%; min-width: 0; }
+        .title-pill {
+            display: block;
+            max-width: 100%;
+            min-width: 0;
+            font-family: var(--display);
+            font-weight: 900;
+            font-synthesis-weight: none;
+            font-size: inherit;
+            line-height: 1.2;
+            color: var(--ink);
+            background: var(--ink);
+            padding: 4px;
+            clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+            filter: drop-shadow(0 4px 0 var(--ink));
+            transform: rotate(-1.5deg);
+        }
+        .title-pill > span {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3px 26px 4px;
+            background: linear-gradient(180deg, #FFE066 0%, var(--gold) 45%, var(--orange) 100%);
+            clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+            letter-spacing: 0.02em;
+            text-align: center;
+        }
+        .title-pill > span > b {
+            display: block;
+            font-weight: inherit;
+            white-space: nowrap;
+            line-height: 1.15;
+        }
+        .title-pill .t1 { font-size: 1em; }
+        .title-pill .t2 { font-size: 0.82em; letter-spacing: 0.14em; margin-top: 0.22em; }
+        .title-row { padding: 4px 2px; }
+
+        /* ---------------- MAIN SCROLL AREA ---------------- */
+        .main {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding: 20px 14px calc(26px + var(--tg-bottom-inset));
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            position: relative;
+            z-index: 1;
+        }
+        .main::-webkit-scrollbar { width: 0; }
+
+        .section-head {
+            display: flex;
+            justify-content: center;
+            min-width: 0;
+        }
+        .section-head span {
+            font-family: var(--display);
+            font-weight: 900;
+            font-synthesis-weight: none;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #fff;
+            line-height: 1.3;
+            text-align: center;
+            background: var(--panel-dark);
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            padding: 3px 16px;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            -webkit-text-stroke: 3px var(--ink);
+            paint-order: stroke fill;
+        }
+
+        .game-list { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+        /* big tappable game cards: chunky 3D with a bottom lip */
+        .game-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            min-height: 108px;
+            padding: 16px 12px 16px 12px;
+            background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+            border: 3px solid var(--ink);
+            border-radius: var(--radius-lg);
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2), 0 7px 0 var(--ink), 0 14px 20px rgba(0, 0, 0, 0.32);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            overflow: visible;
+        }
+        .game-card:active { transform: translateY(6px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.15), 0 1px 0 var(--ink), 0 4px 8px rgba(0, 0, 0, 0.3); }
+        .game-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+        .game-card.dice { box-shadow: inset 0 0 0 3px var(--cyan), inset 0 3px 0 rgba(255, 255, 255, 0.2), 0 7px 0 var(--ink), 0 14px 20px rgba(0, 0, 0, 0.32); }
+        .game-card.dice:active { box-shadow: inset 0 0 0 3px var(--cyan), 0 1px 0 var(--ink); }
+        .game-card.roulette { box-shadow: inset 0 0 0 3px var(--orange), inset 0 3px 0 rgba(255, 255, 255, 0.2), 0 7px 0 var(--ink), 0 14px 20px rgba(0, 0, 0, 0.32); }
+        .game-card.roulette:active { box-shadow: inset 0 0 0 3px var(--orange), 0 1px 0 var(--ink); }
+
+        .game-icon {
+            flex: 0 0 auto;
+            width: clamp(60px, 19vw, 76px);
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(2rem, 10vw, 2.6rem);
+            line-height: 1;
+            border-radius: 18px;
+            border: 3px solid var(--ink);
+            background: rgba(5, 8, 22, 0.5);
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.14);
+        }
+        .game-card.dice .game-icon { background: linear-gradient(180deg, #1F6BFF 0%, #0E2DA8 100%); }
+        .game-card.roulette .game-icon { background: linear-gradient(180deg, #FF8A1F 0%, #B23400 100%); }
+
+        .game-info {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .game-name {
+            font-family: var(--display);
+            font-weight: 900;
+            font-synthesis-weight: none;
+            font-size: clamp(1.15rem, 5.8vw, 1.45rem);
+            line-height: 1.15;
+            color: #fff;
+            letter-spacing: 0.01em;
+            -webkit-text-stroke: 3.5px var(--ink);
+            paint-order: stroke fill;
+            text-shadow: 0 3px 0 var(--ink);
+            overflow-wrap: anywhere;
+        }
+        .game-card.dice .game-name { color: var(--cyan); }
+        .game-card.roulette .game-name { color: var(--gold); }
+        .game-tag {
+            font-size: clamp(0.8rem, 3.7vw, 0.92rem);
+            font-weight: 800;
+            line-height: 1.3;
+            color: var(--text-dim);
+            overflow-wrap: anywhere;
+        }
+        .game-go {
+            flex: 0 0 auto;
+            font-family: var(--display);
+            font-weight: 900;
+            font-synthesis-weight: none;
+            font-size: 0.86rem;
+            letter-spacing: 0.06em;
+            line-height: 1;
+            padding: 9px 10px 9px 14px;
+            border-radius: 12px;
+            border: 3px solid var(--ink);
+            color: var(--ink);
+            white-space: nowrap;
+            clip-path: none;
+            align-self: center;
+        }
+        .game-card.dice .game-go { background: linear-gradient(180deg, #5CF0FF 0%, var(--cyan) 100%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 4px 0 #0A93B0, 0 4px 0 3px var(--ink); }
+        .game-card.roulette .game-go { background: linear-gradient(180deg, #FFE066 0%, var(--gold) 55%, var(--orange) 100%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), 0 4px 0 #B35A00, 0 4px 0 3px var(--ink); }
+
+        .badge-18 {
+            position: absolute;
+            top: -12px;
+            right: 14px;
+            z-index: 2;
+            font-family: var(--display);
+            font-weight: 900;
+            font-synthesis-weight: none;
+            font-size: 0.78rem;
+            line-height: 1.2;
+            letter-spacing: 0.05em;
+            color: #fff;
+            background: var(--red);
+            border: 3px solid var(--ink);
+            padding: 1px 12px;
+            clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+            transform: rotate(4deg);
+            filter: drop-shadow(0 2px 0 var(--ink));
+            white-space: nowrap;
+        }
+
+        /* locked slots card */
+        .game-card.locked {
+            cursor: not-allowed;
+            pointer-events: none;
+            filter: grayscale(0.85);
+            opacity: 0.72;
+            background: linear-gradient(180deg, #3B4566 0%, #262E4C 100%);
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.12), 0 7px 0 var(--ink), 0 14px 20px rgba(0, 0, 0, 0.3);
+        }
+        .game-card.locked .game-icon { background: linear-gradient(180deg, #6C7896 0%, #3F4A68 100%); }
+        .game-card.locked .game-name { color: #D6DCEA; }
+        .game-card.locked .game-tag { color: #B8C0D4; }
+        .game-card.locked .game-go { background: linear-gradient(180deg, #93A0B6 0%, #66738C 100%); color: #fff; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3), 0 4px 0 #36445B, 0 4px 0 3px var(--ink); }
+
+        /* ---------------- TRIBUTE ---------------- */
+        .card {
+            position: relative;
+            background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+            border: 3px solid var(--ink);
+            border-radius: var(--radius-lg);
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2), 0 6px 0 var(--ink), 0 12px 18px rgba(0, 0, 0, 0.3);
+            padding: 14px 12px;
+            min-width: 0;
+            flex-shrink: 0;
+        }
+        .tribute-card {
+            display: flex; flex-direction: column; gap: 12px;
+            overflow: hidden;
+            padding-top: 24px;
+            background: linear-gradient(180deg, #1C2FA3 0%, #101F78 100%);
+            box-shadow: inset 0 0 0 3px var(--gold), 0 6px 0 var(--ink), 0 12px 18px rgba(0, 0, 0, 0.3);
+        }
+        .tribute-card::before {
+            content: ''; position: absolute; left: 0; right: 0; top: 0; height: 11px;
+            background: repeating-linear-gradient(-45deg, var(--gold) 0 12px, var(--ink) 12px 24px);
+            border-bottom: 3px solid var(--ink);
+        }
+        .tribute-title {
+            font-family: var(--display);
+            font-weight: 900;
+            font-synthesis-weight: none;
+            font-size: clamp(1.05rem, 5.2vw, 1.3rem);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold);
+            text-align: center;
+            line-height: 1.25;
+            -webkit-text-stroke: 3px var(--ink);
+            paint-order: stroke fill;
+            text-shadow: 0 2px 0 var(--ink);
+            overflow-wrap: anywhere;
+        }
+        .link-row { display: flex; gap: 10px; min-width: 0; padding-bottom: 8px; }
+        .pay-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 50px;
+            padding: 6px 8px;
+            border-radius: 15px;
+            border: 3px solid var(--ink);
+            background: linear-gradient(180deg, #5CF0FF 0%, var(--cyan) 100%);
+            color: var(--ink);
+            font-family: var(--display);
+            font-weight: 900;
+            font-synthesis-weight: none;
+            font-size: 0.95rem;
+            letter-spacing: 0.02em;
+            line-height: 1.1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #0A93B0, 0 5px 0 3px var(--ink);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .pay-btn.primary {
+            flex: 1.7 1 0;
+            background: linear-gradient(180deg, #FFE066 0%, var(--gold) 55%, var(--orange) 100%);
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), 0 5px 0 #B35A00, 0 5px 0 3px var(--ink);
+        }
+        .pay-btn:active { transform: translateY(5px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 0 0 #0A93B0, 0 0 0 3px var(--ink); }
+        .pay-btn.primary:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 0 0 #B35A00, 0 0 0 3px var(--ink); }
+        .pay-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+        .footer { text-align: center; font-size: 0.78rem; font-weight: 800; line-height: 1.7; color: var(--text-dim); padding: 0 0 4px; overflow-wrap: anywhere; }
+        .footer a { color: var(--cyan); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+
+        @media (max-width: 340px) {
+            .main { padding-left: 10px; padding-right: 10px; }
+            .game-card { gap: 9px; padding: 14px 9px; }
+            .pay-btn { font-size: 0.86rem; padding: 6px 6px; }
+            .card { padding-left: 10px; padding-right: 10px; }
+            .game-go { padding: 8px 7px 8px 10px; font-size: 0.8rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+            .bg-fx i, .crown { animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="arcade-shell" id="arcade-shell">
+        <div class="bg-fx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="h1"></i><i class="h2"></i><i class="s1"></i><i class="s2"></i></div>
+        <header class="top-hud">
+            <div class="tg-user-bar">
+                <span class="tg-user-greeting" id="tg-greeting">GAME ROOM • ADULTS 18+</span>
+                <span class="tg-pill">PICK A GAME</span>
+            </div>
+            <div class="brand">
+                <svg class="crown" viewBox="0 0 100 72" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#FFF0A0"/>
+                            <stop offset="0.45" stop-color="#FFC400"/>
+                            <stop offset="1" stop-color="#E89100"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M10 58 L5 20 L28 36 L50 8 L72 36 L95 20 L90 58 Z" fill="url(#cg)" stroke="#050816" stroke-width="5" stroke-linejoin="round"/>
+                    <rect x="8" y="56" width="84" height="12" rx="4" fill="url(#cg)" stroke="#050816" stroke-width="5"/>
+                    <circle cx="5" cy="17" r="5" fill="#FFC400" stroke="#050816" stroke-width="3"/>
+                    <circle cx="50" cy="6" r="5.5" fill="#19E3FF" stroke="#050816" stroke-width="3"/>
+                    <circle cx="95" cy="17" r="5" fill="#FFC400" stroke="#050816" stroke-width="3"/>
+                    <circle cx="32" cy="50" r="3.6" fill="#FF2D3D" stroke="#050816" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="3.6" fill="#19E3FF" stroke="#050816" stroke-width="2"/>
+                    <circle cx="68" cy="50" r="3.6" fill="#B6FF1A" stroke="#050816" stroke-width="2"/>
+                </svg>
+                <h1 class="title-row">
+                    <span class="title-pill"><span><b class="t1">MASTER 94'S</b><b class="t2">GAME ROOM</b></span></span>
+                </h1>
+            </div>
+        </header>
+
+        <main class="main" id="main">
+            <div class="section-head"><span>Choose your game ⚡</span></div>
+
+            <nav class="game-list" aria-label="Games">
+                <a class="game-card dice" id="card-dice" href="../">
+                    <span class="game-icon" aria-hidden="true">🎲</span>
+                    <span class="game-info">
+                        <span class="game-name">Master 94s Dice Game</span>
+                        <span class="game-tag">Roll against Master. Lose, and you pay.</span>
+                    </span>
+                    <span class="game-go" aria-hidden="true">PLAY ▶</span>
+                </a>
+
+                <a class="game-card roulette" id="card-roulette" href="../poppers-roulette/">
+                    <span class="badge-18">18+</span>
+                    <span class="game-icon" aria-hidden="true">🎡</span>
+                    <span class="game-info">
+                        <span class="game-name">Master 94s Poppers Roulette</span>
+                        <span class="game-tag">Spin, sniff, tribute. The wheel decides.</span>
+                    </span>
+                    <span class="game-go" aria-hidden="true">PLAY ▶</span>
+                </a>
+
+                <div class="game-card locked" id="card-slots" aria-disabled="true" aria-label="Slots, coming soon, locked">
+                    <span class="game-icon" aria-hidden="true">🎰</span>
+                    <span class="game-info">
+                        <span class="game-name">Slots, coming soon</span>
+                        <span class="game-tag">Locked for now. Master will decide when you play.</span>
+                    </span>
+                    <span class="game-go" aria-hidden="true">🔒 SOON</span>
+                </div>
+            </nav>
+
+            <section class="card tribute-card" aria-label="Tribute">
+                <div class="tribute-title">👑 Tribute Master 👑</div>
+                <div class="link-row">
+                    <a class="pay-btn primary ext-link" href="https://throne.com/nycmaster94" target="_blank" rel="noopener noreferrer">Send tribute · Throne</a>
+                    <a class="pay-btn ext-link" href="https://linktr.ee/Master1994" target="_blank" rel="noopener noreferrer">Linktree</a>
+                </div>
+            </section>
+
+            <div class="footer">18+ only • Play by Master's rules.<br>
+                <a class="ext-link" id="contact-link" href="https://t.me/mster94" target="_blank" rel="noopener noreferrer">Contact Master 94</a>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+            const $ = (id) => document.getElementById(id);
+
+            /* ---------------- Telegram ---------------- */
+            const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+            let inTelegram = false;
+
+            function applyInsets() {
+                try {
+                    const safeTop = tg.safeAreaInset && typeof tg.safeAreaInset.top === 'number' ? tg.safeAreaInset.top : 0;
+                    const contentTop = tg.contentSafeAreaInset && typeof tg.contentSafeAreaInset.top === 'number' ? tg.contentSafeAreaInset.top : 0;
+                    const top = Math.max(safeTop, contentTop);
+                    const safeBottom = tg.safeAreaInset && typeof tg.safeAreaInset.bottom === 'number' ? tg.safeAreaInset.bottom : 0;
+                    const contentBottom = tg.contentSafeAreaInset && typeof tg.contentSafeAreaInset.bottom === 'number' ? tg.contentSafeAreaInset.bottom : 0;
+                    const bottom = Math.max(safeBottom, contentBottom);
+                    if (top > 0) document.documentElement.style.setProperty('--tg-top-inset', top + 'px');
+                    if (bottom > 0) document.documentElement.style.setProperty('--tg-bottom-inset', bottom + 'px');
+                } catch (_) {}
+            }
+
+            function initTelegram() {
+                try {
+                    if (!tg) return;
+                    inTelegram = !!(tg.initData || (tg.platform && tg.platform !== 'unknown'));
+                    tg.ready();
+                    tg.expand();
+                    if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0B1A5C');
+                    if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#0A1040');
+                    applyInsets();
+                    if (typeof tg.onEvent === 'function') {
+                        tg.onEvent('safeAreaChanged', applyInsets);
+                        tg.onEvent('contentSafeAreaChanged', applyInsets);
+                    }
+                    const unsafe = tg.initDataUnsafe || {};
+                    const u = unsafe.user;
+                    if (u && (u.first_name || u.username)) {
+                        const name = u.first_name ? String(u.first_name) : ('@' + String(u.username));
+                        const g = $('tg-greeting');
+                        g.textContent = 'TG • HI, ' + name.toUpperCase();
+                        g.title = name;
+                    }
+                } catch (_) { /* graceful fallback outside Telegram */ }
+            }
+
+            function haptic(kind) {
+                try {
+                    if (inTelegram && tg.HapticFeedback) { tg.HapticFeedback.impactOccurred(kind || 'medium'); return; }
+                } catch (_) {}
+                try {
+                    if (!inTelegram && typeof navigator.vibrate === 'function' && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(14);
+                } catch (_) {}
+            }
+
+            function openExternal(url) {
+                try {
+                    if (inTelegram) {
+                        if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(url) && typeof tg.openTelegramLink === 'function') { tg.openTelegramLink(url); return; }
+                        if (typeof tg.openLink === 'function') { tg.openLink(url); return; }
+                    }
+                } catch (_) {}
+                window.open(url, '_blank', 'noopener');
+            }
+
+            document.querySelectorAll('.ext-link').forEach((a) => {
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    haptic('light');
+                    openExternal(a.href);
+                });
+            });
+
+            /* same-webview navigation so the Mini App stays open */
+            document.querySelectorAll('a.game-card').forEach((card) => {
+                card.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    haptic('medium');
+                    const url = new URL(card.getAttribute('href'), location.href);
+                    setTimeout(() => { location.href = url.href; }, 60);
+                });
+            });
+
+            /* ---------------- Title fit ---------------- */
+            function fitTitle() {
+                const row = document.querySelector('.title-row'); if (!row) return;
+                const pill = row.querySelector('.title-pill');
+                let fs = Math.max(20, Math.min(34, window.innerWidth * 0.09));
+                row.style.fontSize = fs + 'px';
+                let g = 0;
+                while (pill.getBoundingClientRect().width > row.clientWidth - 4 && fs > 10 && g++ < 80) { fs -= 0.5; row.style.fontSize = fs + 'px'; }
+            }
+
+            initTelegram();
+            fitTitle();
+            window.addEventListener('resize', fitTitle);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
+            /* returning via back/forward cache: nothing to reset */
+        })();
+    </script>
+</body>
+</html>
