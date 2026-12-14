@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#0B0B0D">
+    <meta name="theme-color" content="#24103F">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Master 94s Dice Game 🎲</title>
@@ -14,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
     <style>
         /* =========================================================================
-           MASTER 94s DICE GAME — BLACK / GOLD / RED ARENA UI
+           MASTER 94s DICE GAME — BASE ARENA UI (layout), themed below as SUNSET BEACH / BLACK ALPHA KINGS
            Lilita One headings with a thick black outline, Nunito body, chunky 3D
            buttons and cards with a bottom lip that presses down, angled pills,
            drifting gold/red shapes, juicy burst + screen-flash feedback.
@@ -1118,17 +1118,733 @@
             .bottom-deck { padding-bottom: calc(10px + var(--tg-bottom-inset)); }
             .bottom-deck { padding-top: 10px; }
         }
+
+        /* ---------------- PAY TRIBUTE (bottom deck + sheet) ---------------- */
+        .bottom-deck { display: flex; align-items: stretch; gap: 10px; }
+        .bottom-deck .roll-cta-btn { flex: 1 1 auto; width: auto; min-width: 0; }
+        .pay-tribute-btn {
+            flex: 0 0 auto;
+            min-width: 78px;
+            padding: 3px 10px 5px;
+            border-radius: 18px;
+            border: 3px solid var(--ink);
+            background: var(--red-grad);
+            color: #fff;
+            font-family: var(--display);
+            font-weight: 900;
+            font-size: clamp(0.95rem, 4.6vw, 1.15rem);
+            line-height: 1.05;
+            letter-spacing: 0.04em;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            white-space: nowrap;
+            -webkit-text-stroke: 3px var(--ink);
+            paint-order: stroke fill;
+            text-shadow: 0 3px 0 var(--ink);
+            box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px var(--gold), 0 6px 0 var(--red-lip), 0 10px 20px rgba(224, 32, 46, 0.3);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+        }
+        .pay-tribute-btn .ptb-ico { font-size: 0.8em; line-height: 1; -webkit-text-stroke: 0; text-shadow: none; }
+        .pay-tribute-btn:active { transform: translateY(5px); box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.25), 0 0 0 1px var(--gold), 0 1px 0 var(--red-lip); }
+        .pay-tribute-btn.lost {
+            background: var(--gold-grad);
+            color: #1A0E00;
+            -webkit-text-stroke: 0;
+            text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+            box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.55), 0 0 0 2px var(--red), 0 6px 0 var(--gold-lip), 0 0 22px rgba(255, 213, 74, 0.65);
+            animation: payPulse 1.1s ease-in-out infinite;
+        }
+        @keyframes payPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+
+        .pay-result {
+            text-align: center;
+            border: 3px solid var(--ink);
+            border-radius: var(--radius-md);
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 0 1px var(--gold-line);
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+        .pay-result.lost { background: linear-gradient(180deg, #4A0C12 0%, #22060A 100%); box-shadow: 0 0 0 2px var(--red), 0 0 18px rgba(224, 32, 46, 0.45); }
+        .pay-result-title {
+            font-family: var(--display);
+            font-weight: 900;
+            font-size: clamp(1.05rem, 5.4vw, 1.35rem);
+            line-height: 1.25;
+            color: var(--gold);
+            -webkit-text-stroke: 3px var(--ink);
+            paint-order: stroke fill;
+            text-shadow: 0 3px 0 var(--red-lo);
+            overflow-wrap: anywhere;
+        }
+        .pay-result-sub { margin-top: 4px; font-size: 0.84rem; font-weight: 800; line-height: 1.4; color: var(--text-dim); overflow-wrap: anywhere; }
+        .pay-links { display: flex; flex-direction: column; gap: 14px; padding-bottom: 6px; }
+        .pay-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            min-height: 58px;
+            padding: 7px 12px 9px;
+            border-radius: 16px;
+            border: 3px solid var(--ink);
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            color: #fff;
+            background: var(--char-grad);
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px var(--gold-line), 0 5px 0 #000, 0 5px 0 1px var(--gold-line);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .pay-link .pl-main { font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 4.8vw, 1.2rem); line-height: 1.2; letter-spacing: 0.03em; overflow-wrap: anywhere; max-width: 100%; }
+        .pay-link .pl-sub { font-size: 0.76rem; font-weight: 800; line-height: 1.25; opacity: 0.92; overflow-wrap: anywhere; max-width: 100%; }
+        .pay-link.throne { background: var(--gold-grad); color: #1A0E00; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 5px 0 var(--gold-lip), 0 5px 0 3px var(--ink); }
+        .pay-link.linktree { background: var(--red-grad); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 5px 0 var(--red-lip), 0 5px 0 3px var(--ink); }
+        .pay-link.telegram { background: linear-gradient(180deg, #3B2E33 0%, #1A1316 100%); color: var(--gold); }
+        .pay-link:active { transform: translateY(5px); }
+        .pay-link.throne:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 0 0 var(--gold-lip), 0 0 0 3px var(--ink); }
+        .pay-link.linktree:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.25), 0 0 0 var(--red-lip), 0 0 0 3px var(--ink); }
+        .pay-link:focus-visible, .pay-tribute-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        .pay-note { margin: 12px 2px 0; text-align: center; font-size: 0.76rem; font-weight: 800; line-height: 1.4; color: var(--text-mute); overflow-wrap: anywhere; }
+        #pay-sheet .sheet-actions { grid-template-columns: 1fr; }
+
+        @media (max-width: 340px) {
+            .bottom-deck { gap: 8px; padding-left: 10px; padding-right: 10px; }
+            .pay-tribute-btn { min-width: 66px; padding: 3px 6px 5px; }
+            .roll-cta-btn { padding-left: 6px; padding-right: 6px; }
+        }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; }
             .bg-fx i { animation: none; }
             .screen-flash { display: none; }
         }
+
+        /* #### SUNSET BEACH — BLACK ALPHA KINGS THEME (hat King host) #### */
+
+        /* =========================================================================
+           BLACK ALPHA KINGS DICE — SUNSET BEACH THEME (overrides the base arena CSS)
+           Illustrated sunset beach behind everything (CSS/SVG only), floating money,
+           purple-glass + wood-crate panels with gold trim, chalkboard sheets,
+           gold 3D title with a thick dark outline, black brush-stroke banners.
+           ========================================================================= */
+        :root {
+            --ink: #170A02;
+            --bg: #1B0F3A;
+            --panel: #4A2380;
+            --panel-2: #1E1448;
+            --text: #FFF6E4;
+            --text-dim: #F3DDB8;
+            --text-mute: #D2B48C;
+            --gold: #FFC93C;
+            --gold-hi: #FFE37A;
+            --gold-lo: #E8901E;
+            --gold-lip: #7A3D06;
+            --red: #FF7A1A;
+            --red-hi: #FF9A3C;
+            --red-lo: #8A3A0A;
+            --red-lip: #5A2404;
+            --teal: #2FD3C3;
+            --teal-lip: #0B5C55;
+            --lime: #A6E35A;
+            --lime-lip: #3F6B16;
+            --wood-a: #A3672E;
+            --wood-b: #6E3F18;
+            --chalk: #F1F3EA;
+            --gold-line: rgba(255, 201, 60, 0.45);
+            --gold-grad: linear-gradient(180deg, #FFF0A0 0%, #FFD23F 38%, #FFA51F 72%, #E2700F 100%);
+            --red-grad: linear-gradient(180deg, #FFB347 0%, #FF7A1A 50%, #C2450A 100%);
+            --teal-grad: linear-gradient(180deg, #7CF2E4 0%, #2FD3C3 50%, #12857A 100%);
+            --lime-grad: linear-gradient(180deg, #D6FF96 0%, #A6E35A 50%, #5E9A22 100%);
+            --char-grad: linear-gradient(180deg, #6A38A6 0%, #3A1C70 100%);
+            --glass: linear-gradient(180deg, rgba(86, 40, 146, 0.88) 0%, rgba(30, 20, 72, 0.92) 100%);
+            --wood: repeating-linear-gradient(90deg, transparent 0 30px, rgba(40, 16, 2, 0.45) 30px 32px),
+                    repeating-linear-gradient(180deg, rgba(255, 225, 170, 0.07) 0 2px, transparent 2px 6px),
+                    linear-gradient(180deg, #B07236 0%, #8A5224 55%, #6A3B16 100%);
+            --chalkboard: radial-gradient(90% 60% at 22% 12%, rgba(255, 255, 255, 0.09) 0%, transparent 60%),
+                          radial-gradient(70% 50% at 85% 90%, rgba(255, 255, 255, 0.06) 0%, transparent 65%),
+                          linear-gradient(180deg, #2D3D34 0%, #1B2822 100%);
+        }
+
+        html, body { background: #1B0F3A; }
+        .arcade-shell {
+            background: linear-gradient(180deg, #1B0E42 0%, #3C1A66 40%, #1B0F3A 100%);
+            box-shadow: none;
+            overflow: clip; /* never scrollable, even by focus/scrollIntoView (sheets park below the fold) */
+        }
+
+        /* ---- illustrated sunset beach (pure SVG) ---- */
+        .bg-fx.kings-bg { z-index: 0; }
+        .kings-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .kings-bg .wave { animation: waveDrift 6s ease-in-out infinite; }
+        .kings-bg .wave.w2 { animation-delay: -2s; animation-duration: 7.5s; }
+        .kings-bg .wave.w3 { animation-delay: -4s; animation-duration: 9s; }
+        @keyframes waveDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+        .kings-bg .gulls { animation: gullGlide 14s ease-in-out infinite; }
+        @keyframes gullGlide { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(14px, -6px); } }
+
+        /* ---- floating money + coins ---- */
+        .bg-fx.money-fx { z-index: 1; }
+        .money-fx i { position: absolute; display: block; opacity: 0.8; animation: moneyFloat 12s ease-in-out infinite; }
+        .money-fx .bill {
+            width: 36px; height: 18px; border-radius: 3px;
+            background: linear-gradient(180deg, #8FE09A 0%, #4FAE5E 55%, #2E7A3C 100%);
+            border: 2px solid #10301A;
+            box-shadow: inset 0 0 0 2px rgba(220, 255, 220, 0.35), 0 3px 0 rgba(0, 0, 0, 0.35);
+        }
+        .money-fx .bill::after {
+            content: "$"; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+            border-radius: 50%; background: #BFF0C4; color: #10301A;
+            font: 900 9px/12px 'Nunito', sans-serif; text-align: center;
+        }
+        .money-fx .coin {
+            width: 17px; height: 17px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #FFF6B0 0%, #FFC93C 50%, #C77A0E 100%);
+            border: 2px solid #4A2A04;
+            box-shadow: inset 0 0 0 2px rgba(255, 240, 160, 0.55), 0 2px 0 rgba(0, 0, 0, 0.35);
+        }
+        .money-fx .b1 { left: 6%;  top: 30%; transform: rotate(-18deg); }
+        .money-fx .b2 { left: 80%; top: 22%; animation-delay: -4s; animation-duration: 14s; }
+        .money-fx .b3 { left: 70%; top: 64%; animation-delay: -7s; animation-duration: 13s; }
+        .money-fx .b4 { left: 12%; top: 74%; animation-delay: -2s; animation-duration: 15s; }
+        .money-fx .c1 { left: 88%; top: 44%; animation-delay: -5s; }
+        .money-fx .c2 { left: 3%;  top: 52%; animation-delay: -9s; animation-duration: 10s; }
+        .money-fx .c3 { left: 48%; top: 10%; animation-delay: -3s; animation-duration: 11s; }
+        .money-fx .c4 { left: 92%; top: 84%; animation-delay: -6s; animation-duration: 9s; }
+        @keyframes moneyFloat {
+            0%, 100% { transform: translate(0, 0) rotate(-14deg); }
+            33% { transform: translate(8px, -16px) rotate(10deg); }
+            66% { transform: translate(-6px, -8px) rotate(-4deg); }
+        }
+
+        .screen-flash.flash-gold { background: radial-gradient(70% 55% at 50% 45%, rgba(255, 227, 122, 0.6) 0%, rgba(255, 201, 60, 0.2) 55%, transparent 100%); }
+        .screen-flash.flash-red { background: radial-gradient(75% 60% at 50% 45%, rgba(255, 140, 40, 0.62) 0%, rgba(122, 46, 154, 0.32) 50%, transparent 100%); }
+
+        /* ---- top HUD over the sky ---- */
+        .top-hud {
+            background: linear-gradient(180deg, rgba(20, 8, 46, 0.9) 0%, rgba(42, 16, 78, 0.72) 70%, rgba(60, 22, 96, 0.6) 100%);
+            box-shadow: 0 4px 0 var(--gold), 0 8px 0 var(--ink), 0 12px 18px rgba(0, 0, 0, 0.35);
+        }
+        .tg-user-greeting { color: var(--text-dim); }
+        .tg-room-pill { background: var(--char-grad); color: var(--gold-hi); box-shadow: inset 0 0 0 1px var(--gold-line); }
+        .players-pill {
+            flex: 0 0 auto;
+            font-family: var(--display);
+            font-weight: 400;
+            font-size: 0.68rem;
+            line-height: 1.35;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            color: #2A1200;
+            background: var(--gold-grad);
+            border: 2px solid var(--ink);
+            border-radius: 99px;
+            padding: 1px 10px 2px;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 2px 0 var(--ink);
+        }
+        .players-pill:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 0 0 var(--ink); }
+        .players-pill:focus-visible, .seg-btn:focus-visible, .splash-go:focus-visible, .splash-back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+        /* ---- gold 3D title with crown ---- */
+        .title-banner.kings-title {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding: 0;
+        }
+        .kt-crown { position: absolute; left: 50%; top: -17px; width: 34px; height: 20px; margin-left: -17px; z-index: 1; filter: drop-shadow(0 2px 0 var(--ink)); }
+        .title-banner.kings-title .kt-main { margin-top: 16px; }
+        .kt-main {
+            position: relative;
+            isolation: isolate;
+            z-index: 0;
+            font-family: var(--display);
+            font-weight: 400;
+            font-size: clamp(1.45rem, 7.4vw, 2rem);
+            line-height: 1.16;
+            letter-spacing: 0.03em;
+            text-align: center;
+            white-space: nowrap;
+            padding: 0 5px;
+            max-width: 100%;
+        }
+        .kt-main::before {
+            content: attr(data-text);
+            position: absolute;
+            left: 0; right: 0; top: 0;
+            padding: 0 5px;
+            color: #3A1A04;
+            -webkit-text-stroke: 7px var(--ink);
+            paint-order: stroke fill;
+            text-shadow: 0 4px 0 var(--ink), 0 7px 10px rgba(0, 0, 0, 0.5);
+            z-index: -1;
+            white-space: inherit;
+        }
+        .kt-fill {
+            background: linear-gradient(180deg, #FFF8C4 0%, #FFE04A 34%, #FFB21F 64%, #E8650E 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+        .kt-sub { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; min-width: 0; flex-wrap: wrap; }
+        .kt-dice {
+            font-family: var(--display);
+            font-size: clamp(0.95rem, 4.4vw, 1.1rem);
+            line-height: 1.2;
+            color: #fff;
+            letter-spacing: 0.06em;
+            -webkit-text-stroke: 4px var(--ink);
+            paint-order: stroke fill;
+            text-shadow: 0 3px 0 #C2450A;
+            white-space: nowrap;
+        }
+        .kt-by {
+            font-size: 0.64rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            line-height: 1.4;
+            color: var(--gold-hi);
+            background: rgba(10, 4, 20, 0.6);
+            border: 1px solid var(--gold-line);
+            border-radius: 99px;
+            padding: 0 9px;
+            white-space: nowrap;
+        }
+
+        /* ---- HUD buttons ---- */
+        .hud-btn { background: var(--char-grad); color: var(--gold-hi); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px var(--gold-line), 0 4px 0 var(--ink); }
+        .hud-btn.sync-btn { background: var(--red-grad); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 var(--red-lip); }
+        .hud-btn.share-btn { background: var(--teal-grad); color: #062A26; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 4px 0 var(--teal-lip); }
+        .hud-btn.share-btn:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 0 0 var(--teal-lip); }
+        .hud-btn.reset-btn { background: linear-gradient(180deg, #FF8A3C 0%, #E2501A 55%, #8A2A06 100%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 4px 0 var(--red-lip); }
+        .hud-btn.audio-btn { color: var(--gold-hi); }
+
+        /* ---- player cards: purple glass with gold trim, one colour per King ---- */
+        .player-card {
+            --accent: var(--gold);
+            --accent-lip: var(--gold-lip);
+            --accent-grad: var(--gold-grad);
+            background: var(--glass);
+            opacity: 0.86;
+            box-shadow: inset 0 0 0 2px rgba(255, 201, 60, 0.3), inset 0 4px 0 rgba(255, 255, 255, 0.1), 0 4px 0 var(--ink);
+        }
+        .player-card.p2-card { --accent: #FF8A2A; --accent-lip: #6A2A04; --accent-grad: var(--red-grad); }
+        .player-card.active-turn {
+            opacity: 1;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 30%, #45207A) 0%, #1E1448 100%);
+            box-shadow: inset 0 0 0 2px var(--accent), inset 0 4px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px var(--accent), 0 5px 0 var(--accent-lip), 0 10px 22px color-mix(in srgb, var(--accent) 40%, transparent);
+        }
+        .player-badge, .p1-badge, .p2-badge { background: var(--accent-grad); color: #1E0C00; text-shadow: none; }
+        .player-card .turn-pill, .p1-card .turn-pill, .p2-card .turn-pill { background: var(--accent); color: #1E0C00; box-shadow: 0 0 0 2px var(--ink); }
+        .p-bank-val, .p2-card .p-bank-val { color: var(--accent); text-shadow: 0 2px 0 var(--ink); }
+        .p-best-val { color: var(--text-mute); }
+        .player-sub-line { color: var(--text-dim); }
+        .p-mult-tag { border-color: var(--accent); color: var(--accent); background: rgba(10, 4, 20, 0.8); }
+            font-family: var(--display);
+            font-size: 0.6rem;
+            letter-spacing: 0.06em;
+            line-height: 1.5;
+            padding: 1px 9px;
+            background: #FF5A1F;
+            color: #fff;
+            white-space: nowrap;
+            visibility: hidden;
+            position: absolute;
+            top: -11px;
+            left: 8px;
+            z-index: 2;
+            clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+        }
+
+        /* 3 Kings: three slim columns */
+        /* 4 Kings: 2 x 2 grid, slimmer cards */
+        /* each 4-player card is two lines: name + bank, then last / best / multiplier */
+
+        /* ---- readout, pip crates ---- */
+        .ind-card { background: var(--glass); box-shadow: inset 0 0 0 2px rgba(255, 201, 60, 0.28), 0 3px 0 var(--ink); }
+        .ind-card.active-card { box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 1px var(--gold), 0 3px 0 var(--gold-lip); }
+        .ind-card.me-die { background: linear-gradient(180deg, rgba(196, 80, 30, 0.92) 0%, rgba(74, 35, 128, 0.94) 100%); box-shadow: inset 0 0 0 2px #FFB347, 0 0 0 1px #FFB347, 0 3px 0 var(--red-lip); }
+        .ind-card.me-die .ind-val { color: #FFE37A; }
+        .ind-lbl { color: var(--text-dim); }
+        .pip-cell { background: var(--wood); box-shadow: inset 0 0 0 2px rgba(255, 220, 150, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 3px 0 var(--ink); }
+        .pip-cell-face { color: #FFE9C2; }
+        .pip-cell-cash { color: var(--gold-hi); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+        .pip-cell.lit { background: var(--gold-grad); }
+        .pip-cell.lit .pip-cell-cash { color: #1E0C00; -webkit-text-stroke: 0; }
+
+        /* ---- dice stage: a wood-framed window onto the beach ---- */
+        .dice-stage {
+            background:
+                radial-gradient(60% 55% at 50% 36%, rgba(255, 196, 84, 0.42) 0%, rgba(255, 122, 40, 0.16) 45%, transparent 75%),
+                linear-gradient(180deg, rgba(32, 14, 66, 0.5) 0%, rgba(60, 22, 96, 0.28) 52%, rgba(150, 82, 30, 0.6) 76%, rgba(196, 122, 52, 0.92) 100%);
+            box-shadow: inset 0 0 0 5px #9A5E28, inset 0 0 0 7px var(--ink), inset 0 0 0 9px var(--gold), 0 6px 0 var(--ink), 0 12px 26px rgba(0, 0, 0, 0.4);
+        }
+        .dice-stage::before { inset: 13px; border: 2px dashed rgba(255, 227, 122, 0.28); }
+        .dice-stage::after {
+            content: "";
+            position: absolute;
+            left: 9px; right: 9px; bottom: 9px; height: 26px;
+            pointer-events: none;
+            z-index: 1;
+            background:
+                radial-gradient(7px 4px at 12% 60%, #FFD640 0 70%, #6A3A06 72% 100%, transparent 101%),
+                radial-gradient(7px 4px at 15% 80%, #FFC93C 0 70%, #6A3A06 72% 100%, transparent 101%),
+                radial-gradient(6px 3.5px at 86% 66%, #FFD640 0 70%, #6A3A06 72% 100%, transparent 101%),
+                radial-gradient(6px 3.5px at 90% 84%, #FFC93C 0 70%, #6A3A06 72% 100%, transparent 101%),
+                radial-gradient(5px 3px at 80% 50%, #FFE37A 0 70%, #6A3A06 72% 100%, transparent 101%);
+            border-radius: 0 0 14px 14px;
+        }
+        .floating-payout { background: var(--gold-grad); color: #1E0C00; }
+        .die-tag { background: var(--char-grad); color: var(--gold-hi); }
+        .die-tag.roller-tag.p1-mode { background: var(--gold-grad); color: #1E0C00; }
+        .die-tag.roller-tag.p2-mode { background: var(--red-grad); color: #1E0C00; }
+        .die-tag.roller-tag.p3-mode { background: var(--teal-grad); color: #062A26; }
+        .die-tag.roller-tag.p4-mode { background: var(--lime-grad); color: #1A2E06; }
+        .die-tag.me-tag { background: linear-gradient(180deg, #FFB347 0%, #FF6A1A 45%, #6A2E9A 100%); color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+        .stage-hint { background: rgba(14, 6, 30, 0.7); color: var(--gold-hi); }
+
+        /* gold-cream player die with dark pips */
+        .cartoon-die {
+            background: linear-gradient(155deg, #FFFDF2 0%, #FFEFC2 48%, #F0C870 100%);
+            box-shadow: inset 0 -5px 0 rgba(160, 96, 20, 0.32), inset 0 3px 0 #fff, 0 0 0 1px rgba(255, 201, 60, 0.5), 0 5px 0 #8A5A14;
+        }
+        .pip { background: radial-gradient(circle at 35% 30%, #6A4626 0%, #2A1606 60%, #100600 100%); }
+        .pip.ace-pip { background: radial-gradient(circle at 35% 30%, #FFF2A0 0%, #FFC93C 50%, #C77A0E 100%); box-shadow: 0 0 0 3px #2A1606, inset 0 -1px 0 rgba(0, 0, 0, 0.25); }
+        /* sunset ME die: orange into purple with gold pips */
+        #rival-die {
+            background: linear-gradient(155deg, #FFC062 0%, #FF6A1A 38%, #9A2E86 74%, #3E1C70 100%);
+            box-shadow: inset 0 -5px 0 rgba(30, 6, 50, 0.45), inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(255, 179, 71, 0.6), 0 5px 0 #2A0E4A;
+        }
+        #rival-die .pip { background: radial-gradient(circle at 35% 30%, #FFF6C0 0%, #FFD23F 55%, #C77A0E 100%); box-shadow: 0 0 0 1px rgba(40, 10, 0, 0.6); }
+        #rival-die .pip.ace-pip { background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #FFE37A 55%, #FFB21F 100%); box-shadow: 0 0 0 3px #2A0E4A; }
+
+        /* ---- status banner = black brush stroke ---- */
+        .status-banner {
+            background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 100%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M7 20 C 48 8 118 15 200 9 S 352 5 394 15 L 387 28 L 398 41 L 389 56 L 397 71 L 385 88 C 300 96 205 90 112 95 S 34 97 9 87 L 15 73 L 3 60 L 13 46 L 2 33 Z%22 fill=%22%230B0706%22/%3E%3Cpath d=%22M30 16 L 160 12%22 stroke=%22%233A2A22%22 stroke-width=%223%22 opacity=%22.5%22/%3E%3Cpath d=%22M220 92 L 360 88%22 stroke=%22%233A2A22%22 stroke-width=%223%22 opacity=%22.45%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            color: #fff;
+            padding: 10px 18px;
+            filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35));
+            text-shadow: 0 1px 0 #000;
+        }
+        .status-banner.win-glow {
+            background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 100%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFF0A0%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23FFD23F%22/%3E%3Cstop offset=%221%22 stop-color=%22%23F0901E%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M7 20 C 48 8 118 15 200 9 S 352 5 394 15 L 387 28 L 398 41 L 389 56 L 397 71 L 385 88 C 300 96 205 90 112 95 S 34 97 9 87 L 15 73 L 3 60 L 13 46 L 2 33 Z%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M30 16 L 160 12%22 stroke=%22%23FFF6C8%22 stroke-width=%223%22 opacity=%22.5%22/%3E%3Cpath d=%22M220 92 L 360 88%22 stroke=%22%23FFF6C8%22 stroke-width=%223%22 opacity=%22.45%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+            color: #1E0C00;
+            text-shadow: none;
+            box-shadow: none;
+        }
+        .status-banner.mega-glow {
+            background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 100%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23FF8A1E%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23C2367A%22/%3E%3Cstop offset=%221%22 stop-color=%22%234A2380%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M7 20 C 48 8 118 15 200 9 S 352 5 394 15 L 387 28 L 398 41 L 389 56 L 397 71 L 385 88 C 300 96 205 90 112 95 S 34 97 9 87 L 15 73 L 3 60 L 13 46 L 2 33 Z%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M30 16 L 160 12%22 stroke=%22%23FFD23F%22 stroke-width=%223%22 opacity=%22.5%22/%3E%3Cpath d=%22M220 92 L 360 88%22 stroke=%22%23FFD23F%22 stroke-width=%223%22 opacity=%22.45%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+            color: #fff;
+            text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+            box-shadow: none;
+        }
+
+        .status-banner { margin: 0 6px; }
+        @keyframes bannerPop { 0% { transform: scale(0.95); } 60% { transform: scale(1.025); } 100% { transform: scale(1); } }
+
+        /* ---- boardwalk bottom deck ---- */
+        .bottom-deck {
+            background: var(--wood);
+            box-shadow: 0 -4px 0 var(--gold), 0 -8px 0 var(--ink), 0 -10px 22px rgba(0, 0, 0, 0.35);
+        }
+        .roll-cta-btn.p2-cta { background: var(--red-grad); box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.4), 0 0 0 1px var(--red-hi), 0 6px 0 var(--red-lip), 0 12px 24px rgba(255, 122, 26, 0.35); }
+        .roll-cta-btn.p3-cta { background: var(--teal-grad); box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.45), 0 0 0 1px var(--teal), 0 6px 0 var(--teal-lip), 0 12px 24px rgba(47, 211, 195, 0.3); }
+        .roll-cta-btn.p4-cta { background: var(--lime-grad); box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.45), 0 0 0 1px var(--lime), 0 6px 0 var(--lime-lip), 0 12px 24px rgba(166, 227, 90, 0.3); }
+        .roll-cta-btn.p3-cta:active:not(:disabled) { box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.3), 0 0 0 1px var(--teal), 0 1px 0 var(--teal-lip); }
+        .roll-cta-btn.p4-cta:active:not(:disabled) { box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.3), 0 0 0 1px var(--lime), 0 1px 0 var(--lime-lip); }
+        .pay-tribute-btn { background: var(--red-grad); box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px var(--gold), 0 6px 0 var(--red-lip), 0 10px 20px rgba(0, 0, 0, 0.3); }
+        .pay-tribute-btn.lost { box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.55), 0 0 0 2px #FF5A1F, 0 6px 0 var(--gold-lip), 0 0 22px rgba(255, 201, 60, 0.7); }
+        .pay-tribute-btn.lost .ptb-ico { font-family: var(--display); font-size: 0.74em; letter-spacing: 0.04em; color: #fff; background: #2A1200; border-radius: 6px; padding: 1px 6px 0; }
+
+        /* ---- chalkboard sheets in a wooden frame ---- */
+        .sheet-backdrop { background: rgba(14, 6, 30, 0.74); }
+        .drawer-sheet {
+            background: var(--chalkboard);
+            border-top: 4px solid var(--ink);
+            box-shadow: inset 0 0 0 6px #8E5626, inset 0 0 0 8px var(--ink), inset 0 0 0 9px rgba(255, 201, 60, 0.5), 0 -14px 40px rgba(0, 0, 0, 0.55);
+            padding: 18px 20px calc(22px + var(--tg-bottom-inset));
+        }
+        .sheet-handle { background: #8E5626; box-shadow: 0 0 0 2px var(--ink); }
+        .sheet-heading { color: var(--gold); text-shadow: 0 3px 0 #7A3D06; }
+        .rule-box { background: rgba(255, 255, 255, 0.04); border: 2px dashed rgba(241, 243, 234, 0.4); box-shadow: none; }
+        .rule-box h3 { color: #FFE9A0; text-shadow: 0 0 1px rgba(255, 255, 255, 0.4); }
+        .rule-box p { color: var(--chalk); opacity: 0.92; }
+        .rule-box p strong { color: var(--gold-hi); }
+        .sync-status-note, .reset-confirm-text, .pay-note { color: #DDE2D4; }
+        .reset-confirm-text strong { color: var(--gold-hi); }
+        .sync-input { background: #121A16; color: var(--chalk); }
+        .mini-action-btn { background: var(--gold-grad); color: #1E0C00; }
+        .mini-action-btn.mint { background: var(--teal-grad); color: #062A26; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 4px 0 var(--teal-lip); }
+        .sheet-btn, .sheet-btn.reload, .sheet-btn.cancel { background: var(--char-grad); color: var(--gold-hi); }
+        .sheet-btn.close { background: var(--gold-grad); color: #1E0C00; }
+        .sheet-btn.danger { background: linear-gradient(180deg, #FF8A3C 0%, #E2501A 55%, #8A2A06 100%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 5px 0 var(--red-lip), 0 8px 20px rgba(255, 90, 31, 0.4); }
+        .reset-confirm-icon { background: linear-gradient(180deg, #FF8A3C 0%, #E2501A 55%, #8A2A06 100%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 0 0 3px var(--gold), 0 5px 0 3px var(--ink), 0 0 26px rgba(255, 122, 26, 0.55); }
+        .pay-result { background: rgba(255, 255, 255, 0.05); border: 2px dashed rgba(241, 243, 234, 0.45); box-shadow: none; }
+        .pay-result.lost { background: linear-gradient(180deg, rgba(255, 90, 31, 0.28) 0%, rgba(74, 35, 128, 0.35) 100%); border: 3px solid var(--ink); box-shadow: 0 0 0 2px #FF7A1A, 0 0 18px rgba(255, 122, 26, 0.45); }
+        .pay-result-title { color: var(--gold); text-shadow: 0 3px 0 #7A3D06; }
+        .pay-result-sub { color: var(--chalk); }
+        .pay-link.linktree { background: var(--red-grad); color: #fff; }
+        .pay-link.telegram { background: var(--char-grad); color: var(--gold-hi); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2), 0 5px 0 var(--ink), 0 0 0 1px var(--gold-line); }
+
+        /* ---- brush-stroke banner ---- */
+        .brush-banner {
+            display: block;
+            max-width: 100%;
+            background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 100%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M7 20 C 48 8 118 15 200 9 S 352 5 394 15 L 387 28 L 398 41 L 389 56 L 397 71 L 385 88 C 300 96 205 90 112 95 S 34 97 9 87 L 15 73 L 3 60 L 13 46 L 2 33 Z%22 fill=%22%230B0706%22/%3E%3Cpath d=%22M30 16 L 160 12%22 stroke=%22%233A2A22%22 stroke-width=%223%22 opacity=%22.5%22/%3E%3Cpath d=%22M220 92 L 360 88%22 stroke=%22%233A2A22%22 stroke-width=%223%22 opacity=%22.45%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+            color: #fff;
+            font-family: var(--display);
+            font-weight: 400;
+            font-size: clamp(0.88rem, 4.3vw, 1.08rem);
+            line-height: 1.2;
+            letter-spacing: 0.07em;
+            text-align: center;
+            text-transform: uppercase;
+            padding: 10px 26px 11px;
+            transform: rotate(-2deg);
+            overflow-wrap: anywhere;
+            filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.3));
+        }
+        #pay-sheet .brush-banner { margin: -4px auto 14px; width: fit-content; font-size: clamp(0.8rem, 3.9vw, 0.95rem); padding: 8px 24px 9px; }
+
+        
+/* =========================================================================
+           MOTION & POLISH — all transform/opacity based so it stays smooth on phones.
+           Everything here switches off under prefers-reduced-motion.
+           ========================================================================= */
+        /* scene: swaying palms, drifting clouds + gulls, shimmering sun path, rolling waves */
+        .kings-bg .palm { transform-box: view-box; animation: palmSway 7s ease-in-out infinite; will-change: transform; }
+        .kings-bg .palm.pl { transform-origin: 32px 800px; }
+        .kings-bg .palm.pr { transform-origin: 28px 800px; animation-duration: 8.5s; animation-delay: -3s; }
+        .kings-bg .fronds { animation: frondSway 4.2s ease-in-out infinite; }
+        .kings-bg .palm.pr .fronds { animation-duration: 5s; animation-delay: -1.5s; }
+        @keyframes palmSway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.4deg); } }
+        @keyframes frondSway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3.5deg); } }
+        .kings-bg .clouds { animation: cloudDrift 38s ease-in-out infinite alternate; will-change: transform; }
+        .kings-bg .clouds.c2 { animation-duration: 52s; animation-direction: alternate-reverse; }
+        .kings-bg .clouds.c3 { animation-duration: 30s; }
+        @keyframes cloudDrift { from { transform: translateX(-26px); } to { transform: translateX(30px); } }
+        .kings-bg .gulls { animation: gullGlide 16s ease-in-out infinite; }
+        @keyframes gullGlide { 0% { transform: translate(-30px, 6px); } 50% { transform: translate(40px, -10px); } 100% { transform: translate(-30px, 6px); } }
+        .kings-bg .gull { transform-box: fill-box; transform-origin: 50% 100%; animation: gullFlap 0.9s ease-in-out infinite; }
+        .kings-bg .gull:nth-child(2) { animation-delay: -0.3s; }
+        .kings-bg .gull:nth-child(3) { animation-delay: -0.6s; }
+        @keyframes gullFlap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.45); } }
+        .kings-bg .shimmer ellipse { transform-box: fill-box; transform-origin: center; animation: shimmer 2.6s ease-in-out infinite; }
+        .kings-bg .shimmer ellipse:nth-child(2) { animation-delay: -0.5s; }
+        .kings-bg .shimmer ellipse:nth-child(3) { animation-delay: -1s; }
+        .kings-bg .shimmer ellipse:nth-child(4) { animation-delay: -1.5s; }
+        .kings-bg .shimmer ellipse:nth-child(5) { animation-delay: -2s; }
+        @keyframes shimmer { 0%, 100% { transform: scaleX(1); opacity: 0.95; } 50% { transform: scaleX(0.7); opacity: 0.45; } }
+        .kings-bg .sunglow { transform-box: fill-box; transform-origin: center; animation: sunPulse 5s ease-in-out infinite; }
+        @keyframes sunPulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.08); opacity: 1; } }
+        .kings-bg .wave { animation: waveRoll 5s ease-in-out infinite; }
+        .kings-bg .wave.w2 { animation-delay: -1.7s; animation-duration: 6.5s; }
+        .kings-bg .wave.w3 { animation-delay: -3.3s; animation-duration: 7.5s; }
+        @keyframes waveRoll { 0%, 100% { transform: translateX(-8px); opacity: 0.25; } 50% { transform: translateX(12px); opacity: 0.85; } }
+
+        /* money: bills flutter while they drift, coins spin on their edge */
+        .money-fx i { animation: moneyDrift 13s ease-in-out infinite; will-change: translate, rotate, scale; }
+        .money-fx .bill { animation-name: moneyDrift, billFlutter; animation-duration: 13s, 2.4s; animation-timing-function: ease-in-out, ease-in-out; animation-iteration-count: infinite, infinite; }
+        .money-fx .coin { animation-name: moneyDrift, coinSpin; animation-duration: 11s, 1.6s; animation-timing-function: ease-in-out, linear; animation-iteration-count: infinite, infinite; }
+        .money-fx .b2, .money-fx .c2 { animation-delay: -4s, -0.8s; }
+        .money-fx .b3, .money-fx .c3 { animation-delay: -7s, -1.2s; }
+        .money-fx .b4, .money-fx .c4 { animation-delay: -2s, -0.4s; }
+        .money-fx .b1, .money-fx .b2, .money-fx .b3, .money-fx .b4 { transform: none; }
+        @keyframes moneyDrift { 0%, 100% { translate: 0 0; } 33% { translate: 10px -22px; } 66% { translate: -8px -10px; } }
+        @keyframes billFlutter { 0%, 100% { rotate: -16deg; scale: 1 1; } 50% { rotate: 14deg; scale: 1 0.82; } }
+        @keyframes coinSpin { 0% { scale: 1 1; } 25% { scale: 0.15 1; } 50% { scale: 1 1; } 75% { scale: 0.15 1; } 100% { scale: 1 1; } }
+
+        /* shine sweep across the gold title + glinting crown */
+        .kt-fill {
+            background-image: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.95) 48%, rgba(255, 255, 255, 0.95) 52%, transparent 62%),
+                              linear-gradient(180deg, #FFF8C4 0%, #FFE04A 34%, #FFB21F 64%, #E8650E 100%);
+            background-size: 260% 100%, 100% 100%;
+            background-repeat: no-repeat;
+            background-position: 160% 0, 0 0;
+            animation: titleShine 5s ease-in-out infinite;
+        }
+        @keyframes titleShine { 0%, 55% { background-position: 160% 0, 0 0; } 85%, 100% { background-position: -60% 0, 0 0; } }
+        @keyframes crownGlint {
+            0%, 50%, 100% { translate: 0 0; filter: drop-shadow(0 2px 0 var(--ink)) brightness(1); }
+            62% { translate: 0 -3px; filter: drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 0 7px rgba(255, 227, 122, 0.95)) brightness(1.35); }
+            74% { translate: 0 0; filter: drop-shadow(0 2px 0 var(--ink)) brightness(1.05); }
+        }
+
+        /* bouncy presses: quick squash on press, springy release */
+            transition: transform 0.32s cubic-bezier(0.34, 1.9, 0.5, 1), box-shadow 0.14s ease, filter 0.15s ease;
+        }
+        /* light sweep on the big gold buttons */
+            /* sweep is a moving gradient inside the button box: no overflowing child, no layout cost */
+            content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+            background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.5) 50%, transparent 60%) no-repeat;
+            background-size: 250% 100%; background-position: 180% 0;
+            animation: btnSweep 3.6s ease-in-out infinite;
+        }
+        .roll-cta-btn:disabled::after { animation: none; opacity: 0; }
+        @keyframes btnSweep { 0%, 60% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
+        .pay-tribute-btn.lost { animation: payPulse 1.1s ease-in-out infinite, payWiggle 2.2s ease-in-out infinite; }
+        @keyframes payWiggle { 0%, 80%, 100% { rotate: 0deg; } 85% { rotate: -5deg; } 90% { rotate: 5deg; } 95% { rotate: -3deg; } }
+
+        /* 3D dice tumble + landing thump */
+        .dice-row { perspective: 520px; }
+        .cartoon-die { transform-style: preserve-3d; backface-visibility: visible; }
+        .cartoon-die.tumbling { animation: dieTumble3d 0.36s linear infinite; }
+        @keyframes dieTumble3d {
+            0%   { transform: translateY(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.9); }
+            25%  { transform: translateY(-12px) rotateX(95deg) rotateY(40deg) rotateZ(12deg) scale(0.88); }
+            50%  { transform: translateY(-4px) rotateX(185deg) rotateY(130deg) rotateZ(-8deg) scale(0.9); }
+            75%  { transform: translateY(-10px) rotateX(275deg) rotateY(220deg) rotateZ(10deg) scale(0.88); }
+            100% { transform: translateY(0) rotateX(360deg) rotateY(360deg) rotateZ(0deg) scale(0.9); }
+        }
+        #rival-die.tumbling { animation-duration: 0.42s; animation-direction: reverse; }
+        .die-slot::before {
+            content: ""; position: absolute; left: 50%; bottom: 2px; width: 80px; height: 22px; margin-left: -40px;
+            border-radius: 50%; border: 3px solid rgba(255, 227, 122, 0.9); opacity: 0; pointer-events: none; transform: scale(0.4);
+        }
+        .die-slot:has(.landed)::before { animation: landRing 0.45s ease-out; }
+        @keyframes landRing { 0% { opacity: 0.95; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1); } }
+
+        /* status banner + floating payout pop */
+        .floating-payout.show { animation: payoutRise 1.4s ease-out; }
+        @keyframes payoutRise { 0% { translate: 0 8px; } 20% { translate: 0 -4px; } 100% { translate: 0 -10px; } }
+
+        /* smooth slide-in for sheets, with staggered pay buttons */
+        .drawer-sheet { transition: transform 0.5s cubic-bezier(0.22, 1.18, 0.36, 1); }
+        .sheet-backdrop { transition: opacity 0.35s ease; }
+        .drawer-sheet.open .brush-banner { animation: brushIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards; }
+        .drawer-sheet.open .pay-result { animation: riseIn 0.45s cubic-bezier(0.22, 1.3, 0.36, 1) 0.16s backwards; }
+        .drawer-sheet.open .pay-link { animation: riseIn 0.45s cubic-bezier(0.22, 1.3, 0.36, 1) backwards; }
+        .drawer-sheet.open .pay-link:nth-child(1) { animation-delay: 0.22s; }
+        .drawer-sheet.open .pay-link:nth-child(2) { animation-delay: 0.29s; }
+        .drawer-sheet.open .pay-link:nth-child(3) { animation-delay: 0.36s; }
+        @keyframes riseIn { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+        @keyframes brushIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+        /* start screen entrance */
+
+        @media (prefers-reduced-motion: reduce) {
+        }
+
+
+        
+
+        /* ===== Dice Game extras: crown title, hat King host, stage glow ===== */
+        .title-banner { position: relative; }
+        .kt-crown { position: absolute; left: 6px; top: -9px; width: 22px; height: 13px; transform: rotate(-16deg); z-index: 2; filter: drop-shadow(0 2px 0 var(--ink)); animation: crownGlint 5s ease-in-out infinite; }
+        .title-pill-94 { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 4px 0 var(--gold-lip), 0 8px 18px rgba(255, 150, 40, 0.35); }
+        .title-main-text {
+            position: relative; isolation: isolate; z-index: 0;
+            font-weight: 400; -webkit-text-stroke: 0; text-shadow: none; color: inherit;
+        }
+        .title-main-text::before {
+            content: attr(data-text);
+            position: absolute; left: 0; top: 0; z-index: -1;
+            white-space: nowrap;
+            color: #3A1A04;
+            -webkit-text-stroke: 6px var(--ink);
+            paint-order: stroke fill;
+            text-shadow: 0 3px 0 var(--ink), 0 6px 10px rgba(0, 0, 0, 0.5);
+        }
+        .title-main-text .kt-fill { display: inline-block; }
+
+        /* the dice sit left of the King, centred in the remaining space. King size follows the stage (container units), with a vw fallback */
+        .dice-stage > * { --kw: clamp(44px, calc(14.6vw + (100vw - 320px) * 0.09), 80px); }
+        .dice-stage { container-type: size; }
+        @supports (width: 1cqh) { .dice-stage > * { --kw: clamp(44px, min(31cqw, 50cqh), 116px); } }
+        .dice-row { margin-right: calc(var(--kw) + 6px); }
+        .stage-hint { margin-right: calc(var(--kw) + 6px); max-width: calc(100% - var(--kw) - 36px); }
+        .pay-tribute-btn.lost .ptb-ico { background: none; padding: 0; font-size: 0.8em; border-radius: 0; }
+
+        .stage-glow { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; border-radius: inherit; }
+        .stage-glow.glow-win { background: radial-gradient(70% 70% at 40% 50%, rgba(255, 227, 122, 0.7) 0%, rgba(255, 190, 50, 0.25) 55%, transparent 100%); animation: stageGlow 1.3s ease-out; }
+        .stage-glow.glow-mega { background: radial-gradient(75% 75% at 40% 50%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 200, 60, 0.45) 35%, rgba(255, 90, 30, 0.25) 65%, transparent 100%); animation: stageGlow 1.8s ease-out; }
+        .stage-glow.glow-lose { background: radial-gradient(70% 70% at 60% 55%, rgba(255, 110, 30, 0.6) 0%, rgba(150, 40, 150, 0.4) 55%, transparent 100%); animation: stageGlow 1.5s ease-out; }
+        @keyframes stageGlow { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+
+        /* ---------------- THE KING (hat): the only character ---------------- */
+        .king-art { width: 100%; height: 100%; background: url("data:image/webp;base64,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") 50% 0 / cover no-repeat; }
+        .house-king { overflow: clip; position: absolute; right: 10px; bottom: 9px; width: var(--kw); aspect-ratio: 291 / 330; z-index: 2; pointer-events: none; }
+        .hk-body, .pk-body {
+            transform-origin: 50% 100%;
+            -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
+            filter: drop-shadow(0 0 10px rgba(255, 160, 60, 0.35));
+        }
+        .hk-body { animation: kingBreath 3.8s ease-in-out infinite, kingEnter 0.9s cubic-bezier(0.22, 1.3, 0.4, 1) 0.2s backwards; }
+        .hk-body.k-flex { animation: kingBreath 3.8s ease-in-out infinite, kFlex 0.8s cubic-bezier(0.3, 1.5, 0.5, 1); }
+        .hk-body.k-nod  { animation: kingBreath 3.8s ease-in-out infinite, kNod 0.7s ease-in-out; }
+        .hk-body.k-hop  { animation: kingBreath 3.8s ease-in-out infinite, kHop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+        @keyframes kingBreath { 0%, 100% { scale: 1 1; } 50% { scale: 1.014 1.03; } }
+        @keyframes kingEnter { from { translate: 0 42%; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+        @keyframes kFlex { 0% { translate: 0 0; filter: brightness(1); } 30% { translate: -3px -6px; filter: brightness(1.2) drop-shadow(0 0 12px rgba(255, 190, 60, 0.9)); } 60% { translate: -1px -2px; filter: brightness(1.08); } 100% { translate: 0 0; filter: brightness(1); } }
+        @keyframes kNod { 0%, 100% { translate: 0 0; } 25% { translate: 0 5px; } 50% { translate: 0 0; } 75% { translate: 0 4px; } }
+        @keyframes kHop { 0% { translate: 0 0; } 40% { translate: 0 -9px; } 70% { translate: 0 1px; } 100% { translate: 0 0; } }
+
+        .king-bubble {
+            position: absolute; z-index: 7;
+            padding: 0 0 7px;
+            opacity: 0; transform: translateY(6px) scale(0.6); transform-origin: 80% 100%;
+            pointer-events: none;
+            transition: opacity 0.15s ease, transform 0.35s cubic-bezier(0.34, 1.8, 0.5, 1);
+        }
+        .king-bubble.show { opacity: 1; transform: none; }
+        .kb-txt {
+            display: block; background: #FFF6DC; color: #1A0E00;
+            border: 2px solid var(--ink); border-radius: 10px; box-shadow: 0 2px 0 var(--ink);
+            font-family: var(--display); font-size: 0.62rem; line-height: 1.12; letter-spacing: 0.04em;
+            text-align: center; text-transform: uppercase; padding: 3px 6px 4px; overflow-wrap: anywhere;
+        }
+        .king-bubble::after { content: ""; position: absolute; bottom: 0; width: 0; height: 0; border: 5px solid transparent; border-top: 7px solid var(--ink); border-bottom: 0; }
+        .king-bubble::before { content: ""; position: absolute; bottom: 2px; width: 0; height: 0; z-index: 1; border: 3px solid transparent; border-top: 5px solid #FFF6DC; border-bottom: 0; }
+        .kb-r { right: 6px; bottom: calc(9px + var(--kw) * 1.14); width: calc(var(--kw) + 22px); max-width: 120px; }
+        .kb-r::after { right: 18px; } .kb-r::before { right: 20px; }
+
+        /* Pay Tribute: the King leans in above the sheet */
+        .pay-peek { position: absolute; left: 0; right: 0; bottom: calc(var(--pay-h, 0px) - 14px); height: var(--peek-h, 0px); z-index: 46; pointer-events: none; display: none; --pw: min(112px, calc(var(--peek-h, 0px) / 1.1)); }
+        .pay-peek.open { display: block; }
+        .pk-body { position: absolute; right: 14px; bottom: 0; width: var(--pw); aspect-ratio: 291 / 330; }
+        .hk-body { position: absolute; inset: 0; }
+        .pay-peek.open .pk-body { animation: kingBreath 3.8s ease-in-out infinite, peekIn 0.7s cubic-bezier(0.22, 1.3, 0.4, 1) 0.2s backwards; }
+        @keyframes peekIn { from { translate: 12px 70%; rotate: 8deg; } to { translate: 0 0; rotate: 0deg; } }
+        .pk-bubble { right: calc(14px + var(--pw) - 4px); bottom: calc(var(--pw) * 0.55); width: max-content; max-width: calc(100% - var(--pw) - 40px); transform: translateX(8px) translateY(8px) scale(0.6); transform-origin: 100% 100%; }
+        .pk-bubble .kb-txt { font-size: clamp(0.7rem, 3.4vw, 0.85rem); }
+        .pk-bubble::after { right: 12px; } .pk-bubble::before { right: 14px; }
+        .pay-peek.open .pk-bubble { opacity: 1; transform: none; transition-delay: 0.55s; }
+
+        @media (max-height: 560px) { .house-king { display: none; } .dice-row, .stage-hint { margin-right: 0; max-width: calc(100% - 24px); } }
+        @media (prefers-reduced-motion: reduce) {
+            .hk-body, .hk-body.k-flex, .hk-body.k-nod, .hk-body.k-hop, .pay-peek.open .pk-body, .kt-crown, .stage-glow { animation: none !important; }
+            .king-bubble { transition: none !important; }
+            .dice-stage.shake { animation: none !important; }
+            .cartoon-die.tumbling { animation: none !important; }
+        }
+
+        /* ---- dice motion tuned so nothing leaves its box (tag clear of the tumbling die, ring inside its slot) ---- */
+        .dice-row { perspective: 900px; }
+        @keyframes dieTumble3d {
+            0%   { transform: translateY(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.88); }
+            25%  { transform: translateY(-6px) rotateX(95deg) rotateY(40deg) rotateZ(12deg) scale(0.86); }
+            50%  { transform: translateY(-2px) rotateX(185deg) rotateY(130deg) rotateZ(-8deg) scale(0.88); }
+            75%  { transform: translateY(-5px) rotateX(275deg) rotateY(220deg) rotateZ(10deg) scale(0.86); }
+            100% { transform: translateY(0) rotateX(360deg) rotateY(360deg) rotateZ(0deg) scale(0.88); }
+        }
+        .die-slot::before { left: 0; right: 0; width: auto; margin-left: 0; }
+
         </style>
 </head>
 <body>
     <div class="arcade-shell" id="arcade-shell">
         <!-- decorative drifting gold/red shapes -->
-        <div class="bg-fx" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="h1"></i><i class="h2"></i><i class="s1"></i><i class="s2"></i></div>
+        <div class="bg-fx kings-bg" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><linearGradient id="ksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B0E42"/><stop offset=".26" stop-color="#3A1A68"/><stop offset=".45" stop-color="#7E2A70"/><stop offset=".57" stop-color="#D8522E"/><stop offset=".65" stop-color="#FF9A2E"/><stop offset=".69" stop-color="#FFC24A"/></linearGradient><radialGradient id="ksun" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#FFF8C8"/><stop offset=".5" stop-color="#FFCF45"/><stop offset="1" stop-color="#FF8A1E"/></radialGradient><radialGradient id="kglow"><stop offset="0" stop-color="#FFD35A" stop-opacity=".8"/><stop offset=".5" stop-color="#FF8A2A" stop-opacity=".3"/><stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/></radialGradient><linearGradient id="ksea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F07A34"/><stop offset=".22" stop-color="#A83E62"/><stop offset=".6" stop-color="#3A2470"/><stop offset="1" stop-color="#1A1446"/></linearGradient><linearGradient id="ksand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4B860"/><stop offset="1" stop-color="#B0642A"/></linearGradient></defs><rect width="400" height="800" fill="url(#ksky)"/><g class="clouds c1" fill="#5A2A80" opacity=".6"><ellipse cx="70" cy="170" rx="74" ry="13"/><ellipse cx="112" cy="160" rx="44" ry="13"/><ellipse cx="320" cy="240" rx="86" ry="12"/><ellipse cx="286" cy="230" rx="40" ry="11"/></g><g class="clouds c2" fill="#FF9A4A" opacity=".38"><ellipse cx="270" cy="350" rx="96" ry="9"/><ellipse cx="96" cy="400" rx="78" ry="7"/><ellipse cx="330" cy="440" rx="60" ry="6"/></g><g class="clouds c3" fill="#3A1A68" opacity=".5"><ellipse cx="60" cy="300" rx="64" ry="8"/></g><circle class="sunglow" cx="200" cy="540" r="190" fill="url(#kglow)"/><circle cx="200" cy="540" r="64" fill="url(#ksun)"/><path fill="#4A1C5E" opacity=".88" d="M0 552 V529 H16 V521 H28 V509 H36 V513 H48 V484 H60 V513 H68 V518 H82 V538 H100 V530 H118 V521 H126 V545 H138 V534 H152 V538 H160 V542 H168 V546 H178 V543 H190 V544 H198 V539 H216 V539 H226 V538 H236 V545 H252 V535 H270 V500 H286 V532 H304 V538 H314 V530 H330 V526 H340 V530 H358 V527 H372 V517 H384 V508 H394 V532 H410 V552 Z"/><rect y="552" width="400" height="140" fill="url(#ksea)"/><g class="shimmer" fill="#FFD35A" opacity=".7"><ellipse cx="200" cy="562" rx="60" ry="3"/><ellipse cx="200" cy="574" rx="46" ry="2.6"/><ellipse cx="200" cy="588" rx="34" ry="2.2"/><ellipse cx="200" cy="604" rx="22" ry="2"/><ellipse cx="200" cy="622" rx="12" ry="1.6"/></g><g fill="none" stroke="#FFE2B0" stroke-width="2.4" stroke-linecap="round" opacity=".45"><path class="wave" d="M20 600 q 14 -7 28 0 t 28 0"/><path class="wave w2" d="M290 590 q 14 -7 28 0 t 28 0 t 28 0"/><path class="wave w3" d="M110 640 q 16 -8 32 0 t 32 0"/><path class="wave" d="M300 650 q 16 -8 32 0 t 32 0"/></g><path d="M0 684 Q 70 664 150 676 T 300 670 T 400 678 V800 H0 Z" fill="url(#ksand)"/><path d="M0 684 Q 70 664 150 676 T 300 670 T 400 678" fill="none" stroke="#FFF2D6" stroke-width="4" opacity=".55"/><g stroke="#5A3204" stroke-width="2"><ellipse cx="120" cy="740" rx="9" ry="4" fill="#FFC93C"/><ellipse cx="134" cy="748" rx="9" ry="4" fill="#FFD640"/><ellipse cx="280" cy="726" rx="8" ry="3.6" fill="#FFC93C"/><ellipse cx="300" cy="760" rx="9" ry="4" fill="#FFD640"/><ellipse cx="206" cy="772" rx="8" ry="3.6" fill="#FFC93C"/></g><g fill="#140820"><g class="palm pl"><path d="M18 800 C 28 700 44 560 66 422 L 80 424 C 62 560 50 700 46 800 Z"/><g transform="translate(72 420)"><g class="fronds"><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-168)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-128)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-84)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-40)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(2)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(38)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(150)"/><circle r="7" fill="#2A1236"/></g></g></g><g transform="translate(400 0) scale(-1 1)"><g class="palm pr"><path d="M14 800 C 22 710 40 590 58 472 L 72 474 C 56 590 46 710 42 800 Z"/><g transform="translate(64 470)"><g class="fronds"><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-160)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-120)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-76)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-34)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(6)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(40)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(146)"/><circle r="7" fill="#2A1236"/></g></g></g></g></g><g class="gulls" fill="none" stroke="#1A0A2A" stroke-width="2.4" stroke-linecap="round"><g transform="translate(40 120)"><path class="gull" d="M0 0 q 6 -7 12 0 q 6 -7 12 0"/></g><g transform="translate(74 108) scale(.8)"><path class="gull" d="M0 0 q 6 -7 12 0 q 6 -7 12 0"/></g><g transform="translate(330 150) scale(.7)"><path class="gull" d="M0 0 q 6 -7 12 0 q 6 -7 12 0"/></g></g></svg></div>
+        <div class="bg-fx money-fx" aria-hidden="true"><i class="bill b1"></i><i class="bill b2"></i><i class="bill b3"></i><i class="bill b4"></i><i class="coin c1"></i><i class="coin c2"></i><i class="coin c3"></i><i class="coin c4"></i></div>
         <!-- full-screen flash for 3x / 6x hits -->
         <div class="screen-flash" id="screen-flash" aria-hidden="true"></div>
 
@@ -1141,8 +1857,9 @@
 
             <div class="top-bar-row">
                 <div class="title-banner">
+                    <svg class="kt-crown" viewBox="0 0 64 38" aria-hidden="true"><defs><linearGradient id="dcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2A0"/><stop offset=".5" stop-color="#FFC93C"/><stop offset="1" stop-color="#E2700F"/></linearGradient></defs><path d="M6 34 L3 9 L18 20 L32 3 L46 20 L61 9 L58 34 Z" fill="url(#dcg)" stroke="#170A02" stroke-width="3.2" stroke-linejoin="round"/></svg>
                     <span class="title-pill-94">Master 94s</span>
-                    <span class="title-main-text">Dice Game 🎲</span>
+                    <span class="title-main-text" data-text="Dice Game"><span class="kt-fill">Dice Game</span> 🎲</span>
                 </div>
 
                 <div class="hud-actions">
@@ -1233,6 +1950,11 @@
 
             <!-- Interactive Cartoon Dice Stage -->
             <section class="dice-stage" id="dice-stage" aria-label="Dice Arena">
+                <div class="stage-glow" id="stage-glow" aria-hidden="true"></div>
+                <div class="house-king" id="house-king" aria-hidden="true">
+                    <div class="hk-body" id="king-host"><div class="king-art"></div></div>
+                </div>
+                <div class="king-bubble kb-r" id="kb-host" aria-hidden="true"><span class="kb-txt"></span></div>
                 <canvas id="particle-canvas"></canvas>
                 <div class="floating-payout" id="floating-payout">+$0</div>
 
@@ -1259,6 +1981,7 @@
 
         <!-- BOTTOM THUMB DECK -->
         <footer class="bottom-deck">
+            <button type="button" class="pay-tribute-btn" id="pay-tribute-btn" data-action="pay-open" aria-haspopup="dialog" aria-label="Pay tribute to Master 94"><span class="ptb-ico" aria-hidden="true">👑</span><span class="ptb-txt">PAY</span></button>
             <button type="button" class="roll-cta-btn" id="roll-cta-btn" data-action="roll">PLAYER 1: ROLL DICE</button>
         </footer>
 
@@ -1332,6 +2055,31 @@
             </div>
         </aside>
 
+        <!-- PAY TRIBUTE SHEET -->
+        <aside class="drawer-sheet" id="pay-sheet" role="dialog" aria-modal="true" aria-labelledby="pay-sheet-heading" aria-label="Pay Tribute">
+            <div class="sheet-handle"></div>
+            <h2 class="sheet-heading" id="pay-sheet-heading">👑 PAY TRIBUTE 👑</h2>
+            <div class="pay-result" id="pay-result">
+                <div class="pay-result-title" id="pay-result-title">TRIBUTE TO MASTER 94</div>
+                <div class="pay-result-sub" id="pay-result-sub">Roll against ME. Roll lower, and you lose to Master.</div>
+            </div>
+            <div class="pay-links" id="pay-links">
+                <a class="pay-link throne" href="https://throne.com/nycmaster94" target="_blank" rel="noopener noreferrer" data-pay-url="https://throne.com/nycmaster94" data-pay-id="throne"><span class="pl-main">THRONE</span><span class="pl-sub">Send tribute on Throne</span></a>
+                <a class="pay-link linktree" href="https://linktr.ee/Master1994" target="_blank" rel="noopener noreferrer" data-pay-url="https://linktr.ee/Master1994" data-pay-id="linktree"><span class="pl-main">LINKTREE</span><span class="pl-sub">All payment methods</span></a>
+                <a class="pay-link telegram" href="https://t.me/mster94" target="_blank" rel="noopener noreferrer" data-pay-url="https://t.me/mster94" data-pay-id="telegram"><span class="pl-main">TELEGRAM</span><span class="pl-sub">Message Master 94</span></a>
+            </div>
+            <p class="pay-note">Tap a button to open it. Then come back and keep rolling.</p>
+            <div class="sheet-actions">
+                <button type="button" class="sheet-btn close" id="pay-close-btn" data-action="pay-close">CLOSE</button>
+            </div>
+        </aside>
+
+        <!-- THE KING LEANS IN OVER THE PAY SHEET -->
+        <div class="pay-peek" id="pay-peek" aria-hidden="true">
+            <div class="pk-body" id="pk-body"><div class="king-art"></div></div>
+            <div class="king-bubble pk-bubble" id="pk-bubble"><span class="kb-txt">SEND IT TO ME.</span></div>
+        </div>
+
         <!-- RESET CONFIRMATION SHEET -->
         <aside class="drawer-sheet" id="reset-sheet" role="dialog" aria-modal="true" aria-labelledby="reset-sheet-heading" aria-label="Confirm Reset">
             <div class="sheet-handle"></div>
@@ -1394,10 +2142,10 @@
                     tgWebApp.expand();
 
                     if (typeof tgWebApp.setHeaderColor === 'function') {
-                        tgWebApp.setHeaderColor('#0B0B0D');
+                        tgWebApp.setHeaderColor('#24103F');
                     }
                     if (typeof tgWebApp.setBackgroundColor === 'function') {
-                        tgWebApp.setBackgroundColor('#0B0B0D');
+                        tgWebApp.setBackgroundColor('#1B0F3A');
                     }
 
                     const unsafe = tgWebApp.initDataUnsafe || {};
@@ -1492,6 +2240,8 @@
             const rulesCloseBtn = document.getElementById('rules-close-btn');
             const resetGameBtn = document.getElementById('reset-game-btn');
             const resetSheet = document.getElementById('reset-sheet');
+            const paySheet = document.getElementById('pay-sheet');
+            const payTributeBtn = document.getElementById('pay-tribute-btn');
             const resetCancelBtn = document.getElementById('reset-cancel-btn');
             const resetConfirmBtn = document.getElementById('reset-confirm-btn');
 
@@ -2746,6 +3496,9 @@
                 totalRoundsPlayed = 0;
                 lastPlayerDieValue = 1;
                 lastRivalDieValue = 6;
+                lastRollOutcome = null;
+                kingHush();
+                updatePayButton();
                 lastSyncedRemoteTs = Date.now();
                 musicState.hypeBoost = 0;
 
@@ -2795,6 +3548,138 @@
                 }
             }
 
+
+            // --- Pay Tribute (Master 94's payment links) ---
+            const PAY_LINKS = Object.freeze({
+                throne: 'https://throne.com/nycmaster94',
+                linktree: 'https://linktr.ee/Master1994',
+                telegram: 'https://t.me/mster94'
+            });
+            // last completed roll, used to tell the player whether they lost to ME
+            let lastRollOutcome = null; // { rollerId, name, short, rolled, rival, lost }
+
+            // ---- The King (hat): host character that reacts to rolls ----
+            const kingEl = document.getElementById('king-host');
+            const kingBubbleEl = document.getElementById('kb-host');
+            const stageGlowEl = document.getElementById('stage-glow');
+            let kingBubbleTimer = 0;
+            function kingPlay(cls) {
+                if (!kingEl) return;
+                kingEl.classList.remove('k-flex', 'k-nod', 'k-hop');
+                void kingEl.offsetWidth;
+                kingEl.classList.add(cls);
+                setTimeout(() => kingEl.classList.remove(cls), 1000);
+            }
+            function kingSay(text) {
+                if (!kingBubbleEl) return;
+                kingBubbleEl.firstElementChild.textContent = text;
+                kingBubbleEl.classList.remove('show');
+                void kingBubbleEl.offsetWidth;
+                kingBubbleEl.classList.add('show');
+                clearTimeout(kingBubbleTimer);
+                kingBubbleTimer = setTimeout(() => kingBubbleEl.classList.remove('show'), 2000);
+            }
+            function kingHush() {
+                clearTimeout(kingBubbleTimer);
+                if (kingBubbleEl) kingBubbleEl.classList.remove('show');
+                if (stageGlowEl) stageGlowEl.className = 'stage-glow';
+            }
+            function kingPick(list) { return list[Math.floor(Math.random() * list.length)]; }
+            function stageGlow(kind) {
+                if (!stageGlowEl) return;
+                stageGlowEl.className = 'stage-glow';
+                void stageGlowEl.offsetWidth;
+                stageGlowEl.className = 'stage-glow ' + kind;
+            }
+            function kingReact(outcome, multiplier) {
+                if (!kingEl || !outcome) return;
+                if (outcome.lost) {
+                    kingPlay('k-flex');
+                    kingSay(kingPick(['PAY UP.', 'SEND IT.', 'HOUSE WINS.']));
+                    stageGlow('glow-lose');
+                } else if (multiplier >= 6) {
+                    kingPlay('k-hop');
+                    kingSay(kingPick(['BIG ROLL!', 'LUCKY…']));
+                    stageGlow('glow-mega');
+                } else if (multiplier > 1) {
+                    kingPlay('k-hop');
+                    kingSay(kingPick(['NICE ROLL.', 'LUCKY…']));
+                    stageGlow('glow-win');
+                } else {
+                    kingPlay('k-nod');
+                    if (Math.random() < 0.6) kingSay(kingPick(['NOT BAD.', 'AGAIN.'])); else kingHush();
+                }
+            }
+            // greet on load
+            setTimeout(() => { if (!lastRollOutcome) kingSay('ROLL AGAINST ME.'); }, 1100);
+            // Pay Tribute: the King leans in above the sheet when it is open and there is room
+            const payPeekEl = document.getElementById('pay-peek');
+            const paySheetForPeek = document.getElementById('pay-sheet');
+            function syncPayPeek() {
+                if (!payPeekEl || !paySheetForPeek) return;
+                if (!paySheetForPeek.classList.contains('open')) { payPeekEl.classList.remove('open'); return; }
+                const shellEl = document.querySelector('.arcade-shell');
+                const sheetH = paySheetForPeek.offsetHeight;
+                const topInset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--tg-top-inset'), 10) || 0;
+                const room = shellEl.clientHeight - sheetH - topInset - 10;
+                const peekH = Math.max(0, Math.min(150, room));
+                payPeekEl.style.setProperty('--pay-h', sheetH + 'px');
+                payPeekEl.style.setProperty('--peek-h', peekH + 'px');
+                payPeekEl.classList.toggle('open', peekH >= 76);
+            }
+            if (paySheetForPeek && window.MutationObserver) {
+                new MutationObserver(syncPayPeek).observe(paySheetForPeek, { attributes: true, attributeFilter: ['class'] });
+                window.addEventListener('resize', syncPayPeek);
+            }
+
+
+            function openPayLink(url) {
+                if (!Object.values(PAY_LINKS).includes(url)) return;
+                try {
+                    if (tgWebApp) {
+                        if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(url) && typeof tgWebApp.openTelegramLink === 'function') { tgWebApp.openTelegramLink(url); return; }
+                        if (typeof tgWebApp.openLink === 'function') { tgWebApp.openLink(url); return; }
+                    }
+                } catch (_) {}
+                window.open(url, '_blank', 'noopener');
+            }
+
+            function renderPaySheet() {
+                const box = document.getElementById('pay-result');
+                const title = document.getElementById('pay-result-title');
+                const sub = document.getElementById('pay-result-sub');
+                if (!box || !title || !sub) return;
+                const o = lastRollOutcome;
+                box.classList.toggle('lost', !!(o && o.lost));
+                if (!o) {
+                    title.textContent = 'TRIBUTE TO MASTER 94';
+                    sub.textContent = 'Roll against ME. Roll lower, and you lose to Master.';
+                } else if (o.lost) {
+                    title.textContent = o.short + ' LOST TO ME!';
+                    sub.textContent = o.name + ' rolled ' + o.rolled + ' vs ME ' + o.rival + '. Losers pay tribute. 💸';
+                } else if (o.rolled === o.rival) {
+                    title.textContent = o.short + ' TIED ME';
+                    sub.textContent = o.name + ' rolled ' + o.rolled + ' vs ME ' + o.rival + '. Tribute is always welcome. 👑';
+                } else {
+                    title.textContent = o.short + ' BEAT ME';
+                    sub.textContent = o.name + ' rolled ' + o.rolled + ' vs ME ' + o.rival + '. Pay tribute anyway? 👑';
+                }
+            }
+
+            function updatePayButton() {
+                if (!payTributeBtn) return;
+                const lost = !!(lastRollOutcome && lastRollOutcome.lost);
+                payTributeBtn.classList.toggle('lost', lost);
+                const t = payTributeBtn.querySelector('.ptb-txt');
+                if (t) t.textContent = lost ? 'PAY!' : 'PAY';
+                payTributeBtn.setAttribute('aria-label', lost ? 'You lost to ME. Pay tribute to Master 94' : 'Pay tribute to Master 94');
+            }
+
+            function openPaySheet() {
+                renderPaySheet();
+                openDrawer('pay');
+            }
+
             // --- Drawer Helpers (Rules & 2-Device Sync) ---
             function openDrawer(drawerName) {
                 activeDrawer = drawerName;
@@ -2804,6 +3689,7 @@
                 if (rulesSheet) rulesSheet.classList.toggle('open', drawerName === 'rules');
                 if (syncSheet) syncSheet.classList.toggle('open', drawerName === 'sync');
                 if (resetSheet) resetSheet.classList.toggle('open', drawerName === 'reset');
+                if (paySheet) paySheet.classList.toggle('open', drawerName === 'pay');
                 if (drawerName === 'sync' && stateCodeInput) {
                     stateCodeInput.value = encodeTurnState();
                 }
@@ -2817,6 +3703,7 @@
                 if (rulesSheet) rulesSheet.classList.remove('open');
                 if (syncSheet) syncSheet.classList.remove('open');
                 if (resetSheet) resetSheet.classList.remove('open');
+                if (paySheet) paySheet.classList.remove('open');
             }
 
             // --- Clear Roll Timers & Unlock Safely ---
@@ -2944,6 +3831,10 @@
 
                     const nextName = players[nextPlayerId].name;
 
+                    lastRollOutcome = { rollerId, name: roller.name, short: roller.short, rolled: rolledValue, rival: rivalValue, lost: rolledValue < rivalValue };
+                    updatePayButton();
+                    kingReact(lastRollOutcome, multiplier);
+
                     if (multiplier >= 6) {
                         playWinSound(true);
                         triggerHaptic('heavy');
@@ -2995,6 +3886,10 @@
                     closeAllDrawers();
                 } else if (actionName === 'reset-confirm') {
                     resetGame();
+                } else if (actionName === 'pay-open') {
+                    openPaySheet();
+                } else if (actionName === 'pay-close') {
+                    closeAllDrawers();
                 } else if (actionName === 'share-invite') {
                     shareOrInviteFriend();
                 } else if (actionName === 'new-room') {
@@ -3052,6 +3947,8 @@
                 { el: resetGameBtn, action: 'reset-open' },
                 { el: resetCancelBtn, action: 'reset-cancel' },
                 { el: resetConfirmBtn, action: 'reset-confirm' },
+                { el: payTributeBtn, action: 'pay-open' },
+                { el: document.getElementById('pay-close-btn'), action: 'pay-close' },
                 { el: rulesReloadBtn, action: 'reload' },
                 { el: rulesCloseBtn, action: 'rules-close' },
                 { el: syncCloseBtn, action: 'sync-close' },
@@ -3082,6 +3979,15 @@
                     }
                 });
             }
+
+            document.querySelectorAll('#pay-links a[data-pay-url]').forEach((a) => {
+                a.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    triggerHaptic('light');
+                    openPayLink(a.getAttribute('data-pay-url'));
+                });
+            });
 
             if (diceStage) {
                 diceStage.addEventListener('click', () => {
