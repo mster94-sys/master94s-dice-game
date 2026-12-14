@@ -242,6 +242,15 @@
         }
 
         .hud-btn.audio-btn.muted { color: var(--text-mute); }
+        .hud-btn.reset-btn {
+            flex: 0 0 38px;
+            width: 38px;
+            padding: 0;
+            color: #FDA4AF;
+            border-color: rgba(251, 113, 133, 0.45);
+            background: rgba(244, 63, 94, 0.12);
+        }
+        .hud-btn.reset-btn svg { display: block; }
         .hud-btn.info-btn { color: var(--indigo-soft); border-color: rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.14); font-size: 0.9rem; }
 
         /* ---------------- PLAYER CARDS ---------------- */
@@ -887,10 +896,37 @@
 
         .sheet-btn.reload { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.45); color: var(--emerald); }
         .sheet-btn.close  { background: linear-gradient(135deg, var(--indigo), #7C83FF); border-color: transparent; color: #fff; }
+        .sheet-btn.danger { background: linear-gradient(135deg, #E11D48, #F43F5E); border-color: transparent; color: #fff; box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35); }
+        .sheet-btn.cancel { background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
+        .reset-confirm-icon {
+            width: clamp(44px, 14vw, 56px);
+            height: clamp(44px, 14vw, 56px);
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FDA4AF;
+            background: rgba(244, 63, 94, 0.14);
+            border: 1px solid rgba(251, 113, 133, 0.45);
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.25);
+        }
+        .reset-confirm-text {
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: var(--text-dim);
+            text-align: center;
+            margin: 0 4px 4px;
+            overflow-wrap: anywhere;
+        }
+        .reset-confirm-text strong { color: var(--text); font-weight: 700; }
 
         @media (max-width: 340px) {
             .player-card { padding: 7px 8px; }
             .hud-btn { padding: 0 6px; font-size: 0.68rem; }
+            .hud-actions { gap: 5px; }
+            .hud-btn.audio-btn, .hud-btn.info-btn, .hud-btn.reset-btn { flex-basis: 34px; width: 34px; min-width: 34px; }
+            .hud-btn.reset-btn svg { width: 15px; height: 15px; }
             .stage-hint { font-size: 0.56rem; letter-spacing: 0.03em; }
         }
         @media (max-height: 640px) {
@@ -927,6 +963,12 @@
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                             <line x1="23" y1="9" x2="17" y2="15"></line>
                             <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                    <button type="button" class="hud-btn reset-btn" id="reset-game-btn" data-action="reset-open" aria-label="Reset Game" title="Reset Game">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                            <polyline points="3 4 3 9 8 9"></polyline>
                         </svg>
                     </button>
                     <button type="button" class="hud-btn info-btn" id="rules-open-btn" data-action="rules-open" aria-label="Open Rules" title="Rules">?</button>
@@ -1094,6 +1136,23 @@
                 <button type="button" class="sheet-btn close" id="rules-close-btn" data-action="rules-close">GOT IT</button>
             </div>
         </aside>
+
+        <!-- RESET CONFIRMATION SHEET -->
+        <aside class="drawer-sheet" id="reset-sheet" role="dialog" aria-modal="true" aria-labelledby="reset-sheet-heading" aria-label="Confirm Reset">
+            <div class="sheet-handle"></div>
+            <div class="reset-confirm-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                    <polyline points="3 4 3 9 8 9"></polyline>
+                </svg>
+            </div>
+            <h2 class="sheet-heading" id="reset-sheet-heading">Reset the game?</h2>
+            <p class="reset-confirm-text">Both players go back to <strong>$0</strong> with best scores, last rolls, the ME die and the round counter cleared. The next roll is <strong>Player 1</strong>'s. This can't be undone.</p>
+            <div class="sheet-actions">
+                <button type="button" class="sheet-btn cancel" id="reset-cancel-btn" data-action="reset-cancel">CANCEL</button>
+                <button type="button" class="sheet-btn danger" id="reset-confirm-btn" data-action="reset-confirm">RESET GAME</button>
+            </div>
+        </aside>
     </div>
 
     <script>
@@ -1236,6 +1295,10 @@
             const rulesSheet = document.getElementById('rules-sheet');
             const rulesReloadBtn = document.getElementById('rules-reload-btn');
             const rulesCloseBtn = document.getElementById('rules-close-btn');
+            const resetGameBtn = document.getElementById('reset-game-btn');
+            const resetSheet = document.getElementById('reset-sheet');
+            const resetCancelBtn = document.getElementById('reset-cancel-btn');
+            const resetConfirmBtn = document.getElementById('reset-confirm-btn');
 
             // --- Two-Player State ---
             const players = {
@@ -1680,17 +1743,33 @@
                 return chosen;
             }
 
+            // ---------- Procedural background music: 140 BPM arcade/trap loop ----------
+            // Fixed tempo, one 8-bar loop (128 sixteenth-note steps) scheduled with a
+            // lookahead timer so it loops seamlessly and stays light on the CPU.
+            const MUSIC_BPM = 140;
+            const MUSIC_STEP_SEC = 60 / MUSIC_BPM / 4;
+            const MUSIC_LOOP_STEPS = 128;
+            const MUSIC_LOOKAHEAD_MS = 25;
+            const MUSIC_SCHEDULE_AHEAD = 0.14;
+            const MUSIC_LEVEL = 0.5; // moderate so the dice SFX stay on top
+
             const musicState = {
-                masterGain: null,
-                musicFilter: null,
+                masterGain: null,     // music bus level (mute / drawer ducking)
+                musicFilter: null,    // lowpass that opens as heat rises
+                comp: null,
                 sfxGain: null,
                 noiseBuffer: null,
-                stepTimerId: null,
-                rollRiserTimerId: null,
+                schedTimerId: null,
+                nextStepTime: 0,
                 stepIndex: 0,
-                rollStepIndex: 0,
+                rollRiserTimerId: null,
                 mode: 'idle',
-                hypeBoost: 0
+                hypeBoost: 0,
+                hypeUntilStep: -1,
+                started: false,       // becomes true after the first user gesture
+                userGesture: false,
+                hiddenPaused: false,
+                scheduledNodes: 0
             };
 
             function ensureAudioEngine() {
@@ -1701,19 +1780,27 @@
                     if (!audioCtx) {
                         audioCtx = new AudioContextCtor();
                     }
-                    if (audioCtx.state === 'suspended') {
+                    if (audioCtx.state === 'suspended' && musicState.userGesture && !musicState.hiddenPaused) {
                         audioCtx.resume().catch(() => {});
                     }
                     if (!musicState.masterGain) {
                         musicState.musicFilter = audioCtx.createBiquadFilter();
                         musicState.musicFilter.type = 'lowpass';
-                        musicState.musicFilter.frequency.setValueAtTime(1400, audioCtx.currentTime);
-                        musicState.musicFilter.Q.setValueAtTime(2.4, audioCtx.currentTime);
+                        musicState.musicFilter.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                        musicState.musicFilter.Q.setValueAtTime(1.1, audioCtx.currentTime);
+
+                        musicState.comp = audioCtx.createDynamicsCompressor();
+                        musicState.comp.threshold.setValueAtTime(-14, audioCtx.currentTime);
+                        musicState.comp.knee.setValueAtTime(8, audioCtx.currentTime);
+                        musicState.comp.ratio.setValueAtTime(4, audioCtx.currentTime);
+                        musicState.comp.attack.setValueAtTime(0.004, audioCtx.currentTime);
+                        musicState.comp.release.setValueAtTime(0.16, audioCtx.currentTime);
 
                         musicState.masterGain = audioCtx.createGain();
                         musicState.masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
 
-                        musicState.musicFilter.connect(musicState.masterGain);
+                        musicState.musicFilter.connect(musicState.comp);
+                        musicState.comp.connect(musicState.masterGain);
                         musicState.masterGain.connect(audioCtx.destination);
                     }
                     if (!musicState.sfxGain) {
@@ -1722,7 +1809,7 @@
                         musicState.sfxGain.connect(audioCtx.destination);
                     }
                     if (!musicState.noiseBuffer) {
-                        const length = Math.floor(audioCtx.sampleRate * 0.25);
+                        const length = Math.floor(audioCtx.sampleRate * 1.0);
                         const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
                         const data = buffer.getChannelData(0);
                         for (let i = 0; i < length; i++) {
@@ -1741,163 +1828,311 @@
                 return baseFreq * Math.pow(2, semitones / 12);
             }
 
+            // Intensity 0..1 from heat tier, multiplier hype and the dice-rolling riser
+            function getMusicIntensity() {
+                const tier = getCurrentHeatTier();
+                let x = (tier.tier - 1) / 3;
+                x += musicState.hypeBoost * 0.35;
+                if (musicState.mode === 'rolling') x += 0.15;
+                return Math.max(0, Math.min(1, x));
+            }
+
             function updateMusicMixProfile() {
                 if (!audioCtx || !musicState.masterGain || !musicState.musicFilter) return;
                 try {
                     const now = audioCtx.currentTime;
-                    const tier = getCurrentHeatTier();
-                    if (muted) {
-                        musicState.masterGain.gain.setTargetAtTime(0.0001, now, 0.04);
+                    if (muted || !musicState.started) {
+                        musicState.masterGain.gain.setTargetAtTime(0.0001, now, 0.03);
+                        if (musicState.sfxGain && muted) musicState.sfxGain.gain.setTargetAtTime(0.0001, now, 0.02);
                         return;
                     }
-                    let targetGain = tier.musicGain + musicState.hypeBoost * 0.022;
-                    let targetCutoff = tier.cutoff + musicState.hypeBoost * 950;
+                    if (musicState.sfxGain) musicState.sfxGain.gain.setTargetAtTime(0.9, now, 0.02);
+                    const inten = getMusicIntensity();
+                    let targetGain = MUSIC_LEVEL * (0.86 + inten * 0.14);
+                    let targetCutoff = 1100 + inten * 5200;
 
-                    if (musicState.mode === 'rolling') {
-                        targetGain *= 1.18;
-                        targetCutoff = Math.min(6200, targetCutoff * 1.35);
-                    }
                     if (activeDrawer !== null) {
-                        targetGain *= 0.42;
-                        targetCutoff = Math.min(targetCutoff, 680);
+                        targetGain *= 0.45;
+                        targetCutoff = Math.min(targetCutoff, 900);
                     }
 
-                    musicState.masterGain.gain.setTargetAtTime(Math.min(0.16, targetGain), now, 0.08);
-                    musicState.musicFilter.frequency.setTargetAtTime(targetCutoff, now, 0.08);
+                    musicState.masterGain.gain.setTargetAtTime(targetGain, now, 0.12);
+                    musicState.musicFilter.frequency.setTargetAtTime(targetCutoff, now, 0.25);
                 } catch (_) {}
             }
 
-            function triggerMusicBassNote(midiSemitoneFromA2, durationSec, peakGain) {
-                const ctx = ensureAudioEngine();
-                if (!ctx || muted || !musicState.musicFilter) return;
-                try {
-                    const now = ctx.currentTime;
-                    const tier = getCurrentHeatTier();
-                    const freq = semiToFreq(110, midiSemitoneFromA2 + tier.pitchSemis);
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = tier.tier >= 3 ? 'sawtooth' : 'triangle';
-                    osc.frequency.setValueAtTime(freq, now);
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-                    osc.connect(gain);
-                    gain.connect(musicState.musicFilter);
-                    osc.start(now);
-                    osc.stop(now + durationSec + 0.02);
-                } catch (_) {}
+            // ---- instrument voices (all scheduled at an exact audio-clock time) ----
+            function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+            function voiceKick(ctx, out, t, gain) {
+                const o = ctx.createOscillator();
+                const g = ctx.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(165, t);
+                o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(gain, t + 0.004);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+                o.connect(g); g.connect(out);
+                o.start(t); o.stop(t + 0.36);
+                // click transient
+                const c = ctx.createOscillator();
+                const cg = ctx.createGain();
+                c.type = 'triangle';
+                c.frequency.setValueAtTime(1400, t);
+                c.frequency.exponentialRampToValueAtTime(300, t + 0.02);
+                cg.gain.setValueAtTime(gain * 0.25, t);
+                cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.025);
+                c.connect(cg); cg.connect(out);
+                c.start(t); c.stop(t + 0.03);
+                musicState.scheduledNodes += 2;
             }
 
-            function triggerMusicArpNote(midiSemitoneFromA4, durationSec, peakGain) {
-                const ctx = ensureAudioEngine();
-                if (!ctx || muted || !musicState.musicFilter) return;
-                try {
-                    const now = ctx.currentTime;
-                    const tier = getCurrentHeatTier();
-                    const freq = semiToFreq(440, midiSemitoneFromA4 + tier.pitchSemis);
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(freq, now);
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(peakGain, now + 0.008);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-                    osc.connect(gain);
-                    gain.connect(musicState.musicFilter);
-                    osc.start(now);
-                    osc.stop(now + durationSec + 0.02);
-                } catch (_) {}
+            function voiceNoise(ctx, out, t, opts) {
+                const src = ctx.createBufferSource();
+                src.buffer = musicState.noiseBuffer;
+                const f = ctx.createBiquadFilter();
+                f.type = opts.type;
+                f.frequency.setValueAtTime(opts.freq, t);
+                if (opts.q) f.Q.setValueAtTime(opts.q, t);
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(opts.gain, t + 0.003);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + opts.dur);
+                src.connect(f); f.connect(g); g.connect(out);
+                src.start(t, Math.random() * 0.6);
+                src.stop(t + opts.dur + 0.01);
+                musicState.scheduledNodes += 1;
             }
 
-            function triggerMusicPerc(isSnare) {
-                const ctx = ensureAudioEngine();
-                if (!ctx || muted || !musicState.musicFilter || !musicState.noiseBuffer) return;
-                try {
-                    const now = ctx.currentTime;
-                    const src = ctx.createBufferSource();
-                    src.buffer = musicState.noiseBuffer;
-
-                    const filter = ctx.createBiquadFilter();
-                    filter.type = isSnare ? 'bandpass' : 'highpass';
-                    filter.frequency.setValueAtTime(isSnare ? 1650 : 5200, now);
-
-                    const gain = ctx.createGain();
-                    const peak = isSnare ? 0.14 : 0.06;
-                    const dur = isSnare ? 0.075 : 0.032;
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(peak, now + 0.004);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-                    src.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(musicState.musicFilter);
-                    src.start(now);
-                    src.stop(now + dur + 0.01);
-                } catch (_) {}
+            function voiceSnare(ctx, out, t, gain) {
+                voiceNoise(ctx, out, t, { type: 'bandpass', freq: 1900, q: 0.8, gain: gain, dur: 0.16 });
+                voiceNoise(ctx, out, t + 0.012, { type: 'highpass', freq: 3500, gain: gain * 0.55, dur: 0.09 });
+                const o = ctx.createOscillator();
+                const g = ctx.createGain();
+                o.type = 'triangle';
+                o.frequency.setValueAtTime(210, t);
+                o.frequency.exponentialRampToValueAtTime(150, t + 0.08);
+                g.gain.setValueAtTime(gain * 0.9, t);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+                o.connect(g); g.connect(out);
+                o.start(t); o.stop(t + 0.12);
+                musicState.scheduledNodes += 1;
             }
 
-            function runMusicGrooveTick() {
-                if (musicState.stepTimerId) {
-                    clearTimeout(musicState.stepTimerId);
-                    musicState.stepTimerId = null;
+            function voiceBass(ctx, out, t, midi, dur, gain, bright) {
+                const f = midiFreq(midi);
+                const lp = ctx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.Q.setValueAtTime(4, t);
+                lp.frequency.setValueAtTime(bright ? 1500 : 700, t);
+                lp.frequency.exponentialRampToValueAtTime(bright ? 320 : 180, t + dur);
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+                g.gain.setValueAtTime(gain, t + Math.max(0.01, dur - 0.04));
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                const saw = ctx.createOscillator();
+                saw.type = 'sawtooth';
+                saw.frequency.setValueAtTime(f, t);
+                const sub = ctx.createOscillator();
+                sub.type = 'sine';
+                sub.frequency.setValueAtTime(f, t);
+                const subG = ctx.createGain();
+                subG.gain.setValueAtTime(1.1, t);
+                saw.connect(lp); sub.connect(subG); subG.connect(lp);
+                lp.connect(g); g.connect(out);
+                saw.start(t); saw.stop(t + dur + 0.02);
+                sub.start(t); sub.stop(t + dur + 0.02);
+                musicState.scheduledNodes += 2;
+            }
+
+            function voiceArp(ctx, out, t, midi, dur, gain, type) {
+                const o = ctx.createOscillator();
+                const g = ctx.createGain();
+                o.type = type || 'square';
+                o.frequency.setValueAtTime(midiFreq(midi), t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(gain, t + 0.006);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                o.connect(g); g.connect(out);
+                o.start(t); o.stop(t + dur + 0.02);
+                musicState.scheduledNodes += 1;
+            }
+
+            function voicePad(ctx, out, t, midis, dur, gain) {
+                midis.forEach((m, i) => {
+                    [-7, 7].forEach((cents) => {
+                        const o = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        o.type = 'sawtooth';
+                        o.frequency.setValueAtTime(midiFreq(m), t);
+                        o.detune.setValueAtTime(cents, t);
+                        g.gain.setValueAtTime(0.0001, t);
+                        g.gain.linearRampToValueAtTime(gain, t + 0.25);
+                        g.gain.setValueAtTime(gain, t + dur - 0.3);
+                        g.gain.linearRampToValueAtTime(0.0001, t + dur);
+                        o.connect(g); g.connect(out);
+                        o.start(t); o.stop(t + dur + 0.02);
+                        musicState.scheduledNodes += 1;
+                    });
+                });
+            }
+
+            // ---- arrangement: 8 bars, A minor / F / C / G / E (dark, tense) ----
+            // chord roots as MIDI, one per bar
+            const MUSIC_BARS = [
+                { root: 33, chord: [57, 60, 64] }, // Am
+                { root: 33, chord: [57, 60, 64] }, // Am
+                { root: 29, chord: [53, 57, 60] }, // F
+                { root: 29, chord: [53, 57, 60] }, // F
+                { root: 36, chord: [55, 60, 64] }, // C
+                { root: 31, chord: [55, 59, 62] }, // G
+                { root: 28, chord: [52, 56, 59] }, // E
+                { root: 28, chord: [52, 56, 59, 62] } // E7 -> back to Am
+            ];
+            // bass rhythm within a bar (16th index -> [semitone offset, length in steps])
+            const MUSIC_BASS = [[0, 0, 3], [3, 0, 1], [6, 12, 2], [8, 0, 3], [11, 0, 1], [12, 7, 2], [14, 10, 2]];
+            const MUSIC_ARP = [0, 7, 12, 15, 12, 7, 12, 19, 0, 7, 12, 15, 19, 15, 12, 7];
+
+            function scheduleMusicStep(step, t) {
+                const ctx = audioCtx;
+                const out = musicState.musicFilter;
+                if (!ctx || !out) return;
+                const tier = getCurrentHeatTier().tier;
+                const hype = musicState.hypeBoost;
+                const bar = Math.floor(step / 16) % 8;
+                const s = step % 16;
+                const info = MUSIC_BARS[bar];
+                const loopBar = Math.floor(step / 16);
+
+                // KICK: four-on-floor base + trap syncopation that grows with heat
+                const kickHits = [0, 8];
+                if (tier >= 2 || hype > 0) kickHits.push(6, 11);
+                if (tier >= 3) kickHits.push(14);
+                if (kickHits.includes(s)) voiceKick(ctx, out, t, s === 0 ? 0.66 : 0.58);
+
+                // SNARE / CLAP on 2 and 4 (always present, harder with heat)
+                if (s === 4 || s === 12) voiceSnare(ctx, out, t, tier >= 3 ? 0.3 : 0.24);
+                if (tier >= 4 && s === 15 && bar % 2 === 1) voiceSnare(ctx, out, t, 0.12);
+
+                // HI-HATS: 8ths at T1, 16ths from T2, trap rolls near the end of bars at higher heat
+                if (s % 2 === 0 || tier >= 2) {
+                    const accent = s % 4 === 2 ? 1.25 : 0.85;
+                    voiceNoise(ctx, out, t, { type: 'highpass', freq: 7500, gain: 0.075 * accent, dur: 0.035 });
                 }
-                const tier = getCurrentHeatTier();
-                const stepMs = Math.max(82, Math.round((60000 / tier.bpm) / 2));
-
-                if (!muted && audioCtx && musicState.mode === 'idle') {
-                    const bassPattern = [0, 0, 12, 0, 3, 0, 5, 7, 0, 0, 12, 10, 7, 5, 3, 2];
-                    const arpPattern = [12, 15, 19, 22, 19, 15, 12, 10, 12, 15, 19, 24, 22, 19, 15, 14];
-                    const idx = musicState.stepIndex % bassPattern.length;
-
-                    if (idx % 4 === 0) {
-                        triggerMusicBassNote(-12, 0.11, 0.34);
-                    }
-                    if (idx % 2 === 0 || tier.tier >= 2) {
-                        triggerMusicBassNote(bassPattern[idx], 0.12, tier.tier >= 3 ? 0.24 : 0.19);
-                    }
-                    if (tier.arpEnabled && (idx % 2 === 1 || tier.tier >= 3)) {
-                        triggerMusicArpNote(arpPattern[idx], 0.08, tier.tier === 4 ? 0.11 : 0.075);
-                    }
-                    if (tier.drumsEnabled) {
-                        if (idx === 4 || idx === 12) {
-                            triggerMusicPerc(true);
-                        } else if (idx % 2 === 1) {
-                            triggerMusicPerc(false);
-                        }
-                    }
-
-                    if (musicState.hypeBoost > 0) {
-                        musicState.hypeBoost = Math.max(0, +(musicState.hypeBoost - 0.12).toFixed(2));
-                        updateMusicMixProfile();
-                    }
-
-                    musicState.stepIndex = (musicState.stepIndex + 1) % 64;
+                if (s === 14 && (tier >= 2 || hype > 0)) {
+                    voiceNoise(ctx, out, t, { type: 'highpass', freq: 6200, gain: 0.06, dur: 0.16 }); // open hat
+                }
+                if (tier >= 3 && bar % 2 === 1 && s >= 13) {
+                    voiceNoise(ctx, out, t + MUSIC_STEP_SEC / 2, { type: 'highpass', freq: 8200, gain: 0.045, dur: 0.025 });
+                }
+                if ((tier >= 4 || hype >= 1) && s % 2 === 1) {
+                    voiceNoise(ctx, out, t + MUSIC_STEP_SEC / 2, { type: 'highpass', freq: 9000, gain: 0.03, dur: 0.02 });
                 }
 
-                musicState.stepTimerId = setTimeout(runMusicGrooveTick, stepMs);
+                // DARK BASS
+                for (const [idx, off, len] of MUSIC_BASS) {
+                    if (idx === s) {
+                        voiceBass(ctx, out, t, info.root + off, len * MUSIC_STEP_SEC * 0.95, 0.34, tier >= 3 || hype > 0.5);
+                    }
+                }
+
+                // TENSE ARP: enters at T2 as 8ths, 16ths from T3, octave doubling at T4 / on a 6x hit
+                const arpOn = tier >= 2 || hype > 0;
+                if (arpOn && (s % 2 === 0 || tier >= 3 || hype >= 0.6)) {
+                    const note = 69 + MUSIC_ARP[s] + (info.root - 33);
+                    // keep arp inside the chord's colour: shift root-relative
+                    voiceArp(ctx, out, t, note, MUSIC_STEP_SEC * 0.9, tier >= 4 ? 0.05 : 0.04, 'square');
+                    if (tier >= 4 || hype >= 1) {
+                        voiceArp(ctx, out, t + MUSIC_STEP_SEC * 0.5, note + 12, MUSIC_STEP_SEC * 0.45, 0.022, 'sawtooth');
+                    }
+                }
+
+                // PAD: sustained tense chord, present from the start (quiet), louder as heat rises
+                if (s === 0) {
+                    voicePad(ctx, out, t, info.chord, 16 * MUSIC_STEP_SEC, 0.018 + tier * 0.004);
+                }
+
+                // FILL: snare roll into the loop restart (last bar, last beat)
+                if (loopBar === 7 && s >= 12 && tier >= 2) {
+                    voiceSnare(ctx, out, t + (s % 2 === 0 ? MUSIC_STEP_SEC / 2 : 0), 0.1 + (s - 12) * 0.03);
+                }
+
+                // hype decay counted in steps
+                if (musicState.hypeBoost > 0 && step >= musicState.hypeUntilStep) {
+                    musicState.hypeBoost = Math.max(0, musicState.hypeBoost - 0.08);
+                    if (s % 2 === 0) updateMusicMixProfile();
+                }
+            }
+
+            function musicSchedulerTick() {
+                if (!audioCtx || !musicState.started || muted || musicState.hiddenPaused || document.hidden) return;
+                if (audioCtx.state !== 'running') return;
+                const horizon = audioCtx.currentTime + MUSIC_SCHEDULE_AHEAD;
+                if (musicState.nextStepTime < audioCtx.currentTime - 0.05) {
+                    musicState.nextStepTime = audioCtx.currentTime + 0.03;
+                }
+                let guard = 0;
+                while (musicState.nextStepTime < horizon && guard++ < 32) {
+                    try {
+                        scheduleMusicStep(musicState.stepIndex, musicState.nextStepTime);
+                    } catch (_) {}
+                    musicState.nextStepTime += MUSIC_STEP_SEC;
+                    musicState.stepIndex = (musicState.stepIndex + 1) % MUSIC_LOOP_STEPS;
+                }
+            }
+
+            function startMusicScheduler() {
+                if (musicState.schedTimerId) return;
+                musicState.nextStepTime = audioCtx ? audioCtx.currentTime + 0.06 : 0;
+                musicState.schedTimerId = setInterval(musicSchedulerTick, MUSIC_LOOKAHEAD_MS);
+            }
+
+            function stopMusicScheduler() {
+                if (musicState.schedTimerId) {
+                    clearInterval(musicState.schedTimerId);
+                    musicState.schedTimerId = null;
+                }
+            }
+
+            // Called from any user gesture; starts the music the first time.
+            function unlockAudioFromGesture() {
+                musicState.userGesture = true;
+                if (muted) return;
+                const ctx = ensureAudioEngine();
+                if (!ctx) return;
+                if (ctx.state === 'suspended' && !musicState.hiddenPaused) ctx.resume().catch(() => {});
+                if (!musicState.started) {
+                    musicState.started = true;
+                    musicState.stepIndex = 0;
+                    startMusicScheduler();
+                }
+                updateMusicMixProfile();
+            }
+
+            function handleVisibilityChange() {
+                if (!audioCtx) return;
+                try {
+                    if (document.hidden) {
+                        musicState.hiddenPaused = true;
+                        stopMusicScheduler();
+                        audioCtx.suspend().catch(() => {});
+                    } else {
+                        musicState.hiddenPaused = false;
+                        if (muted) return;
+                        audioCtx.resume().then(() => {
+                            musicState.nextStepTime = audioCtx.currentTime + 0.05;
+                            if (musicState.started) startMusicScheduler();
+                        }).catch(() => {});
+                    }
+                } catch (_) {}
             }
 
             function startRollingMusicRiser() {
                 stopRollingMusicRiser();
                 musicState.mode = 'rolling';
-                musicState.rollStepIndex = 0;
                 updateMusicMixProfile();
-
-                const tier = getCurrentHeatTier();
-                const intervalMs = Math.max(38, 76 - (tier.tier - 1) * 11);
-
-                const pumpRiser = () => {
-                    if (musicState.mode !== 'rolling') return;
-                    const step = musicState.rollStepIndex++;
-                    const semi = (step * 2) % 18 + (tier.tier - 1) * 3;
-                    triggerMusicArpNote(semi, 0.055, 0.11);
-                    if (step % 3 === 0) {
-                        triggerMusicBassNote((step % 8), 0.07, 0.22);
-                    }
-                    musicState.rollRiserTimerId = setTimeout(pumpRiser, intervalMs);
-                };
-
-                pumpRiser();
             }
 
             function stopRollingMusicRiser() {
@@ -1910,41 +2145,22 @@
             }
 
             function triggerLandingAndPayoutMusic(multiplier) {
-                const ctx = ensureAudioEngine();
-                if (!ctx || muted || !musicState.musicFilter) return;
+                if (muted || !audioCtx || !musicState.musicFilter || !musicState.started) return;
                 try {
-                    const tier = getCurrentHeatTier();
-                    const baseRoot = tier.pitchSemis;
-                    const chordSemis = multiplier >= 6
-                        ? [0, 4, 7, 12, 16]
-                        : multiplier > 1
-                            ? [0, 4, 7, 12]
-                            : [0, 7, 12];
-
-                    musicState.hypeBoost = multiplier >= 6 ? 1.0 : multiplier > 1 ? 0.65 : 0.25;
+                    const ctx = audioCtx;
+                    const out = musicState.musicFilter;
+                    const chordSemis = multiplier >= 6 ? [0, 4, 7, 12, 16] : multiplier > 1 ? [0, 3, 7, 12] : [0, 7, 12];
+                    musicState.hypeBoost = multiplier >= 6 ? 1.0 : multiplier > 1 ? 0.6 : 0.2;
+                    // steps of hype: ~2 bars for 6x, ~1 bar otherwise
+                    musicState.hypeUntilStep = musicState.stepIndex + (multiplier >= 6 ? 32 : 16);
                     updateMusicMixProfile();
-
-                    triggerMusicBassNote(-12, 0.14, 0.38);
-
                     const now = ctx.currentTime;
                     chordSemis.forEach((semi, i) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        const startAt = now + i * 0.032;
-                        osc.type = multiplier > 1 ? 'sawtooth' : 'triangle';
-                        osc.frequency.setValueAtTime(semiToFreq(220, semi + baseRoot), startAt);
-                        gain.gain.setValueAtTime(0.0001, startAt);
-                        gain.gain.linearRampToValueAtTime(multiplier > 1 ? 0.11 : 0.085, startAt + 0.01);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.24);
-                        osc.connect(gain);
-                        gain.connect(musicState.musicFilter);
-                        osc.start(startAt);
-                        osc.stop(startAt + 0.26);
+                        voiceArp(ctx, out, now + i * 0.03, 69 + semi, 0.22, multiplier > 1 ? 0.07 : 0.05, multiplier > 1 ? 'sawtooth' : 'triangle');
                     });
-
                     if (multiplier >= 6) {
-                        triggerMusicPerc(true);
-                        setTimeout(() => triggerMusicPerc(true), 90);
+                        voiceSnare(ctx, out, now, 0.2);
+                        voiceSnare(ctx, out, now + 0.09, 0.22);
                     }
                 } catch (_) {}
             }
@@ -2268,16 +2484,83 @@
                 updateHUD();
             }
 
+            // --- Reset Game (with confirmation) ---
+            function requestResetGame() {
+                if (activeDrawer && activeDrawer !== 'reset') closeAllDrawers();
+                const message = "Reset the game? Both players go back to $0 and Player 1 rolls next. This can't be undone.";
+                try {
+                    if (tgWebApp && typeof tgWebApp.showConfirm === 'function' && tgWebApp.isVersionAtLeast && tgWebApp.isVersionAtLeast('6.2')) {
+                        playClickSound();
+                        tgWebApp.showConfirm(message, (ok) => { if (ok) resetGame(); });
+                        return;
+                    }
+                } catch (_) {}
+                openDrawer('reset');
+            }
+
+            function resetGame() {
+                clearRollTimers();
+                stopRollingMusicRiser();
+                isRolling = false;
+                if (playerDieEl) playerDieEl.classList.remove('tumbling', 'landed');
+                if (rivalDieEl) rivalDieEl.classList.remove('tumbling', 'landed');
+
+                [1, 2].forEach((id) => {
+                    players[id].bank = DEFAULT_BANK;
+                    players[id].best = DEFAULT_BANK;
+                    players[id].lastRoll = null;
+                    players[id].multLabel = '1x';
+                });
+                activePlayer = 1;
+                meLastRoll = null;
+                totalRoundsPlayed = 0;
+                lastPlayerDieValue = 1;
+                lastRivalDieValue = 6;
+                lastSyncedRemoteTs = Date.now();
+                musicState.hypeBoost = 0;
+
+                // Clear the saved game progress (sound preference, room code and Firebase URL are kept)
+                try {
+                    [STORAGE_KEYS.P1_BANK, STORAGE_KEYS.P1_BEST, STORAGE_KEYS.P2_BANK, STORAGE_KEYS.P2_BEST, STORAGE_KEYS.FLOW]
+                        .forEach((k) => localStorage.removeItem(k));
+                } catch (_) {}
+                // Drop any shared-state hash so a reload can't restore the old game
+                try {
+                    if (/state=/.test(window.location.hash || '')) {
+                        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
+                } catch (_) {}
+                savePersistedState();
+                pushFirebaseRoomState();
+
+                if (stateCodeInput) stateCodeInput.value = '';
+                if (floatingTimerId) { clearTimeout(floatingTimerId); floatingTimerId = null; }
+                if (floatingPayout) floatingPayout.classList.remove('show');
+                pipCells.forEach((cell) => cell.classList.remove('lit'));
+                renderDieFace(playerDieEl, lastPlayerDieValue);
+                renderDieFace(rivalDieEl, lastRivalDieValue);
+                closeAllDrawers();
+                playClickSound();
+                triggerHaptic('medium');
+                if (statusBanner) {
+                    statusBanner.className = 'status-banner';
+                    statusBanner.textContent = 'Game reset. Both players are back at $0 • PLAYER 1 rolls first.';
+                }
+                updateHUD();
+            }
+
             // --- Audio Toggle Handler ---
             function toggleMuteState() {
                 muted = !muted;
                 savePersistedState();
                 syncAudioButton();
                 if (!muted) {
-                    ensureAudioEngine();
+                    unlockAudioFromGesture();
+                    if (musicState.started) startMusicScheduler();
                     playClickSound();
                 } else {
                     stopRollingMusicRiser();
+                    stopMusicScheduler();
                     updateMusicMixProfile();
                 }
             }
@@ -2290,6 +2573,7 @@
                 if (sheetBackdrop) sheetBackdrop.classList.add('open');
                 if (rulesSheet) rulesSheet.classList.toggle('open', drawerName === 'rules');
                 if (syncSheet) syncSheet.classList.toggle('open', drawerName === 'sync');
+                if (resetSheet) resetSheet.classList.toggle('open', drawerName === 'reset');
                 if (drawerName === 'sync' && stateCodeInput) {
                     stateCodeInput.value = encodeTurnState();
                 }
@@ -2302,6 +2586,7 @@
                 if (sheetBackdrop) sheetBackdrop.classList.remove('open');
                 if (rulesSheet) rulesSheet.classList.remove('open');
                 if (syncSheet) syncSheet.classList.remove('open');
+                if (resetSheet) resetSheet.classList.remove('open');
             }
 
             // --- Clear Roll Timers & Unlock Safely ---
@@ -2474,6 +2759,12 @@
                     closeAllDrawers();
                 } else if (actionName === 'sync-open') {
                     openDrawer('sync');
+                } else if (actionName === 'reset-open') {
+                    requestResetGame();
+                } else if (actionName === 'reset-cancel') {
+                    closeAllDrawers();
+                } else if (actionName === 'reset-confirm') {
+                    resetGame();
                 } else if (actionName === 'share-invite') {
                     shareOrInviteFriend();
                 } else if (actionName === 'new-room') {
@@ -2528,6 +2819,9 @@
                 { el: shareInviteBtn, action: 'share-invite' },
                 { el: audioToggleBtn, action: 'audio' },
                 { el: rulesOpenBtn, action: 'rules-open' },
+                { el: resetGameBtn, action: 'reset-open' },
+                { el: resetCancelBtn, action: 'reset-cancel' },
+                { el: resetConfirmBtn, action: 'reset-confirm' },
                 { el: rulesReloadBtn, action: 'reload' },
                 { el: rulesCloseBtn, action: 'rules-close' },
                 { el: syncCloseBtn, action: 'sync-close' },
@@ -2613,7 +2907,10 @@
             syncAudioButton();
             resizeParticleCanvas();
             updateHUD();
-            runMusicGrooveTick();
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            ['pointerdown', 'touchend', 'keydown'].forEach((ev) => {
+                window.addEventListener(ev, unlockAudioFromGesture, { passive: true, capture: true });
+            });
         });
     </script>
 </body>
