@@ -423,6 +423,23 @@ html, body { width: 100%; height: 100dvh; overflow: hidden; background: #1B0F3A;
 .sq.s-l .ic, .sq.s-r .ic { font-size: 14px; line-height: 1.22; }
 .sq.s-l .tt, .sq.s-r .tt { line-height: 1.05; }
 
+/* ---- tribute edit: proof card, King's lock, proof list ---- */
+.cf-proof { width: 100%; background: rgba(10, 4, 24, 0.6); border: 2px solid var(--ink); border-radius: 12px; padding: 6px 9px 7px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; text-align: center; min-width: 0; box-shadow: inset 0 0 0 1px rgba(47, 211, 195, 0.5); }
+.cf-proof[hidden] { display: none; }
+.cf-proof .pk { font-family: var(--display); font-size: 1rem; line-height: 1.15; letter-spacing: 0.05em; color: #7CF2E4; overflow-wrap: anywhere; }
+.cf-proof .pr2 { font-size: 0.78rem; font-weight: 800; line-height: 1.3; color: #F2F2E8; overflow-wrap: anywhere; }
+.cf-proof .pc { font-size: 0.74rem; font-weight: 900; line-height: 1.25; color: var(--gold-hi); overflow-wrap: anywhere; }
+.proof-box { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.proof-box[hidden], .edit-lock[hidden], .edit-body[hidden] { display: none; }
+.proof-list { display: flex; flex-direction: column; gap: 4px; }
+.proof-list li { list-style: none; font-size: 0.78rem; font-weight: 800; line-height: 1.3; color: #F2F2E8; background: rgba(10, 4, 24, 0.5); border-radius: 8px; padding: 4px 8px; overflow-wrap: anywhere; }
+.edit-lock, .edit-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.field input { width: 100%; min-height: 48px; border-radius: 12px; border: 3px solid var(--ink); background: rgba(10, 4, 24, 0.6); color: #fff; font: 800 1rem/1.3 var(--font); padding: 8px 10px; letter-spacing: 0.12em; user-select: text; -webkit-user-select: text; }
+.field input.bad { animation: codeBad 0.4s; border-color: #FF5A5A; }
+@keyframes codeBad { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.lock-msg { color: #FF8A8A; min-height: 1em; font-weight: 900; }
+.btn:disabled { opacity: 0.45; filter: grayscale(0.4); }
+
 </style>
 </head>
 <body>
@@ -503,6 +520,7 @@ html, body { width: 100%; height: 100dvh; overflow: hidden; background: #1B0F3A;
         <h2 class="cf-title" id="cf-title">Title</h2>
         <p class="cf-text" id="cf-text">Text</p>
         <div class="cf-amt" id="cf-amt">$10</div>
+        <div class="cf-proof" id="cf-proof" hidden><span class="pk" id="cfp-k"></span><span class="pr2" id="cfp-r"></span><span class="pc" id="cfp-c"></span></div>
         <div class="cf-safety" id="cf-safety" hidden>Stay seated. Stop if dizzy.</div>
         <div class="cf-actions" id="cf-actions"></div>
         <div class="cf-foot">18+ only. Both sides consent. Play safe.</div>
@@ -516,7 +534,7 @@ html, body { width: 100%; height: 100dvh; overflow: hidden; background: #1B0F3A;
   <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="jail-panel">
     <div class="jail-title brush-banner" id="jail-title">JAIL. SEND TO GET OUT.</div>
-    <p class="jail-text" id="jail-text">Roll a 5 or a 6 within 3 rolls to get out. Miss all 3 and you tribute $5 to the King.</p>
+    <p class="jail-text" id="jail-text">Roll a 5 or a 6 within 3 rolls to get out. Miss all 3 and you tribute $10 to the King.</p>
     <div class="cf-actions" id="jail-actions"></div>
   </div>
 </div>
@@ -553,20 +571,27 @@ html, body { width: 100%; height: 100dvh; overflow: hidden; background: #1B0F3A;
 <aside class="sheet" id="pay-sheet" role="dialog" aria-modal="true" aria-labelledby="pay-h">
   <h2 class="sheet-h brush-banner" id="pay-h">👑 PAY THE KING 👑</h2>
   <div class="owe-big"><span class="k">OWED TO THE KING</span><span class="v" id="pay-owed">$0</span></div>
-  <p class="sheet-p" id="pay-note">Every square you land on adds up. Send it, then keep rolling.</p>
+  <p class="sheet-p" id="pay-note">Every tribute stays on your tab until the King clears it. Send it, then message him on Telegram. <b>You can't clear your own tab.</b></p>
+  <div class="proof-box" id="proof-box" hidden><div class="sec-h">PROOF YOU OWE THE KING</div><ul class="proof-list" id="proof-list"></ul><span class="hint" id="proof-more" hidden></span></div>
   <div class="pay-grid">
     <a class="btn gold col span ext-link" href="https://throne.com/nycmaster94" target="_blank" rel="noopener noreferrer" data-pay="throne">THRONE<span class="bs">Send tribute on Throne</span></a>
     <a class="btn orange col ext-link" href="https://linktr.ee/Master1994" target="_blank" rel="noopener noreferrer" data-pay="linktree">LINKTREE<span class="bs">All pay methods</span></a>
     <a class="btn purple col ext-link" href="https://t.me/mster94" target="_blank" rel="noopener noreferrer" data-pay="telegram">TELEGRAM<span class="bs">Message Master 94</span></a>
   </div>
-  <button type="button" class="btn ghost" id="paid-btn">I SENT IT · CLEAR MY TAB</button>
   <button type="button" class="btn purple" id="pay-close">CLOSE</button>
 </aside>
 
 <!-- King's Edit -->
 <aside class="sheet" id="edit-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-h">
   <h2 class="sheet-h brush-banner" id="edit-h">⚙️ KING'S EDIT</h2>
-  <p class="sheet-p">The board is the King's template. Scale every tribute, switch categories off (their squares turn into plain tributes), and set the no-poppers task. Saved on this device.</p>
+  <div class="edit-lock" id="edit-lock">
+    <p class="sheet-p">King's Edit is locked. Only the King can change the board, clear a tab or start a new game.</p>
+    <div class="field"><input type="password" id="king-code" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="King's code" aria-label="King's code"><span class="hint lock-msg" id="lock-msg" aria-live="polite"></span></div>
+    <button type="button" class="btn gold" id="unlock-btn">UNLOCK</button>
+    <button type="button" class="btn purple" id="lock-close">CLOSE</button>
+  </div>
+  <div class="edit-body" id="edit-body" hidden>
+  <p class="sheet-p">The board is the King's template. Scale every tribute, switch categories off (their squares turn into plain tributes), set the no-poppers task, and clear tabs. Saved on this device.</p>
   <div class="sec-h">TRIBUTE SCALE</div>
   <div class="seg" id="scale-seg"><button type="button" data-scale="0.5">×0.5</button><button type="button" data-scale="1">×1</button><button type="button" data-scale="2">×2</button></div>
   <div class="sec-h">CATEGORIES</div>
@@ -574,26 +599,32 @@ html, body { width: 100%; height: 100dvh; overflow: hidden; background: #1B0F3A;
   <div class="sec-h">NO-POPPERS TASK</div>
   <div class="field">
     <textarea id="alt-text" maxlength="90" aria-label="Task given when a sub is not into poppers"></textarea>
-    <span class="hint">Shown when a sub taps "Not into poppers". Write {$} where the tribute goes.</span>
+    <span class="hint">Shown when a sub taps "Not into poppers". They send proof on Telegram or pay instead. Write {$} where the tribute goes.</span>
     <div class="seg" id="alt-seg"><button type="button" data-alt="5">$5</button><button type="button" data-alt="10">$10</button><button type="button" data-alt="15">$15</button><button type="button" data-alt="20">$20</button></div>
   </div>
+  <div class="sec-h">TABS AND PROOFS</div>
+  <p class="sheet-p" id="tab-note">Tabs owed: $0.</p>
+  <div class="row2"><button type="button" class="btn danger" id="clear-tab">CLEAR ALL TABS</button><button type="button" class="btn ghost" id="clear-proofs">CLEAR PROOF LIST</button></div>
   <div class="sec-h">SUBS PLAYING</div>
   <div class="seg" id="subs-seg"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
   <p class="sheet-p" id="subs-note">Changing the number of subs starts a new game.</p>
   <div class="row2"><button type="button" class="btn danger" id="new-btn">NEW GAME</button><button type="button" class="btn ghost" id="edit-reset">DEFAULTS</button></div>
   <button type="button" class="btn gold" id="edit-close">DONE</button>
+  </div>
 </aside>
 
 <!-- rules -->
 <aside class="sheet" id="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="rules-h">
   <h2 class="sheet-h brush-banner" id="rules-h">📜 HOW TO PLAY</h2>
   <ul class="rules-list">
-    <li>Start on <b>GO</b>. Roll one die and walk the board.</li>
-    <li>Every square is a task or a tribute. Tributes go on your tab: <b>Owed to the King</b>.</li>
+    <li>You're the King's sub. Start on <b>GO</b>, roll one die and walk the board. You bow, you serve, you pay.</li>
+    <li>Every square is a <b>tribute</b> (it goes on your tab: <b>Owed to the King</b>) or a <b>proof task</b>.</li>
+    <li><b>Proof tasks:</b> send the photo, video, voice note or screenshot to the King on Telegram. It doesn't count until he receives it. No proof means the fee goes on your tab. You can tap <b>Pay instead</b> any time.</li>
+    <li>Your tab carries over between games. You can't clear it. Only the King clears it.</li>
     <li>Pass GO and you finish a lap. Laps don't pay you. They pay him.</li>
-    <li><b>Jail:</b> land on GO TO JAIL, or roll a 6 twice in a row. Roll a 5 or 6 within 3 rolls to get out. Miss all 3 and you tribute $5, then you're released.</li>
+    <li><b>Jail:</b> land on GO TO JAIL, or roll a 6 twice in a row. Roll a 5 or 6 within 3 rolls to get out. Miss all 3 and you tribute $10, then you're released.</li>
     <li><b>Poppers:</b> sniff 3 to 15 seconds max, hold, exhale for 5, then breathe for 15 before the next roll. Stop now if dizzy. Not into poppers? Tap the button for the King's other task.</li>
-    <li><b>Wheel, RT game, moves, roll again, King's gift:</b> follow the card.</li>
+    <li><b>Wheel, moves, roll again, King's favor:</b> follow the card.</li>
     <li>1 sub by default. Up to 4 subs take turns. The King doesn't play. He collects.</li>
   </ul>
   <div class="sec-h">THE BOARD</div>
@@ -625,7 +656,7 @@ const SNIFFS = [               // the only sniff lengths, with their tribute (ma
   { secs: 3, usd: 5 }, { secs: 5, usd: 8 }, { secs: 7, usd: 10 },
   { secs: 10, usd: 15 }, { secs: 12, usd: 20 }, { secs: 15, usd: 25 }
 ];
-const JAIL_FINE = 5;           // fixed fine after 3 missed escape rolls
+const JAIL_FINE = 10;          // fixed fine after 3 missed escape rolls
 const PAYMENT_LINKS = [
   { id: 'throne', url: 'https://throne.com/nycmaster94' },
   { id: 'linktree', url: 'https://linktr.ee/Master1994' },
@@ -634,7 +665,17 @@ const PAYMENT_LINKS = [
 const STORAGE_KEY = 'm94_kingopoly_v1';
 const EDIT_KEY = 'm94_kingopoly_edit_v1';
 const MUTE_KEY = 'm94_kingopoly_mute';
-const DEFAULT_ALT = 'No poppers? Hold a plank for 30 seconds for the King, or tribute {$}.';
+const OLD_ALT = 'No poppers? Hold a plank for 30 seconds for the King, or tribute {$}.';
+const DEFAULT_ALT = 'Not into poppers? Send the King a voice note thanking him for his mercy.';
+/* KING'S CODE: only the King opens King's Edit, clears tabs or starts a new game. This is a light client-side lock,
+   NOT real security (anyone who reads this page can find it). To change it, replace KING_HASH with khash('YOURCODE'). */
+const KING_HASH = '1dt0s92';
+function khash(s) { let h = 5381; const t = 'k94|' + String(s).trim().toUpperCase(); for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+const PROOF = {                // what a proof task asks the sub to send to the King on Telegram
+  photo: { icon: '\uD83D\uDCF8', name: 'PHOTO' }, video: { icon: '\uD83C\uDFA5', name: 'VIDEO' },
+  voice: { icon: '\uD83C\uDF99\uFE0F', name: 'VOICE NOTE' }, shot: { icon: '\uD83D\uDDBC\uFE0F', name: 'SCREENSHOT' }
+};
+const TG_LINK = 'https://t.me/mster94';
 /* ===================================================================== */
 
 const COOL_MS = Math.max(15, COOLDOWN_SECONDS) * 1000;
@@ -661,7 +702,7 @@ const GROUPS = {
   tribute:  { name: 'Tribute',  color: '#24318F', icon: '👑' }
 };
 const SPECIAL = {
-  gift:     { name: "King's Gift",  color: '#2FD3C3', icon: '🎁' },
+  gift:     { name: "King's Favor", color: '#2FD3C3', icon: '🎁' },
   poppers:  { name: 'Poppers',      color: '#FF7A1A', icon: '💨' },
   rt:       { name: 'RT Game on X', color: '#0E0E14', icon: '🔁' },
   wheel:    { name: 'Wheel Game',   color: '#E2A13A', icon: '🎡' },
@@ -670,48 +711,51 @@ const SPECIAL = {
   fine:     { name: 'Jail',         color: '#5E6178', icon: '⛓️' },
   alt:      { name: 'No Poppers',   color: '#24318F', icon: '👑' }
 };
-/* 40 squares, clockwise from GO. {$} = the tribute after King's Edit scaling. */
+/* 40 squares, clockwise from GO. {$} = the tribute after King's Edit scaling.
+   k:'tax'   = tribute, goes straight on the tab.
+   k:'proof' = the sub must SEND the proof (pf) to the King on Telegram, or tap Pay instead (+usd on the tab).
+   s = shorter name for the board tile only. */
 const SQ = [
   { k: 'go', t: 'GO' },
-  { g: 'sneakers', k: 'tax', t: 'Sneaker Worship', x: "Worship the King's sneakers. Tribute {$}.", usd: 10 },
-  { k: 'gift', t: "King's Gift", x: 'Free picture of the Master. The King may send you a pic. Earn it. Don\u2019t beg too loud.' },
-  { g: 'sneakers', k: 'dare', t: 'Sneaker Sniff', x: 'Nose in a sneaker for 30 seconds, or tribute {$}.', usd: 12 },
+  { g: 'sneakers', k: 'tax', t: 'Sneaker Worship', x: "Kneel before the King's sneakers. Tribute {$}.", usd: 12 },
+  { k: 'gift', t: "King's Favor", x: 'The King may send you a pic. Earn it. Thank him on Telegram and don\u2019t beg too loud.' },
+  { g: 'sneakers', k: 'proof', pf: 'video', t: 'Sneaker Shrine', x: 'Film 10 seconds of you kissing a sneaker and saying \u201CI serve the King\u201D.', usd: 14 },
   { k: 'poppers', t: 'Popper Count' },
-  { k: 'rt', t: 'RT Game', x: "Retweet @NYCMaster94's latest post on X, or pay tribute {$}.", usd: 10 },
-  { g: 'balls', k: 'tax', t: 'Ball Tax', x: 'Ball tax. They pay rent to the King. Send {$}.', usd: 10 },
-  { k: 'move', n: 3, t: 'Run Ahead', x: 'The King wants you closer. Move forward 3.' },
-  { g: 'balls', k: 'dare', t: 'Squeeze Check', x: "Squeeze 'em for 10 seconds, or tribute {$}.", usd: 8 },
-  { g: 'balls', k: 'tax', t: 'Owned Balls', x: 'Your balls belong to the King. Tribute {$}.', usd: 15 },
+  { sp: 'rt', k: 'proof', pf: 'shot', t: 'RT Game', x: "Repost @NYCMaster94's latest post on X for the King.", usd: 12 },
+  { g: 'balls', k: 'tax', t: 'Ball Tax', x: "Your balls are the King's. Pay the rent: {$}.", usd: 12 },
+  { k: 'move', n: 3, t: 'Come Closer', x: 'The King calls you closer. Crawl forward 3.' },
+  { g: 'balls', k: 'tax', t: 'Squeeze Tax', x: 'The King squeezes. You pay. Tribute {$}.', usd: 10 },
+  { g: 'balls', k: 'tax', t: 'Owned Balls', x: 'Your balls belong to the King. Tribute {$}.', usd: 18 },
   { k: 'jail', t: 'JAIL' },
-  { g: 'spit', k: 'dare', t: 'Spit Shine', x: 'Spit-shine your shoes for the King, or send {$}.', usd: 12 },
-  { k: 'wheel', t: "King's Wheel", x: "Spin the King's wheel, or pay {$} and skip it.", usd: 12 },
-  { g: 'spit', k: 'tax', t: 'Beg for Spit', x: "Beg for the King's spit. Tribute {$}.", usd: 8 },
-  { g: 'spit', k: 'dare', t: 'Open Wide', x: 'Mouth open, eyes down, 20 seconds. Or tribute {$}.', usd: 15 },
-  { k: 'again', dir: 1, t: 'Roll Again', x: 'Roll again and move forward by the die.' },
-  { g: 'feet', k: 'tax', t: 'Foot Pic Tax', x: 'Foot pic tax: send {$}.', usd: 15 },
-  { k: 'gift', t: "King's Gift", x: 'Free picture of the Master. The King may send you a pic. Say thank you properly.' },
-  { g: 'feet', k: 'dare', t: 'Beg for Feet', x: 'Message the King and beg to worship his feet, or tribute {$}.', usd: 12 },
-  { g: 'feet', k: 'tax', t: 'Toe Tax', x: 'Every toe costs. Tribute {$}.', usd: 20 },
+  { g: 'spit', k: 'tax', t: 'Spit Shine', x: "Pay for the shine on the King's shoes. Tribute {$}.", usd: 14 },
+  { k: 'wheel', t: "King's Wheel", x: "Spin the King's wheel, or pay {$} and skip it.", usd: 14 },
+  { g: 'spit', k: 'tax', t: 'Beg for Spit', x: "Beg for the King's spit. Tribute {$}.", usd: 10 },
+  { g: 'spit', k: 'proof', pf: 'photo', t: 'Open Wide', x: 'Photo: mouth open, eyes down, waiting for the King.', usd: 15 },
+  { k: 'again', dir: 1, t: 'Roll Again', x: 'The King allows it. Roll again and move forward by the die.' },
+  { g: 'feet', k: 'tax', t: 'Foot Pic Tax', x: 'Foot pic tax. Pay for the privilege: {$}.', usd: 18 },
+  { k: 'gift', t: "King's Favor", x: 'The King may send you a pic. Say thank you properly on Telegram. Bow low.' },
+  { g: 'feet', k: 'proof', pf: 'voice', t: 'Beg for Feet', x: "Send a voice note begging to worship the King's feet.", usd: 14 },
+  { g: 'feet', k: 'tax', t: 'Toe Tax', x: 'Every toe costs. Tribute {$}.', usd: 22 },
   { k: 'free', t: 'FREE PASS' },
-  { g: 'socks', k: 'dare', t: 'Sock Sniff', x: 'Sniff a worn sock for 20 seconds, or tribute {$}.', usd: 10 },
-  { k: 'move', n: -3, t: 'Fall Back', x: 'Too slow. Move back 3.' },
-  { g: 'socks', k: 'tax', t: 'Sock Tax', x: 'Dirty sock tax. Send {$}.', usd: 12 },
-  { g: 'socks', k: 'dare', t: 'Gym Socks', x: 'Gym socks on your face for 15 seconds, or tribute {$}.', usd: 15 },
-  { k: 'rt', t: 'RT Game', x: "RT game: retweet @NYCMaster94's latest post, or pay {$}.", usd: 12 },
-  { g: 'piss', k: 'dare', t: 'Ask to Go', x: "Ask the King's permission to piss. Hold it till he answers, or send {$}.", usd: 8 },
-  { g: 'piss', k: 'tax', t: 'Golden Tax', x: 'Golden rule: the King gets paid first. {$}.', usd: 10 },
-  { k: 'wheel', t: "King's Wheel", x: "Spin the King's wheel, or pay {$} and skip it.", usd: 15 },
-  { g: 'piss', k: 'tax', t: 'Toilet Duty', x: "The toilet is the King's. Tribute {$} to flush.", usd: 15 },
+  { g: 'socks', k: 'proof', pf: 'video', t: 'Sock Sniff', x: 'Film 10 seconds sniffing a worn sock and thanking the King.', usd: 12 },
+  { k: 'move', n: -3, t: 'Not Worthy', x: 'Not worthy yet. Crawl back 3.' },
+  { g: 'socks', k: 'tax', t: 'Sock Tax', x: "Dirty sock tax. The King's socks are worshipped. Tribute {$}.", usd: 14 },
+  { g: 'socks', k: 'tax', t: 'Gym Socks', x: "The King's gym socks are a privilege to smell. Tribute {$}.", usd: 18 },
+  { sp: 'rt', k: 'proof', pf: 'shot', t: 'RT Game', x: "Repost and like @NYCMaster94's latest post for the King.", usd: 15 },
+  { g: 'piss', k: 'proof', pf: 'voice', t: 'Ask to Go', x: "Voice note: ask the King's permission to use the toilet. Beg nicely.", usd: 10 },
+  { g: 'piss', k: 'tax', t: 'Golden Tax', x: 'Golden rule: the King gets paid first. {$}.', usd: 12 },
+  { k: 'wheel', t: "King's Wheel", x: "Spin the King's wheel, or pay {$} and skip it.", usd: 18 },
+  { g: 'piss', k: 'tax', t: 'Toilet Duty', x: "The toilet is the King's. Tribute {$} to serve it.", usd: 18 },
   { k: 'gotojail', t: 'GO TO JAIL' },
-  { g: 'muscles', k: 'dare', t: 'Flex Check', x: 'Flex for the King or tribute {$}.', usd: 8 },
-  { g: 'muscles', k: 'tax', t: 'Bicep Bow', x: "Bow to the King's biceps. Tribute {$}.", usd: 12 },
+  { g: 'muscles', k: 'proof', pf: 'photo', t: 'Bow to the King', s: 'Bow to King', x: 'Write \u201CI BOW TO THE KING\u201D on paper and snap a photo of it.', usd: 10 },
+  { g: 'muscles', k: 'tax', t: 'Worship His Arms', s: 'Worship Arms', x: "Kneel and worship the King's arms. Tribute {$}.", usd: 15 },
   { k: 'poppers', t: 'Popper Hit' },
-  { g: 'muscles', k: 'dare', t: 'Gun Show', x: "20 push-ups in honor of the King's guns, or tribute {$}.", usd: 15 },
-  { k: 'again', dir: -1, t: 'Roll Back', x: 'Roll again and move BACK by the die.' },
+  { g: 'muscles', k: 'proof', pf: 'voice', t: 'Praise the Guns', s: 'Praise Guns', x: "Voice note: praise the King's guns for 15 seconds.", usd: 18 },
+  { k: 'again', dir: -1, t: 'Roll Back', x: 'The King sends you back. Roll again and move BACK by the die.' },
   { k: 'poppers', t: 'Popper Hour' },
-  { g: 'tribute', k: 'tax', t: 'Cash Drain', x: 'Cash drain. Tribute {$}.', usd: 20 },
-  { k: 'move', n: -2, t: 'Step Back', x: 'Not yet. Move back 2.' },
-  { g: 'tribute', k: 'tax', t: "King's Throne", x: "The King's throne. Tribute {$}.", usd: 25 }
+  { g: 'tribute', k: 'tax', t: 'Cash Drain', x: 'Cash drain. The King is owed {$}.', usd: 25 },
+  { k: 'move', n: -2, t: 'Your Place', x: 'Know your place. Crawl back 2.' },
+  { g: 'tribute', k: 'tax', t: "King's Throne", x: "Bow to the King's throne. Tribute {$}.", usd: 30 }
 ];
 const WHEEL = [
   { l: '$5', usd: 5, c: '#3A1C70' }, { l: 'FREE', free: true, c: '#2FD3C3' }, { l: '$10', usd: 10, c: '#C2450A' },
@@ -744,12 +788,13 @@ function eff(i) {
   const b = SQ[i];
   let s = Object.assign({ i: i }, b);
   const cat = b.g || (b.k === 'poppers' ? 'poppers' : null);
-  if (cat && edit.off[cat]) s = { i: i, k: 'tax', g: 'tribute', t: "King's Tax", x: "Category off. King's tax instead: send {$}.", usd: b.usd || 10, replaced: cat };
+  if (cat && edit.off[cat]) s = { i: i, k: 'tax', g: 'tribute', t: "King's Tax", x: "Category off. King's tax instead: {$}.", usd: b.usd || 10, replaced: cat };
   if (s.usd) s.usd = scaleAmt(s.usd);
   return s;
 }
 function look(s) {
   if (s.g) return GROUPS[s.g];
+  if (s.sp) return SPECIAL[s.sp];
   const sp = SPECIAL[s.k] || { name: s.t, color: '#3A1C70', icon: '👑' };
   if (s.k === 'move') return Object.assign({}, sp, { icon: s.n > 0 ? '⏩' : '⏪' });
   if (s.k === 'again') return Object.assign({}, sp, { icon: '🎲' });
@@ -799,6 +844,7 @@ function haptic(kind) {
 }
 function openExternal(url) {
   if (!PAYMENT_LINKS.some((l) => l.url === url)) return;   // only the 3 approved links ever open
+  if (TEST_MODE) { TEST.opened.push(url); return; }
   try {
     if (inTelegram) {
       if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(url) && typeof tg.openTelegramLink === 'function') { tg.openTelegramLink(url); return; }
@@ -894,13 +940,15 @@ const Sound = (function () {
 
 /* ---------------- state (saved; poppers timers survive reloads) ---------------- */
 const STEP_PH = ['sniff', 'hold', 'exhale', 'cool'];
-function newPlayer() { return { pos: 0, laps: 0, owed: 0, jail: false, tries: 0, last6: false }; }
+function newPlayer() { return { pos: 0, laps: 0, owed: 0, jail: false, tries: 0, last6: false, proofs: [] }; }
 function freshState(n) { n = Math.max(1, Math.min(4, n || 1)); return { v: 1, n: n, players: Array.from({ length: n }, newPlayer), turn: 0, phase: 'idle', pending: null, offer: null, pop: null, rolls: 0 }; }
 let state = freshState(1);
 try {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw) { const s = JSON.parse(raw); if (s && s.v === 1 && Array.isArray(s.players) && s.players.length >= 1 && s.players.length <= 4) { state = Object.assign(freshState(s.players.length), s); state.n = state.players.length; } }
 } catch (_) {}
+state.players.forEach((p) => { if (!Array.isArray(p.proofs)) p.proofs = []; });
+if (edit.alt === OLD_ALT) { edit.alt = DEFAULT_ALT; saveEdit(); }
 function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
 const cur = () => state.players[state.turn];
 const totalOwed = () => state.players.reduce((a, p) => a + p.owed, 0);
@@ -911,7 +959,7 @@ function pname(k) { return k === 0 && tgName ? tgName : 'SUB ' + (k + 1); }
 const stage = $('stage'), cam = $('cam'), dieEl = $('die');
 /* Test hook: exists ONLY with ?test=1 in the URL. Without it there is no window.__kp and every TEST.x is inert. */
 const TEST_MODE = /(^|[?&])test=1(&|$)/.test(location.search);
-const TEST = { queue: [], sniffQueue: [], wheelQueue: [] };
+const TEST = { queue: [], sniffQueue: [], wheelQueue: [], opened: [] };
 if (TEST_MODE) window.__kp = TEST;
 
 /* ---------------- board build ---------------- */
@@ -932,10 +980,11 @@ function buildBoard() {
       const lk = look(s);
       el.classList.add('s-' + g.side); el.style.setProperty('--gc', lk.color);
       if (!s.g) el.classList.add('special');
-      add('ic', lk.icon); add('tt', s.t);
+      add('ic', lk.icon); add('tt', s.s || s.t);
       let pr = '';
-      if (s.k === 'tax' || s.k === 'dare') pr = money(s.usd);
-      else if (s.k === 'rt' || s.k === 'wheel') pr = 'or ' + money(s.usd);
+      if (s.k === 'tax') pr = money(s.usd);
+      else if (s.k === 'proof') pr = PROOF[s.pf].icon + ' ' + money(s.usd);
+      else if (s.k === 'wheel') pr = 'or ' + money(s.usd);
       else if (s.k === 'poppers') pr = '3–15s';
       else if (s.k === 'move') pr = (s.n > 0 ? '+' : '−') + Math.abs(s.n);
       else if (s.k === 'again') pr = s.dir > 0 ? '+ DIE' : '− DIE';
@@ -1029,7 +1078,7 @@ function renderHud() {
     });
   } else sr.hidden = true;
   $('tg-greeting').textContent = tgName ? 'TG • P1: ' + tgName.toUpperCase() : 'KINGOPOLY • ADULTS 18+';
-  const pay = $('pay-btn'); pay.classList.toggle('owed', tot > 0); $('pay-sub').textContent = tot > 0 ? money(tot) + ' OWED' : 'TRIBUTE';
+  const pay = $('pay-btn'); pay.classList.toggle('owed', tot > 0); $('pay-sub').textContent = tot <= 0 ? 'TRIBUTE' : tot < 100 ? money(tot) + ' OWED' : tot >= 100000 ? '$' + Math.floor(tot / 1000) + 'K+' : money(tot);
   const lb = rollLabel(), rb = $('roll-btn');
   $('rb-main').textContent = lb[0]; $('rb-sub').textContent = lb[1];
   rb.disabled = state.phase !== 'idle' || popActive();
@@ -1066,9 +1115,9 @@ function burst(usd, fromEl) {
 }
 function lapFx(n) {
   const box = $('lap-fx'); box.textContent = '';
-  const b = document.createElement('div'); b.className = 'lap-banner'; b.innerHTML = 'LAP ' + n + ' DONE<small>KEEP PAYING.</small>'; box.appendChild(b);
+  const b = document.createElement('div'); b.className = 'lap-banner'; b.innerHTML = 'LAP ' + n + ' DONE<small>BOW. KEEP PAYING.</small>'; box.appendChild(b);
   setTimeout(() => { if (b.parentNode) b.remove(); }, 2300);
-  say('LAP DONE. KEEP PAYING.'); Sound.fanfare(); haptic('success');
+  say('LAP DONE. BOW AND PAY.'); Sound.fanfare(); haptic('success');
   if (RM) return;
   const fx = $('fx'), w = $('arcade-shell').clientWidth;
   for (let k = 0; k < 26; k++) {
@@ -1129,6 +1178,8 @@ function showCard(sq, actions, opt) {
     $('cf-title').textContent = sq.t;
     $('cf-text').textContent = fmt(sq.x, sq.usd);
     const amt = $('cf-amt'); amt.hidden = !sq.usd || opt.noAmt; amt.textContent = money(sq.usd || 0);
+    const pf = $('cf-proof'); pf.hidden = !opt.proof;
+    if (opt.proof) { $('cfp-k').textContent = opt.proof.kind.icon + ' SEND A ' + opt.proof.kind.name; $('cfp-r').textContent = 'Send proof to the King on Telegram or it\u2019s +' + money(opt.proof.usd) + ' on your tab. It doesn\u2019t count until he gets it.'; $('cfp-c').textContent = 'Put ' + opt.proof.code + ' in the caption.'; }
     $('cf-safety').hidden = !opt.safety;
     const box = $('cf-actions'); box.textContent = '';
     actions.forEach((a) => {
@@ -1163,7 +1214,7 @@ async function sendToJail(pi, why) {
   await sleep(RM ? 30 : 700);
   if (el) el.classList.remove('jump');
   say('JAIL. SEND TO GET OUT.');
-  await jailScreen('JAIL. SEND TO GET OUT.', why + '. Roll a 5 or a 6 within 3 rolls to get out. Miss all 3 and you tribute ' + money(JAIL_FINE) + ' to the King, then you\u2019re released.', 'OK, KING');
+  await jailScreen('JAIL. SEND TO GET OUT.', why + '. Beg for a 5 or a 6 within 3 rolls to get out. Miss all 3 and you tribute ' + money(JAIL_FINE) + ' to the King, then you\u2019re released.', 'OK, KING');
 }
 async function jailRoll(pi, n) {
   const p = state.players[pi];
@@ -1183,6 +1234,19 @@ async function jailRoll(pi, n) {
   await sleep(RM ? 60 : 1100);
   endTurn();
 }
+
+/* ---------------- proof tasks: online only, nothing a sub can just claim ---------------- */
+async function proofTask(pi, sq, opt) {
+  const kind = PROOF[sq.pf] || PROOF.voice, code = 'KP' + (sq.i == null ? 0 : sq.i) + '-' + state.rolls;
+  const a = await showCard(sq, [
+    { id: 'send', cls: 'teal', label: '\uD83D\uDCF2 SEND PROOF ON TELEGRAM' },
+    { id: 'pay', cls: 'gold', label: 'PAY ' + money(sq.usd) + ' INSTEAD' }
+  ], Object.assign({ noAmt: true, proof: { kind: kind, code: code, usd: sq.usd } }, opt || {}));
+  if (a === 'pay') { addOwed(pi, sq.usd); return false; }
+  const p = state.players[pi]; p.proofs = (p.proofs || []).concat([{ c: code, t: sq.t, f: sq.pf || 'voice', u: sq.usd }]).slice(-20); save();
+  return true;
+}
+function goTelegram() { toast('PROOF DOESN\u2019T COUNT TILL THE KING GETS IT', 2600); openExternal(TG_LINK); }
 
 /* ---------------- tab ---------------- */
 function addOwed(pi, usd) {
@@ -1291,12 +1355,10 @@ async function popOffer(pi, sq) {
     o.alt = true; save();
   }
   const altUsd = scaleAmt(edit.altUsd || 10);
-  const altSq = { i: sq.i, k: 'alt', t: "King's Orders", x: (edit.alt && edit.alt.trim()) ? edit.alt.trim() : DEFAULT_ALT, usd: altUsd };
-  if (altSq.x.indexOf('{$}') < 0) altSq.x += ' Or tribute {$}.';
-  say('DO IT OR PAY.');
-  const b = await showCard(altSq, [{ id: 'done', cls: 'teal', label: 'DONE IT, KING' }, { id: 'pay', cls: 'gold', label: 'PAY ' + money(altUsd) + ' INSTEAD' }], { look: SPECIAL.alt, cat: 'No poppers' });
-  if (b === 'pay') addOwed(pi, altUsd); else toast('THE KING SAW THAT.');
-  state.offer = null; await sleep(RM ? 20 : 500); endTurn();
+  const altSq = { i: sq.i, k: 'alt', pf: 'voice', t: "King's Orders", x: (edit.alt && edit.alt.trim()) ? edit.alt.trim() : DEFAULT_ALT, usd: altUsd };
+  say('SEND IT OR PAY.');
+  const sent = await proofTask(pi, altSq, { look: SPECIAL.alt, cat: 'No poppers' });
+  state.offer = null; await sleep(RM ? 20 : 500); endTurn(); if (sent) goTelegram();
 }
 
 /* ---------------- turn flow ---------------- */
@@ -1320,7 +1382,7 @@ async function resolve(pi, depth) {
   if (depth > 5) return endTurn();
   const short = RM ? 60 : 1100;
   switch (sq.k) {
-    case 'go': say(p.laps ? 'LAP DONE. KEEP PAYING.' : 'ROLL FOR THE KING.'); toast('GO · THE KING COLLECTS'); await sleep(short); return endTurn();
+    case 'go': say(p.laps ? 'LAP DONE. BOW AND PAY.' : 'ROLL FOR THE KING.'); toast('GO · THE KING COLLECTS'); await sleep(short); return endTurn();
     case 'jail': say('LOOK. DON\u2019T TOUCH.'); toast('JUST VISITING'); await sleep(short); return endTurn();
     case 'free': say('LUCKY…'); Sound.lucky(); toast('FREE PASS · REST'); await sleep(short); return endTurn();
     case 'gotojail': await sendToJail(pi, 'You landed on GO TO JAIL'); return endTurn();
@@ -1329,24 +1391,25 @@ async function resolve(pi, depth) {
       await showCard(sq, [{ id: 'pay', cls: 'gold', label: 'ADD ' + money(sq.usd) + ' TO MY TAB' }]);
       addOwed(pi, sq.usd); await sleep(RM ? 20 : 500); return endTurn();
     }
-    case 'dare': case 'rt': {
-      say(sq.k === 'rt' ? 'RT IT OR PAY.' : 'DO IT OR PAY.');
-      const a = await showCard(sq, [{ id: 'done', cls: 'teal', label: sq.k === 'rt' ? 'I RT\u2019D IT' : 'DONE IT, KING' }, { id: 'pay', cls: 'gold', label: 'PAY ' + money(sq.usd) + ' INSTEAD' }]);
-      if (a === 'pay') addOwed(pi, sq.usd); else toast('THE KING SAW THAT.');
-      await sleep(RM ? 20 : 500); return endTurn();
+    case 'proof': {
+      say(sq.sp === 'rt' ? 'SCREENSHOT OR PAY.' : 'PROOF OR PAY.');
+      const sent = await proofTask(pi, sq);
+      await sleep(RM ? 20 : 500); endTurn(); if (sent) goTelegram(); return;
     }
     case 'gift': {
-      say('YOU EARNED A LOOK.');
-      await showCard(sq, [{ id: 'ok', cls: 'gold', label: 'THANK YOU, KING' }]);
+      say('THE KING IS GENEROUS.');
+      const tip = scaleAmt(5);
+      const a = await showCard(sq, [{ id: 'ok', cls: 'gold', label: 'THANK YOU, KING' }, { id: 'tip', cls: 'teal', label: 'ADD ' + money(tip) + ' TIP TO MY TAB' }]);
+      if (a === 'tip') { addOwed(pi, tip); await sleep(RM ? 20 : 500); }
       return endTurn();
     }
     case 'move': {
-      say(sq.n > 0 ? 'GET OVER HERE.' : 'BACK UP.');
+      say(sq.n > 0 ? 'COME CLOSER.' : 'KNOW YOUR PLACE.');
       await showCard(sq, [{ id: 'go', cls: 'orange', label: (sq.n > 0 ? 'MOVE FORWARD ' : 'MOVE BACK ') + Math.abs(sq.n) }]);
       state.phase = 'moving'; save(); await moveBy(pi, sq.n); return resolve(pi, depth + 1);
     }
     case 'again': {
-      say(sq.dir > 0 ? 'ROLL FOR THE KING.' : 'BACK UP.');
+      say(sq.dir > 0 ? 'ROLL FOR THE KING.' : 'KNOW YOUR PLACE.');
       await showCard(sq, [{ id: 'roll', cls: 'orange', label: sq.dir > 0 ? 'ROLL · MOVE FORWARD' : 'ROLL · MOVE BACK' }]);
       state.phase = 'rolling'; save(); const n = await rollDie();
       toast('ROLLED ' + n + (sq.dir > 0 ? ' · FORWARD' : ' · BACK'));
@@ -1377,10 +1440,29 @@ function endTurn() {
 /* ---------------- sheets ---------------- */
 const SHEETS = ['pay-sheet', 'edit-sheet', 'rules-sheet'];
 function anySheetOpen() { return SHEETS.some((id) => $(id).classList.contains('open')); }
-function openSheet(id) { SHEETS.forEach((s) => $(s).classList.toggle('open', s === id)); $('sheet-backdrop').classList.add('on'); haptic('light'); Sound.unlock(); if (id === 'edit-sheet') renderEdit(); if (id === 'pay-sheet') renderHud(); }
-function closeSheets() { SHEETS.forEach((s) => $(s).classList.remove('open')); $('sheet-backdrop').classList.remove('on'); confirmNew = false; pendingN = 0; renderEdit(); }
-let confirmNew = false, pendingN = 0;
+let kingOpen = false, confirmNew = false, confirmTab = false, pendingN = 0;
+function openSheet(id) { SHEETS.forEach((s) => $(s).classList.toggle('open', s === id)); $('sheet-backdrop').classList.add('on'); haptic('light'); Sound.unlock(); if (id === 'edit-sheet') { kingOpen = false; $('king-code').value = ''; $('lock-msg').textContent = ''; renderEdit(); } if (id === 'pay-sheet') { renderHud(); renderProofs(); } }
+function closeSheets() { SHEETS.forEach((s) => $(s).classList.remove('open')); $('sheet-backdrop').classList.remove('on'); kingOpen = false; confirmNew = false; confirmTab = false; pendingN = 0; renderEdit(); }
+/* the sub sees what proof they promised the King; only the King clears it (King's Edit) */
+function renderProofs() {
+  const box = $('proof-box'), list = $('proof-list'); list.textContent = '';
+  const items = [];
+  state.players.forEach((p, k) => (p.proofs || []).forEach((x) => items.push({ k: k, x: x })));
+  box.hidden = !items.length;
+  items.slice(-6).reverse().forEach((it) => {
+    const li = document.createElement('li'), f = PROOF[it.x.f] || PROOF.voice;
+    li.textContent = (state.n > 1 ? 'P' + (it.k + 1) + ' \u00B7 ' : '') + f.icon + ' ' + it.x.t + ' \u00B7 ' + it.x.c + ' \u00B7 +' + money(it.x.u) + ' if he never gets it';
+    list.appendChild(li);
+  });
+  $('proof-more').hidden = items.length <= 6; $('proof-more').textContent = '+ ' + (items.length - 6) + ' more';
+}
+function tryUnlock() {
+  const v = $('king-code').value;
+  if (khash(v) === KING_HASH) { kingOpen = true; $('lock-msg').textContent = ''; $('king-code').value = ''; haptic('success'); renderEdit(); }
+  else { $('lock-msg').textContent = 'WRONG CODE. ONLY THE KING.'; haptic('error'); Sound.beep(180, 0.2); const f = $('king-code'); f.classList.remove('bad'); void f.offsetWidth; f.classList.add('bad'); }
+}
 function renderEdit() {
+  $('edit-lock').hidden = kingOpen; $('edit-body').hidden = !kingOpen;
   document.querySelectorAll('#scale-seg button').forEach((b) => b.classList.toggle('on', Number(b.dataset.scale) === edit.scale));
   document.querySelectorAll('#alt-seg button').forEach((b) => b.classList.toggle('on', Number(b.dataset.alt) === edit.altUsd));
   document.querySelectorAll('#subs-seg button').forEach((b) => b.classList.toggle('on', Number(b.dataset.n) === (pendingN || state.n)));
@@ -1395,19 +1477,26 @@ function renderEdit() {
   });
   const ta = $('alt-text'); if (document.activeElement !== ta) ta.value = edit.alt;
   $('new-btn').textContent = confirmNew ? 'TAP AGAIN TO RESET' : 'NEW GAME';
+  const tot = totalOwed(), np = state.players.reduce((a, p) => a + (p.proofs || []).length, 0);
+  $('tab-note').textContent = 'Tabs owed: ' + money(tot) + '. Proofs listed: ' + np + '. Subs can\u2019t clear their own tab. Only you, King.';
+  $('clear-tab').textContent = confirmTab ? 'TAP AGAIN: CLEAR ' + money(tot) : 'CLEAR ALL TABS';
+  $('clear-proofs').disabled = np === 0;
   $('subs-note').textContent = pendingN ? 'Tap ' + pendingN + ' again to start a new game with ' + pendingN + (pendingN > 1 ? ' subs.' : ' sub.') : 'Changing the number of subs starts a new game.';
 }
 function editChanged() { saveEdit(); buildBoard(); placeToken(state.turn, false); renderEdit(); renderHud(); }
 function newGame(n) {
+  if (!kingOpen) return;
   if (popActive()) { toast('FINISH THE BREATHE FIRST.'); return; }
-  state = freshState(n); save(); confirmNew = false; pendingN = 0;
+  const old = state.players; state = freshState(n);   /* a new game keeps every tab and proof: only CLEAR ALL TABS clears them */
+  old.forEach((p, k) => { const t = state.players[k < n ? k : 0]; t.owed += p.owed; t.proofs = (t.proofs || []).concat(p.proofs || []).slice(-20); });
+  save(); confirmNew = false; pendingN = 0;
   ['card-ov', 'wheel-ov', 'jail-ov'].forEach((id) => { $(id).hidden = true; });
-  buildTokens(); renderHud(); renderEdit(); follow(0); say('ROLL FOR THE KING.'); toast('NEW GAME · ' + n + (n > 1 ? ' SUBS' : ' SUB'));
+  buildTokens(); renderHud(); renderEdit(); follow(0); say('ROLL FOR THE KING.'); toast('NEW GAME · TABS KEPT', 2000);
 }
 
 function buildLegend() {
   const lg = $('legend'); lg.textContent = '';
-  const items = Object.keys(GROUPS).map((k) => GROUPS[k]).concat([SPECIAL.poppers, SPECIAL.wheel, SPECIAL.rt, SPECIAL.gift, SPECIAL.move]);
+  const items = Object.keys(GROUPS).map((k) => GROUPS[k]).concat([SPECIAL.poppers, SPECIAL.wheel, SPECIAL.rt, SPECIAL.gift, SPECIAL.move, { name: 'Proof', color: '#2FD3C3', icon: '\uD83D\uDCF2' }]);
   items.forEach((g) => { const s = document.createElement('span'); s.innerHTML = '<i></i>'; s.querySelector('i').style.setProperty('--gc', g.color); s.appendChild(document.createTextNode(g.icon + ' ' + g.name)); lg.appendChild(s); });
 }
 
@@ -1419,18 +1508,26 @@ function wire() {
   $('btn-rules').addEventListener('click', () => openSheet('rules-sheet'));
   $('sheet-backdrop').addEventListener('click', closeSheets);
   ['pay-close', 'edit-close', 'rules-close'].forEach((id) => $(id).addEventListener('click', closeSheets));
-  $('paid-btn').addEventListener('click', () => { if (totalOwed() > 0) { state.players.forEach((p) => { p.owed = 0; }); save(); renderHud(); toast('TAB CLEARED. GOOD.'); say('GOOD. NOW ROLL AGAIN.'); } closeSheets(); });
+  $('unlock-btn').addEventListener('click', tryUnlock);
+  $('king-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
+  $('lock-close').addEventListener('click', closeSheets);
+  $('clear-tab').addEventListener('click', () => {
+    if (!kingOpen) return;
+    if (!confirmTab) { confirmTab = true; renderEdit(); return; }
+    confirmTab = false; state.players.forEach((p) => { p.owed = 0; p.proofs = []; }); save(); renderHud(); renderEdit(); renderProofs(); toast('TABS CLEARED BY THE KING', 2000); haptic('success');
+  });
+  $('clear-proofs').addEventListener('click', () => { if (!kingOpen) return; state.players.forEach((p) => { p.proofs = []; }); save(); renderEdit(); renderProofs(); toast('PROOF LIST CLEARED', 1600); });
   $('btn-mute').addEventListener('click', () => { Sound.unlock(); Sound.setMuted(!Sound.isMuted()); syncMute(); });
   $('view-btn').addEventListener('click', () => { setView(viewMode === 'board' ? 'follow' : 'board'); haptic('light'); });
   $('stop-btn').addEventListener('click', stopDizzy);
   document.querySelectorAll('.ext-link').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); haptic('light'); openExternal(a.getAttribute('href')); }));
-  $('scale-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; edit.scale = Number(b.dataset.scale); editChanged(); });
-  $('alt-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; edit.altUsd = Number(b.dataset.alt); editChanged(); });
-  $('cat-grid').addEventListener('click', (e) => { const b = e.target.closest('.cat'); if (!b) return; const k = b.dataset.cat; edit.off[k] = !edit.off[k]; editChanged(); });
+  $('scale-seg').addEventListener('click', (e) => { if (!kingOpen) return; const b = e.target.closest('button'); if (!b) return; edit.scale = Number(b.dataset.scale); editChanged(); });
+  $('alt-seg').addEventListener('click', (e) => { if (!kingOpen) return; const b = e.target.closest('button'); if (!b) return; edit.altUsd = Number(b.dataset.alt); editChanged(); });
+  $('cat-grid').addEventListener('click', (e) => { if (!kingOpen) return; const b = e.target.closest('.cat'); if (!b) return; const k = b.dataset.cat; edit.off[k] = !edit.off[k]; editChanged(); });
   $('alt-text').addEventListener('input', (e) => { edit.alt = e.target.value.slice(0, 90); saveEdit(); });
-  $('subs-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const n = Number(b.dataset.n); if (n === state.n && !pendingN) return; if (pendingN === n) { newGame(n); return; } pendingN = n === state.n ? 0 : n; renderEdit(); });
-  $('new-btn').addEventListener('click', () => { if (!confirmNew) { confirmNew = true; renderEdit(); return; } newGame(state.n); });
-  $('edit-reset').addEventListener('click', () => { edit = freshEdit(); editChanged(); });
+  $('subs-seg').addEventListener('click', (e) => { if (!kingOpen) return; const b = e.target.closest('button'); if (!b) return; const n = Number(b.dataset.n); if (n === state.n && !pendingN) return; if (pendingN === n) { newGame(n); return; } pendingN = n === state.n ? 0 : n; renderEdit(); });
+  $('new-btn').addEventListener('click', () => { if (!kingOpen) return; if (!confirmNew) { confirmNew = true; renderEdit(); return; } newGame(state.n); });
+  $('edit-reset').addEventListener('click', () => { if (!kingOpen) return; edit = freshEdit(); editChanged(); });
   document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
   if (window.ResizeObserver) new ResizeObserver(() => follow(null, 'now')).observe(stage);
   else window.addEventListener('resize', () => follow(null, 'now'));
@@ -1458,7 +1555,7 @@ Object.defineProperty(TEST, 'edit', { get: () => edit });
 Object.assign(TEST, {
   roll: onRoll, holdFor: holdFor, eff: eff, SQ: SQ, SNIFFS: SNIFFS, LINKS: PAYMENT_LINKS.map((l) => l.url),
   consts: { MAX_SECONDS: MAX_SECONDS, COOLDOWN_SECONDS: COOLDOWN_SECONDS, EXHALE_SECONDS: EXHALE_SECONDS, JAIL_FINE: JAIL_FINE },
-  setView: setView
+  setView: setView, KING_CODE_OK: (v) => khash(v) === KING_HASH, PROOF: PROOF
 });
 }
 })();
