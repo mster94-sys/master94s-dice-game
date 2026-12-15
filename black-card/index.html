@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06080D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>THE BLACK CARD 👑 Black Cash King</title>
+<link rel="icon" href="data:,">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --ink: #05070A; --text: #F6EEDC; --text-dim: #CDBFA0;
+  --gold: #E2BE62; --gold-hi: #F6E2A4; --gold-deep: #9A7424;
+  --emerald: #0E7A55; --emerald-hi: #2BB583; --emerald-deep: #063D2B;
+  --gold-line: rgba(226, 190, 98, 0.55);
+  --gold-grad: linear-gradient(180deg, #FFF3C4 0%, #EBCB78 34%, #C79A3E 70%, #8E6A1E 100%);
+  --emerald-grad: linear-gradient(180deg, #2BB583 0%, #0E7A55 52%, #06402D 100%);
+  --dark-grad: linear-gradient(180deg, #2A2F38 0%, #14181E 55%, #0A0C10 100%);
+  --marble: radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,0.06) 0%, transparent 55%),
+            linear-gradient(160deg, #15181D 0%, #0B0D11 45%, #07080B 100%);
+  --glass: linear-gradient(180deg, rgba(20, 26, 32, 0.96) 0%, rgba(8, 10, 13, 0.98) 100%);
+  --tg-top-inset: env(safe-area-inset-top, 0px);
+  --tg-bottom-inset: env(safe-area-inset-bottom, 0px);
+  --font: 'Nunito', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Lilita One', 'Luckiest Guy', Impact, 'Arial Black', 'Trebuchet MS', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+button, a, [role="button"] { cursor: pointer; font-family: var(--font); touch-action: manipulation; }
+button { border: 0; background: none; color: inherit; }
+a { text-decoration: none; color: inherit; }
+[hidden] { display: none !important; }
+html, body { width: 100%; height: 100dvh; overflow: hidden; background: #030405; color: var(--text); font-family: var(--font); font-weight: 700; -webkit-font-smoothing: antialiased; display: flex; align-items: center; justify-content: center; }
+.arcade-shell { width: 100%; max-width: 520px; height: 100dvh; background: #05070A; display: flex; flex-direction: column; position: relative; overflow: clip; border-left: 3px solid #000; border-right: 3px solid #000; }
+@media (max-width: 520px) { .arcade-shell { border-left: 0; border-right: 0; } }
+
+/* ---------------- HUD ---------------- */
+.top-hud { padding: calc(6px + var(--tg-top-inset)) 10px 10px; background: linear-gradient(180deg, rgba(5, 7, 10, 0.96) 0%, rgba(10, 13, 17, 0.9) 70%, rgba(12, 16, 20, 0.78) 100%); border-bottom: 2px solid #000; box-shadow: 0 2px 0 var(--gold-deep), 0 3px 0 rgba(246, 226, 164, 0.55), 0 4px 0 #000, 0 14px 26px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; position: relative; z-index: 25; }
+.tg-user-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 0.68rem; font-weight: 800; line-height: 1.3; letter-spacing: 0.14em; color: var(--text-dim); }
+.tg-user-greeting { min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn { width: 32px; height: 30px; border-radius: 9px; border: 1.5px solid var(--gold-line); background: var(--dark-grad); color: var(--gold-hi); font-size: 0.95rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 3px 0 #000; transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-out), filter 0.25s; }
+.icon-btn:active { transform: translateY(3px) scale(0.96); box-shadow: 0 0 0 #000, 0 0 12px rgba(226, 190, 98, 0.5); }
+.icon-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.brand { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; }
+.brand-top { display: flex; align-items: flex-end; justify-content: center; gap: 8px; max-width: 100%; }
+.crown { width: 28px; height: 17px; display: block; flex-shrink: 0; margin-bottom: 8px; filter: drop-shadow(0 2px 0 #000) drop-shadow(0 0 6px rgba(226, 190, 98, 0.35)); }
+.crown.r { transform: scaleX(-1); }
+.kt-line { position: relative; display: block; isolation: isolate; z-index: 0; font-family: var(--display); font-weight: 400; line-height: 1.08; letter-spacing: 0.07em; text-align: center; white-space: nowrap; padding: 0 5px; max-width: 100%; font-size: clamp(1.7rem, 9vw, 2.45rem); }
+.kt-line::before { content: attr(data-text); position: absolute; left: 0; right: 0; top: 0; padding: 0 5px; color: #2A1E06; -webkit-text-stroke: 5px #000; paint-order: stroke fill; text-shadow: 0 3px 0 #000, 0 6px 14px rgba(0, 0, 0, 0.7); z-index: -1; }
+.kt-fill { background-image: linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.95) 48%, rgba(255,255,255,0.95) 52%, transparent 62%), linear-gradient(180deg, #FFF8DC 0%, #F2D98C 34%, #D4AA4E 64%, #8E6A1E 100%); background-size: 260% 100%, 100% 100%; background-repeat: no-repeat; background-position: 160% 0, 0 0; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: titleShine 6s ease-in-out infinite; }
+@keyframes titleShine { 0%, 55% { background-position: 160% 0, 0 0; } 85%, 100% { background-position: -60% 0, 0 0; } }
+.crown { animation: crownGlint 6s ease-in-out infinite; }
+@keyframes crownGlint { 0%, 50%, 100% { translate: 0 0; } 62% { translate: 0 -3px; } 74% { translate: 0 0; } }
+.subline { margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--display); font-weight: 400; font-size: clamp(0.64rem, 3.1vw, 0.78rem); letter-spacing: 0.16em; line-height: 1.25; color: var(--gold-hi); text-align: center; text-transform: uppercase; max-width: 100%; white-space: nowrap; }
+.subline .sl-dot { color: var(--emerald-hi); font-size: 0.6em; }
+.stat-row { display: flex; gap: 6px; min-width: 0; align-items: stretch; }
+.stat { min-width: 0; flex: 0 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 4px 9px 5px; border: 1.5px solid var(--gold-line); border-radius: 10px; background: var(--marble); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 3px 0 #000; transition: box-shadow 0.4s var(--ease-out); }
+.stat.owed { flex: 1 1 auto; }
+.stat-k { font-size: 0.55rem; font-weight: 900; letter-spacing: 0.14em; color: var(--text-dim); line-height: 1.25; white-space: nowrap; text-transform: uppercase; }
+.stat-v { font-family: var(--display); font-weight: 400; font-size: 1.1rem; line-height: 1.12; color: #fff; white-space: nowrap; letter-spacing: 0.03em; text-shadow: 0 2px 0 #000; }
+.stat.owed .stat-v { color: var(--gold-hi); }
+.stat.owed.hot { border-color: var(--gold); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 3px 0 #000, 0 0 16px rgba(226, 190, 98, 0.4); }
+
+/* ---------------- STAGE ---------------- */
+.stage { flex: 1 1 auto; min-height: 0; position: relative; z-index: 2; overflow: hidden; }
+.scene { position: absolute; inset: 0; transform-origin: 58% 56%; transition: transform 1.6s var(--ease-out); will-change: transform; }
+.scene.push { transform: scale(1.07) translateY(1.5%); }
+.king-wrap { position: absolute; right: -4%; bottom: 6%; height: 92%; width: 46%; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 22%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 70%, transparent 100%); z-index: 1; }
+.king-wrap img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: none; filter: drop-shadow(-6px 0 18px rgba(0,0,0,0.7)) brightness(0.92) contrast(1.05); animation: kingDrift 9s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes kingDrift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-5px, -4px, 0) scale(1.012); } }
+.vault-zone { position: absolute; left: 0; right: 0; top: 0; bottom: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; perspective: 1100px; }
+/* history strip */
+.hist { position: absolute; left: 8px; right: 8px; bottom: 6px; z-index: 5; display: flex; align-items: center; gap: 6px; min-width: 0; height: 26px; }
+.hist-k { flex-shrink: 0; font-family: var(--display); font-size: 0.62rem; letter-spacing: 0.16em; color: var(--gold); text-shadow: 0 1px 0 #000; }
+.hist-strip { flex: 1 1 auto; min-width: 0; display: flex; gap: 5px; overflow: hidden; align-items: center; }
+.hist-strip .hc { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--gold-line); background: rgba(6, 8, 11, 0.82); font-size: 0.6rem; font-weight: 900; letter-spacing: 0.04em; line-height: 1.35; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: chipIn 0.5s var(--ease-spring) both; }
+.hist-strip .hc.new { border-color: var(--gold); box-shadow: 0 0 10px rgba(226, 190, 98, 0.45); }
+.hist-strip .empty { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em; color: var(--text-dim); white-space: nowrap; }
+@keyframes chipIn { from { opacity: 0; transform: translateX(-10px) scale(0.8); } to { opacity: 1; transform: none; } }
+.toast { position: absolute; z-index: 7; left: 50%; top: 10px; transform: translate(-50%, -12px); opacity: 0; max-width: calc(100% - 24px); padding: 7px 18px 8px; border-radius: 10px; border: 1px solid var(--gold-line); background: rgba(6, 8, 11, 0.92); font-family: var(--display); font-size: clamp(0.74rem, 3.6vw, 0.9rem); letter-spacing: 0.08em; line-height: 1.2; color: var(--gold-hi); text-align: center; transition: opacity 0.3s, transform 0.45s var(--ease-spring); pointer-events: none; box-shadow: 0 6px 16px rgba(0,0,0,0.5); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* dust motes + fx */
+.dust { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(246, 226, 164, 0.7); box-shadow: 0 0 6px rgba(246, 226, 164, 0.6); opacity: 0; animation: mote linear infinite; }
+@keyframes mote { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 15% { opacity: .7; } 85% { opacity: .5; } 100% { transform: translate3d(var(--dx, 20px), -160px, 0); opacity: 0; } }
+.fx-layer { position: absolute; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+.fx-layer i { position: absolute; display: block; }
+.fx-layer .bill { width: 34px; height: 17px; border-radius: 3px; background: linear-gradient(180deg, #8FE09A 0%, #4FAE5E 55%, #2E7A3C 100%); border: 2px solid #10301A; }
+.fx-layer .bill::after { content: "$"; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #BFF0C4; color: #10301A; font: 900 8px/11px 'Nunito', sans-serif; text-align: center; }
+.fx-layer .coin { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6D0 0%, #E2BE62 50%, #8E6A1E 100%); border: 2px solid #3A2A06; }
+.fx-layer .spark { width: 6px; height: 6px; border-radius: 50%; background: #FFF6D0; box-shadow: 0 0 10px 3px rgba(255, 214, 110, 0.9); }
+.fx-layer .amt { font-family: var(--display); font-size: 2rem; color: var(--gold-hi); -webkit-text-stroke: 5px #000; paint-order: stroke fill; white-space: nowrap; }
+
+/* ---------------- BOTTOM DECK ---------------- */
+.deck { position: relative; z-index: 20; flex-shrink: 0; padding: 8px 10px calc(6px + var(--tg-bottom-inset)); background: linear-gradient(180deg, rgba(12, 15, 19, 0.92), rgba(4, 5, 7, 0.98)); border-top: 2px solid #000; box-shadow: 0 -2px 0 var(--gold-deep), 0 -3px 0 rgba(246, 226, 164, 0.5), 0 -4px 0 #000; display: flex; flex-direction: column; gap: 7px; }
+.host-row { display: flex; align-items: center; min-width: 0; }
+.bubble { flex: 1 1 auto; min-width: 0; font-family: var(--display); font-size: clamp(0.8rem, 3.9vw, 0.98rem); letter-spacing: 0.09em; line-height: 1.2; padding: 8px 14px 9px; text-align: center; color: var(--gold-hi); border-radius: 10px; border: 1px solid var(--gold-line); background: var(--marble); box-shadow: inset 0 0 0 1px rgba(14, 122, 85, 0.35), 0 3px 0 #000; overflow-wrap: anywhere; }
+.bubble.pop { animation: bubblePop 0.45s var(--ease-spring); }
+@keyframes bubblePop { from { transform: scale(0.92); opacity: 0.3; } to { transform: none; opacity: 1; } }
+.ctrl-row { display: flex; gap: 9px; align-items: center; min-width: 0; }
+.open-btn { flex: 1 1 auto; min-width: 0; min-height: 58px; border-radius: 14px; border: 2px solid #000; background: var(--gold-grad); color: #1A1206; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 8px; box-shadow: inset 0 2px 0 rgba(255,255,255,0.65), inset 0 -2px 0 rgba(90, 60, 10, 0.35), 0 5px 0 #5E4310, 0 5px 0 2px #000, 0 0 18px rgba(226, 190, 98, 0.25); position: relative; overflow: hidden; transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-out), filter 0.25s; }
+.open-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.6) 50%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 180% 0; animation: btnSweep 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes btnSweep { 0%, 60% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
+.open-btn:active:not(:disabled) { transform: translateY(5px) scale(0.985); box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 0 0 2px #000, 0 0 22px rgba(226, 190, 98, 0.6); }
+.open-btn:disabled { filter: grayscale(0.6) brightness(0.7); cursor: not-allowed; }
+.open-btn:disabled::after { display: none; }
+.open-btn:focus-visible, .pay-fab:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ob-main { font-family: var(--display); font-size: clamp(1.1rem, 5.4vw, 1.42rem); line-height: 1.08; letter-spacing: 0.08em; white-space: nowrap; max-width: 100%; }
+.ob-sub { font-size: 0.64rem; font-weight: 900; letter-spacing: 0.1em; line-height: 1.25; white-space: nowrap; max-width: 100%; opacity: 0.85; }
+.pay-fab { flex-shrink: 0; width: 78px; min-height: 58px; border-radius: 14px; border: 2px solid #000; background: var(--emerald-grad); color: #F6EEDC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px 4px; box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 5px 0 #03251A, 0 5px 0 2px #000; transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-out); }
+.pay-fab .pf-main { font-family: var(--display); font-size: 1.08rem; line-height: 1.08; letter-spacing: 0.06em; white-space: nowrap; text-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+.pay-fab .pf-sub { font-size: 0.6rem; font-weight: 900; letter-spacing: 0.06em; line-height: 1.25; white-space: nowrap; max-width: 100%; }
+.pay-fab.owed { background: var(--gold-grad); color: #1A1206; box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 5px 0 #5E4310, 0 5px 0 2px #000; animation: payPulse 1.4s ease-in-out infinite; }
+.pay-fab.owed .pf-main { text-shadow: none; }
+@keyframes payPulse { 0%, 100% { filter: drop-shadow(0 0 0 rgba(226, 190, 98, 0)); scale: 1; } 50% { filter: drop-shadow(0 0 10px rgba(236, 203, 120, 0.95)); scale: 1.04; } }
+.pay-fab:active { transform: translateY(5px) scale(0.97); }
+.consent { text-align: center; font-size: 0.64rem; font-weight: 900; letter-spacing: 0.1em; line-height: 1.3; color: var(--text-dim); overflow-wrap: anywhere; }
+
+/* ---------------- OVERLAYS ---------------- */
+.ov { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(2, 3, 5, 0.7); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: ovIn 0.35s var(--ease-out); }
+@keyframes ovIn { from { opacity: 0; } to { opacity: 1; } }
+.card-glow { position: absolute; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 214, 110, 0.32), rgba(255, 190, 70, 0.08) 55%, transparent 72%); pointer-events: none; animation: glowPulse 3s ease-in-out infinite; }
+@keyframes glowPulse { 0%, 100% { opacity: .7; scale: 1; } 50% { opacity: 1; scale: 1.06; } }
+.flip-wrap { position: relative; width: min(322px, 100%); perspective: 1200px; max-height: 100%; }
+.flip { position: relative; transform-style: preserve-3d; animation: cardFlip 1s cubic-bezier(0.2, 0.9, 0.25, 1.1) both; }
+@keyframes cardFlip { 0% { transform: translateY(120px) rotateY(180deg) rotateX(20deg) scale(0.45); opacity: 0; } 20% { opacity: 1; } 60% { transform: translateY(-10px) rotateY(-10deg) rotateX(-2deg) scale(1.03); } 100% { transform: none; opacity: 1; } }
+.card-back, .card-front { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card-back { position: absolute; inset: 0; transform: rotateY(180deg); border-radius: 18px; border: 2px solid #000; background: var(--marble); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-shadow: inset 0 0 0 2px #8E6A1E, inset 0 0 0 4px #000, inset 0 0 0 5px rgba(242, 217, 140, 0.7); }
+.card-back .kt-line { font-size: 1.9rem; }
+.cb-mark { font-size: 2.4rem; line-height: 1.3; color: var(--gold); text-shadow: 0 2px 0 #000; }
+.cb-sub { font-family: var(--display); font-size: 0.8rem; letter-spacing: 0.22em; color: var(--emerald-hi); }
+.card-front { position: relative; border-radius: 18px; border: 2px solid #000; background: var(--marble); box-shadow: inset 0 0 0 1.5px #8E6A1E, inset 0 0 0 3px #000, inset 0 0 0 4.5px rgba(242, 217, 140, 0.75), 0 10px 0 #000, 0 24px 40px rgba(0,0,0,0.65); overflow: hidden; display: flex; flex-direction: column; align-items: stretch; max-height: calc(100dvh - 28px); }
+.card-front::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, transparent 30%, rgba(255,255,255,0.035) 42%, transparent 50%), radial-gradient(80% 40% at 50% 0%, rgba(14, 122, 85, 0.18), transparent 70%); }
+.cf-band { position: relative; background: linear-gradient(180deg, #0F6B4C 0%, #08402E 100%); border-bottom: 1.5px solid rgba(242, 217, 140, 0.7); box-shadow: 0 1px 0 #000; padding: 10px 14px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.card-front.rare .cf-band { background: linear-gradient(180deg, #D4AA4E 0%, #8E6A1E 100%); }
+.cf-cat { font-family: var(--display); font-size: 0.92rem; letter-spacing: 0.18em; color: var(--gold-hi); text-shadow: 0 1px 0 #000; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+.card-front.rare .cf-cat { color: #1A1206; text-shadow: none; }
+.cf-no { flex-shrink: 0; font-size: 0.64rem; font-weight: 900; letter-spacing: 0.1em; color: var(--gold-hi); background: rgba(0, 0, 0, 0.55); border: 1px solid var(--gold-line); border-radius: 99px; padding: 1px 8px; line-height: 1.45; }
+.card-front.rare .cf-no { color: #FFF3C4; }
+.cf-body { position: relative; padding: 12px 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; overflow-y: auto; }
+.cf-icon { font-size: 2.5rem; line-height: 1.35; filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 12px rgba(226, 190, 98, 0.35)); animation: iconBob 2.4s ease-in-out infinite; }
+@keyframes iconBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+.cf-title { font-family: var(--display); font-weight: 400; font-size: clamp(1.4rem, 7.2vw, 1.8rem); line-height: 1.1; letter-spacing: 0.05em; text-align: center; color: var(--gold-hi); -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 0 3px 0 #000, 0 0 18px rgba(226, 190, 98, 0.35); text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
+.cf-rule { display: flex; align-items: center; gap: 8px; width: 70%; }
+.cf-rule i { flex: 1 1 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.cf-rule b { color: var(--emerald-hi); font-size: 0.6rem; line-height: 1; }
+.cf-text { font-size: clamp(0.9rem, 4.3vw, 1.02rem); font-weight: 800; line-height: 1.42; letter-spacing: 0.005em; text-align: center; color: var(--text); max-width: 100%; overflow-wrap: anywhere; text-wrap: pretty; }
+.cf-amt { font-family: var(--display); font-size: 2rem; line-height: 1.1; letter-spacing: 0.04em; color: var(--gold-hi); -webkit-text-stroke: 4px #000; paint-order: stroke fill; text-shadow: 0 3px 0 #000; }
+.cf-safety { font-size: 0.82rem; font-weight: 900; letter-spacing: 0.04em; color: #7CE0BC; text-align: center; line-height: 1.3; }
+.cf-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 4px; }
+.cf-foot { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.08em; color: var(--text-dim); text-align: center; line-height: 1.3; }
+.card-sheen { position: absolute; inset: -30%; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,0.16) 48%, rgba(255, 240, 200, 0.34) 50%, rgba(255,255,255,0.16) 52%, transparent 58%); transform: translateX(-80%); animation: cardSheen 1.3s var(--ease-out) 0.75s both; mix-blend-mode: screen; }
+@keyframes cardSheen { from { transform: translateX(-80%); } to { transform: translateX(80%); } }
+.glint { position: absolute; width: 26px; height: 26px; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, #fff 0%, rgba(255, 240, 200, 0.8) 25%, transparent 70%); }
+.glint::before, .glint::after { content: ""; position: absolute; left: 50%; top: 50%; background: linear-gradient(90deg, transparent, #fff, transparent); }
+.glint::before { width: 100%; height: 2px; margin: -1px 0 0 -50%; } .glint::after { width: 2px; height: 100%; margin: -50% 0 0 -1px; background: linear-gradient(180deg, transparent, #fff, transparent); }
+.glint.g1 { right: 10px; top: 44px; animation: glint 1s ease-out 1.1s both; }
+.glint.g2 { left: 14px; bottom: 60px; width: 18px; height: 18px; animation: glint 1s ease-out 1.55s both; }
+@keyframes glint { 0% { opacity: 0; transform: scale(0.2) rotate(0deg); } 40% { opacity: 1; transform: scale(1) rotate(20deg); } 100% { opacity: 0; transform: scale(0.6) rotate(45deg); } }
+
+.cf-proof { width: 100%; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(43, 181, 131, 0.55); border-radius: 10px; padding: 7px 9px 8px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; text-align: center; min-width: 0; }
+.cf-proof .pk { font-family: var(--display); font-size: 0.98rem; line-height: 1.2; letter-spacing: 0.1em; color: #7CE0BC; overflow-wrap: anywhere; }
+.cf-proof .pr2 { font-size: 0.77rem; font-weight: 800; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.cf-proof .pc { font-size: 0.76rem; font-weight: 900; letter-spacing: 0.06em; line-height: 1.3; color: var(--gold-hi); overflow-wrap: anywhere; }
+
+/* buttons */
+.btn { position: relative; overflow: hidden; width: 100%; min-height: 48px; padding: 7px 10px; border-radius: 12px; border: 2px solid #000; font-family: var(--display); font-weight: 400; font-size: 1.02rem; letter-spacing: 0.08em; line-height: 1.15; text-align: center; display: inline-flex; align-items: center; justify-content: center; overflow-wrap: anywhere; transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-out), filter 0.25s; }
+.btn:active { transform: translateY(4px) scale(0.985); }
+.btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.btn.gold { background: var(--gold-grad); color: #1A1206; box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 4px 0 #5E4310, 0 4px 0 2px #000; }
+.btn.gold:active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 0 0 2px #000, 0 0 16px rgba(226, 190, 98, 0.55); }
+.btn.emerald { background: var(--emerald-grad); color: #F6EEDC; text-shadow: 0 1px 0 rgba(0,0,0,0.5); box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 4px 0 #03251A, 0 4px 0 2px #000; }
+.btn.dark { background: var(--dark-grad); color: var(--gold-hi); box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 4px 0 #000, 0 0 0 1px var(--gold-line); }
+.btn.ghost { background: rgba(255, 255, 255, 0.05); color: var(--text-dim); min-height: 42px; font-size: 0.9rem; box-shadow: 0 3px 0 #000, inset 0 0 0 1px var(--gold-line); }
+.btn.danger { background: linear-gradient(180deg, #E0564E 0%, #A51E26 100%); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,0.45); box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #4E0A0E, 0 4px 0 2px #000; }
+.btn:disabled { opacity: 0.45; filter: grayscale(0.4); }
+.btn .bs { display: block; font-family: var(--font); font-weight: 900; font-size: 0.64rem; letter-spacing: 0.08em; opacity: 0.9; }
+.btn.col { flex-direction: column; gap: 1px; }
+
+/* poppers */
+.pop-panel { width: min(318px, 100%); padding: 14px 14px 12px; border-radius: 18px; border: 2px solid #000; background: var(--marble); box-shadow: inset 0 0 0 2px var(--pg, var(--gold-line)), 0 8px 0 #000, 0 0 30px var(--pgl, transparent); display: flex; flex-direction: column; align-items: center; gap: 8px; transition: box-shadow 0.4s; }
+.pop-panel.ph-sniff { --pg: #E0954A; --pgl: rgba(224, 149, 74, 0.35); }
+.pop-panel.ph-hold { --pg: #E2BE62; --pgl: rgba(226, 190, 98, 0.35); }
+.pop-panel.ph-exhale { --pg: #2BB583; --pgl: rgba(43, 181, 131, 0.35); }
+.pop-panel.ph-cool { --pg: #8FA6C8; --pgl: rgba(143, 166, 200, 0.35); }
+.pop-phase { font-family: var(--display); font-size: clamp(1.8rem, 9.5vw, 2.3rem); line-height: 1.1; letter-spacing: 0.08em; color: var(--pg); -webkit-text-stroke: 4px #000; paint-order: stroke fill; text-shadow: 0 4px 0 #000; text-align: center; }
+.ring-wrap { position: relative; width: 150px; height: 150px; }
+.ring-wrap svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(0, 0, 0, 0.7); stroke-width: 12; }
+.ring-fg { fill: none; stroke: var(--pg); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 0.2s linear; }
+.ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-num { font-family: var(--display); font-size: 3.2rem; line-height: 1.12; color: #fff; text-shadow: 0 3px 0 #000; }
+.ring-unit { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.14em; color: var(--text-dim); text-transform: uppercase; }
+.ph-hold .ring-wrap, .ph-sniff .ring-wrap { animation: lungs 2.4s ease-in-out infinite; }
+.ph-exhale .ring-wrap { animation: exhaleShrink 5s linear forwards; }
+@keyframes lungs { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes exhaleShrink { from { transform: scale(1.04); } to { transform: scale(0.84); } }
+.pop-sub { font-size: 0.9rem; font-weight: 800; line-height: 1.3; text-align: center; color: var(--text); overflow-wrap: anywhere; }
+.pop-safety { font-size: 0.86rem; font-weight: 900; line-height: 1.3; text-align: center; color: #7CE0BC; }
+.pop-steps { display: flex; gap: 4px; width: 100%; }
+.pop-steps span { flex: 1 1 0; min-width: 0; text-align: center; font-size: 0.6rem; font-weight: 900; letter-spacing: 0.1em; line-height: 1.3; padding: 2px 0; border-radius: 99px; border: 1.5px solid #000; background: rgba(0, 0, 0, 0.6); color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 0.3s, color 0.3s; }
+.pop-steps span.on { background: var(--pg); color: var(--ink); }
+.pop-steps span.done { background: rgba(255,255,255,0.18); color: #fff; }
+
+/* sheets */
+.sheet-backdrop { position: absolute; inset: 0; z-index: 70; background: rgba(2, 3, 5, 0.66); opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease-out); }
+.sheet-backdrop.on { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 88%; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px calc(16px + var(--tg-bottom-inset)); border-radius: 20px 20px 0 0; border: 2px solid #000; border-bottom: 0; background: var(--marble); box-shadow: inset 0 2px 0 rgba(242, 217, 140, 0.7), inset 0 3px 0 #000, inset 4px 0 0 #000, inset -4px 0 0 #000, 0 -10px 30px rgba(0,0,0,0.6); transform: translateY(105%); visibility: hidden; transition: transform 0.5s cubic-bezier(0.22, 1.1, 0.36, 1), visibility 0s linear 0.5s; display: flex; flex-direction: column; gap: 12px; }
+.sheet.open { transform: translateY(0); visibility: visible; transition-delay: 0s; }
+.sheet-h { align-self: center; max-width: 100%; font-family: var(--display); font-weight: 400; font-size: clamp(1.05rem, 5.4vw, 1.3rem); letter-spacing: 0.12em; line-height: 1.15; padding: 6px 10px 8px; color: var(--gold-hi); text-align: center; border-bottom: 1px solid var(--gold-line); overflow-wrap: anywhere; }
+.sheet-p { font-size: 0.9rem; font-weight: 800; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.sheet-p b { color: var(--gold-hi); }
+.owe-big { align-self: center; text-align: center; }
+.owe-big .k { display: block; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.18em; color: var(--text-dim); }
+.owe-big .v { display: block; font-family: var(--display); font-size: 2.6rem; line-height: 1.08; letter-spacing: 0.04em; color: var(--gold-hi); -webkit-text-stroke: 4px #000; paint-order: stroke fill; text-shadow: 0 4px 0 #000, 0 0 20px rgba(226, 190, 98, 0.35); }
+.pay-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+.pay-grid .btn { min-height: 54px; }
+.pay-grid .btn.span { grid-column: 1 / -1; }
+.sec-h { font-family: var(--display); font-size: 0.96rem; letter-spacing: 0.16em; color: var(--gold); line-height: 1.2; text-shadow: 0 1px 0 #000; margin-top: 2px; }
+.hint { font-size: 0.72rem; font-weight: 800; color: var(--text-dim); line-height: 1.35; }
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1 1 0; min-width: 0; min-height: 40px; border-radius: 10px; border: 2px solid #000; background: rgba(255, 255, 255, 0.05); color: var(--text-dim); font-family: var(--display); font-size: 1rem; line-height: 1.1; box-shadow: 0 3px 0 #000, inset 0 0 0 1px var(--gold-line); transition: transform 0.25s var(--ease-spring), background 0.25s; }
+.seg button:active { transform: translateY(2px); }
+.seg button.on { background: var(--gold-grad); color: #1A1206; box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), 0 3px 0 #5E4310, 0 3px 0 2px #000; }
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper button { flex: 0 0 52px; min-height: 44px; border-radius: 10px; border: 2px solid #000; background: var(--dark-grad); color: var(--gold-hi); font-family: var(--display); font-size: 1.4rem; line-height: 1; box-shadow: 0 3px 0 #000, inset 0 0 0 1px var(--gold-line); transition: transform 0.25s var(--ease-spring); }
+.stepper button:active { transform: translateY(3px); }
+.stepper .sv { flex: 1 1 auto; min-width: 0; text-align: center; font-family: var(--display); font-size: 1.6rem; letter-spacing: 0.04em; color: var(--gold-hi); line-height: 1.2; text-shadow: 0 2px 0 #000; }
+.prize-grid { display: flex; flex-direction: column; gap: 7px; }
+.pz { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; padding: 6px 7px; border-radius: 11px; border: 1.5px solid var(--gold-line); background: rgba(0, 0, 0, 0.4); box-shadow: 0 2px 0 #000; }
+.pz.off { opacity: 0.6; }
+.pz-name { min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; padding: 2px 2px; border-radius: 6px; }
+.pz-name .pn { font-family: var(--display); font-size: 0.86rem; letter-spacing: 0.05em; line-height: 1.15; color: #fff; overflow-wrap: anywhere; }
+.pz.off .pn { text-decoration: line-through; }
+.pz-name .po { font-size: 0.64rem; font-weight: 900; letter-spacing: 0.08em; line-height: 1.25; color: var(--text-dim); }
+.pz-name .po b { color: var(--emerald-hi); }
+.pz.off .po b { color: #8A8F99; }
+.pz-ctl { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.pz-ctl button { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid #000; background: var(--dark-grad); color: var(--gold-hi); font-family: var(--display); font-size: 1.1rem; line-height: 1; box-shadow: 0 2px 0 #000, inset 0 0 0 1px var(--gold-line); transition: transform 0.22s var(--ease-spring); }
+.pz-ctl button:active { transform: translateY(2px); }
+.pz-ctl .wv { min-width: 26px; text-align: center; font-family: var(--display); font-size: 1rem; color: #fff; line-height: 1.2; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field textarea { width: 100%; min-height: 64px; resize: none; border-radius: 10px; border: 1.5px solid var(--gold-line); background: rgba(0, 0, 0, 0.5); color: #fff; font: 800 0.92rem/1.35 var(--font); padding: 8px 10px; user-select: text; -webkit-user-select: text; }
+.field input { width: 100%; min-height: 48px; border-radius: 10px; border: 1.5px solid var(--gold-line); background: rgba(0, 0, 0, 0.5); color: #fff; font: 800 1rem/1.3 var(--font); padding: 8px 10px; letter-spacing: 0.12em; user-select: text; -webkit-user-select: text; }
+.field input.bad { animation: codeBad 0.4s; border-color: #E0564E; }
+@keyframes codeBad { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.lock-msg { color: #FF8A8A; min-height: 1em; font-weight: 900; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rules-list { display: flex; flex-direction: column; gap: 9px; padding-left: 2px; }
+.rules-list li { list-style: none; font-size: 0.88rem; font-weight: 800; line-height: 1.45; color: var(--text); padding-left: 18px; position: relative; overflow-wrap: anywhere; }
+.rules-list li::before { content: "◆"; position: absolute; left: 0; top: 2px; color: var(--emerald-hi); font-size: 0.6rem; }
+.rules-list li b { color: var(--gold-hi); }
+.legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.legend span { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 900; letter-spacing: 0.02em; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+.legend i { flex-shrink: 0; font-style: normal; }
+.proof-box { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.proof-box[hidden], .edit-lock[hidden], .edit-body[hidden] { display: none; }
+.proof-list { display: flex; flex-direction: column; gap: 4px; }
+.proof-list li { list-style: none; font-size: 0.77rem; font-weight: 800; line-height: 1.35; color: var(--text); background: rgba(0, 0, 0, 0.45); border-left: 2px solid var(--emerald-hi); border-radius: 6px; padding: 5px 8px; overflow-wrap: anywhere; }
+.edit-lock, .edit-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+@media (max-width: 340px) {
+  .top-hud { padding-left: 8px; padding-right: 8px; }
+  .icon-btn { width: 30px; }
+  .stat { padding: 3px 6px 4px; }
+  .stat-v { font-size: 1rem; }
+  .stat-k { letter-spacing: 0.08em; }
+  .deck { padding-left: 8px; padding-right: 8px; }
+  .pay-fab { width: 76px; padding-left: 2px; padding-right: 2px; }
+  .pay-fab .pf-sub { font-size: 0.56rem; letter-spacing: 0.02em; }
+  .ctrl-row { gap: 7px; }
+  .open-btn { padding-left: 4px; padding-right: 4px; }
+  .box-zone { --S: min(150px, 46vw); }
+  .subline { letter-spacing: 0.1em; gap: 6px; }
+}
+@media (max-height: 620px) {
+  .subline { display: none; }
+  .consent { display: none; }
+  .box-zone { --S: min(132px, 42vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
+  .open-btn::after, .dust, .marble-shine { display: none; }
+}
+
+
+
+/* =====================================================================
+   THE BLACK CARD: private jet cabin at night above the clouds
+   palette: midnight cabin, cream leather, walnut, gold trim, moonlight
+   ===================================================================== */
+:root {
+  --ink: #06080D; --text: #F3ECDD; --text-dim: #C9BDA4;
+  --cream: #EDE3CF; --cream-deep: #CDBB98; --walnut: #4A2C17; --walnut-hi: #7A4B26;
+  --moon: #C9D3EA;
+  --emerald: #1E5C47; --emerald-hi: #4FB38C; --emerald-deep: #0C2E23;
+  --emerald-grad: linear-gradient(180deg, #3C8A6C 0%, #1E5C47 52%, #0D3326 100%);
+  --dark-grad: linear-gradient(180deg, #262B36 0%, #141821 55%, #0A0C12 100%);
+  --marble: radial-gradient(120% 80% at 20% 0%, rgba(201, 211, 234, 0.07) 0%, transparent 55%), linear-gradient(160deg, #161A23 0%, #0C0F16 45%, #07090E 100%);
+  --glass: linear-gradient(180deg, rgba(20, 24, 33, 0.96) 0%, rgba(8, 10, 15, 0.98) 100%);
+}
+html, body { background: #020306; }
+.arcade-shell { background: #06080D; }
+.top-hud { background: linear-gradient(180deg, rgba(6, 8, 13, 0.97) 0%, rgba(10, 13, 20, 0.92) 70%, rgba(12, 15, 22, 0.82) 100%); }
+.deck { background: linear-gradient(180deg, rgba(13, 16, 23, 0.94), rgba(5, 6, 10, 0.98)); }
+
+/* cabin wall behind everything */
+.cabin-bg { background: radial-gradient(90% 55% at 70% 38%, rgba(255, 196, 120, 0.10) 0%, transparent 60%), linear-gradient(180deg, #10131B 0%, #1A1712 46%, #120E0A 100%); }
+.cabin-ceiling { position: absolute; left: 0; right: 0; top: 0; height: 28%; display: flex; justify-content: space-around; align-items: flex-start; padding-top: 2px; }
+.cabin-ceiling i { width: 14%; height: 120px; background: radial-gradient(50% 100% at 50% 0%, rgba(255, 214, 150, 0.22) 0%, transparent 70%); animation: downlight 7s ease-in-out infinite; }
+.cabin-ceiling i:nth-child(2n) { animation-delay: -3.1s; }
+@keyframes downlight { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.cabin-vig { position: absolute; inset: 0; background: radial-gradient(120% 85% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.6) 100%); }
+
+/* ---------------- STAGE: the cabin ---------------- */
+.stage { background: linear-gradient(180deg, #1B1914 0%, #15130F 55%, #0D0B08 100%); }
+.stage::before { /* curved cream leather sidewall */ content: ""; position: absolute; inset: 0; background: radial-gradient(140% 70% at 0% 40%, rgba(237, 227, 207, 0.20) 0%, rgba(237, 227, 207, 0.07) 40%, transparent 70%), repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 46px, rgba(0,0,0,0.16) 46px 48px, rgba(255,240,210,0.05) 48px 49px); pointer-events: none; }
+.stage::after { /* gold trim rail along the wall */ content: ""; position: absolute; left: 0; right: 0; top: 63%; height: 3px; background: linear-gradient(90deg, #6B4E1A, #F1D892 30%, #A07A2E 60%, #E8CA7C 85%, #6B4E1A); box-shadow: 0 1px 0 #000, 0 0 10px rgba(242, 216, 146, 0.25); opacity: 0.8; pointer-events: none; }
+.scene { z-index: 1; transform-origin: 50% 60%; }
+.scene.push { transform: scale(1.04); }
+
+.jet-window { position: absolute; z-index: 1; border-radius: 46% / 40%; padding: 6px; background: linear-gradient(160deg, #F6EEDC 0%, #D9CBAE 55%, #A99877 100%); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.6), 0 0 0 2px #B18E45, 0 0 0 3px rgba(0,0,0,0.6), 0 10px 24px rgba(0,0,0,0.55), 0 0 40px rgba(170, 190, 235, 0.18); }
+.jet-window.w1 { left: 7%; top: 7%; width: 27%; aspect-ratio: 0.68; }
+.jet-window.w2 { left: -15%; top: 9%; width: 17%; aspect-ratio: 0.68; opacity: 0.9; filter: brightness(0.8); }
+.win-in { position: relative; width: 100%; height: 100%; border-radius: 46% / 40%; overflow: hidden; box-shadow: inset 0 4px 10px rgba(0,0,0,0.75), inset 0 0 0 2px rgba(0,0,0,0.5); background: #0B1430; }
+.win-in .sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.win-in .glass { position: absolute; inset: 0; background: linear-gradient(125deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 66%, rgba(255,255,255,0.06) 100%); pointer-events: none; }
+.jet-window .shade { position: absolute; left: 6px; right: 6px; top: 6px; height: 17%; border-radius: 46% 46% 8px 8px / 90% 90% 8px 8px; background: linear-gradient(180deg, #E9DFC9 0%, #CDBB98 100%); box-shadow: 0 2px 0 rgba(0,0,0,0.35), inset 0 -2px 0 rgba(0,0,0,0.12); }
+.jet-window .shade::after { content: ""; position: absolute; left: 42%; right: 42%; bottom: 3px; height: 3px; border-radius: 3px; background: #B18E45; }
+.drift { animation: cloudDrift 46s linear infinite; }
+.drift.fast { animation-duration: 24s; }
+@keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(-240px); } }
+.moon-glow { animation: moonPulse 6s ease-in-out infinite; transform-origin: 78px 44px; }
+@keyframes moonPulse { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+.par-far, .par-mid, .par-near { transition: transform 0.6s var(--ease-out); }
+
+.seat { position: absolute; z-index: 2; right: -6%; top: 9%; width: 52%; height: 62%; border-radius: 42% 42% 14px 14px / 26% 26% 14px 14px; background: radial-gradient(70% 45% at 40% 22%, rgba(255,255,255,0.35) 0%, transparent 60%), repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 22px, rgba(90, 70, 40, 0.28) 22px 23.5px, rgba(255,255,255,0.18) 23.5px 25px), linear-gradient(180deg, #F2E9D6 0%, #DCCDAE 55%, #B39E7A 100%); box-shadow: inset 0 -18px 30px rgba(60, 40, 20, 0.35), inset 0 0 0 2px rgba(255,255,255,0.25), -10px 10px 30px rgba(0,0,0,0.55); }
+.seat .headrest { position: absolute; left: 14%; right: 14%; top: 4%; height: 26%; border-radius: 40% / 50%; background: linear-gradient(180deg, #F6EFDF 0%, #D6C6A4 100%); box-shadow: inset 0 -6px 12px rgba(90, 64, 30, 0.3), 0 4px 8px rgba(0,0,0,0.25); }
+.seat .piping { position: absolute; left: 0; right: 0; top: 36%; height: 2px; background: linear-gradient(90deg, transparent, #B18E45 15%, #F1D892 50%, #B18E45 85%, transparent); opacity: .8; }
+.king-wrap { right: -2%; top: 3%; bottom: auto; height: 142%; width: 50%; z-index: 3; -webkit-mask-image: none; mask-image: none; }
+.king-wrap img { right: 4%; filter: drop-shadow(-8px 4px 16px rgba(0,0,0,0.6)) brightness(0.9) contrast(1.06) saturate(1.02); animation: kingBreathe 7s ease-in-out infinite; }
+@keyframes kingBreathe { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-3px, -2px, 0) scale(1.008); } }
+.lamp { position: absolute; z-index: 3; right: 0; top: 0; width: 70%; height: 80%; pointer-events: none; background: radial-gradient(60% 60% at 70% 20%, rgba(255, 205, 135, 0.18) 0%, transparent 70%); mix-blend-mode: screen; }
+
+.table { position: absolute; z-index: 4; left: -4%; right: -4%; bottom: 0; height: 33%; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); background: radial-gradient(60% 80% at 30% 10%, rgba(255, 220, 170, 0.16) 0%, transparent 60%), linear-gradient(180deg, #6B4122 0%, #4A2C17 40%, #2E1A0D 100%); }
+.table .grain { position: absolute; inset: 0; background: repeating-linear-gradient(176deg, rgba(0,0,0,0) 0 7px, rgba(28, 14, 5, 0.32) 7px 8px, rgba(0,0,0,0) 8px 13px, rgba(140, 90, 45, 0.18) 13px 14px), repeating-linear-gradient(183deg, rgba(0,0,0,0) 0 19px, rgba(20, 10, 3, 0.22) 19px 21px); opacity: 0.9; }
+.table .gloss { position: absolute; left: -40%; right: -40%; top: 0; bottom: 0; background: linear-gradient(100deg, transparent 40%, rgba(255, 236, 200, 0.08) 48%, rgba(255, 246, 225, 0.14) 50%, rgba(255, 236, 200, 0.08) 52%, transparent 60%); animation: tableGloss 11s ease-in-out infinite; }
+@keyframes tableGloss { 0%, 100% { transform: translateX(-25%); } 50% { transform: translateX(25%); } }
+.table .trim { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #6B4E1A, #FFF0B8 50%, #6B4E1A); box-shadow: 0 1px 0 #000; }
+
+/* ---------------- THE CARD ---------------- */
+.bc-zone { touch-action: none; position: absolute; z-index: 5; left: 50%; top: var(--cy, 52%); width: var(--cw, 300px); height: var(--ch, 189px); transform: translate(-50%, -50%); perspective: 900px; }
+.bc-shadow { position: absolute; left: 6%; right: 6%; bottom: -9%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.7), transparent); filter: blur(4px); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
+.bc-slide { position: absolute; inset: 0; z-index: 1; transform-style: preserve-3d; will-change: transform; }
+.bc-zone.sleeved .bc-slide { transform: translateY(16%) scale(0.94); }
+.bc-zone.out .bc-slide { z-index: 3; }
+.bc-tilt { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.bc-card { position: absolute; inset: 0; border-radius: calc(var(--cw, 300px) * 0.045); overflow: hidden; background: #0B0C0F; box-shadow: 0 0 0 1px #000, 0 18px 34px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.5); --mx: 30%; --my: 20%; }
+.bc-face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 5.5% 6% 4.5%; gap: 4%;
+  background: radial-gradient(130% 90% at var(--mx) var(--my), rgba(255,255,255,0.08) 0%, transparent 45%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.028) 0 1px, rgba(0,0,0,0) 1px 2px, rgba(0,0,0,0.05) 2px 3px),
+    linear-gradient(135deg, #24272C 0%, #121417 38%, #0A0B0D 60%, #1C1E22 100%);
+  box-shadow: inset 0 0 0 1px rgba(242, 216, 146, 0.55), inset 0 0 0 2.5px #000, inset 0 1px 0 3px rgba(255,255,255,0.05); border-radius: inherit; }
+.bc-top { display: flex; align-items: center; gap: 3.5%; min-width: 0; height: 22%; }
+.bc-crown { height: 100%; width: auto; flex-shrink: 0; filter: drop-shadow(0 1px 0 rgba(0,0,0,0.9)) drop-shadow(0 -1px 0 rgba(255,240,200,0.25)); }
+.bc-brand { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.bc-name { font-family: var(--display); font-size: calc(var(--cw, 300px) * 0.056); line-height: 1.05; letter-spacing: 0.06em; white-space: nowrap; background: linear-gradient(180deg, #FFF4C8 0%, #E4C06A 50%, #8A6420 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(0,0,0,0.95)) drop-shadow(0 -0.5px 0 rgba(255, 244, 200, 0.35)); }
+.bc-tier { font-size: calc(var(--cw, 300px) * 0.03); font-weight: 900; letter-spacing: 0.32em; line-height: 1.4; color: #8F8A80; white-space: nowrap; text-shadow: 0 1px 0 #000, 0 -1px 0 rgba(255,255,255,0.08); }
+.bc-chip { flex-shrink: 0; width: 13%; aspect-ratio: 1.3; border-radius: 18%; background: linear-gradient(135deg, #FFF0B8 0%, #D4AE58 40%, #9A7424 70%, #E9CF85 100%); box-shadow: inset 0 0 0 1px rgba(60, 40, 10, 0.6), 0 1px 0 #000; position: relative; overflow: hidden; }
+.bc-chip i { position: absolute; left: 0; right: 0; height: 1px; background: rgba(70, 48, 10, 0.55); }
+.bc-chip i:nth-child(1) { top: 33%; } .bc-chip i:nth-child(2) { top: 66%; } .bc-chip i:nth-child(3) { left: 45%; right: auto; width: 1px; top: 0; bottom: 0; height: auto; }
+.bc-win { position: relative; flex: 1 1 auto; min-height: 0; border-radius: calc(var(--cw, 300px) * 0.03); background: linear-gradient(180deg, #08090B 0%, #121418 100%); box-shadow: inset 0 2px 6px rgba(0,0,0,0.9), 0 0 0 1px rgba(242, 216, 146, 0.4), 0 1px 0 rgba(255,255,255,0.06); overflow: hidden; touch-action: none; }
+.bc-slots { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; padding: 0 2%; }
+.slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4%; min-width: 0; height: 100%; position: relative; }
+.slot + .slot::before { content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 1px; background: linear-gradient(180deg, transparent, rgba(242, 216, 146, 0.35), transparent); }
+.sym { width: calc(var(--cw, 300px) * 0.15); aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: calc(var(--cw, 300px) * 0.075); line-height: 1; background: radial-gradient(circle at 35% 30%, #2A2D33 0%, #0B0C0E 70%); box-shadow: inset 0 0 0 1.5px #C9A24E, inset 0 0 0 3px #000, inset 0 0 0 3.8px rgba(242, 216, 146, 0.45), 0 2px 4px rgba(0,0,0,0.8); filter: grayscale(1) sepia(1) saturate(2.6) brightness(1.08) hue-rotate(-8deg); }
+.sym.txt { font-family: var(--display); color: #E8C772; font-size: calc(var(--cw, 300px) * 0.06); letter-spacing: 0.02em; filter: none; text-shadow: 0 1px 0 #000; }
+.lbl { font-size: calc(var(--cw, 300px) * 0.03); font-weight: 900; letter-spacing: 0.16em; line-height: 1.3; color: #CDB57A; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #000; }
+.bc-foil { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; cursor: grab; touch-action: none; transition: opacity 0.7s var(--ease-out); }
+.bc-foil.gone { opacity: 0; pointer-events: none; }
+.bc-bot { display: flex; align-items: center; justify-content: space-between; gap: 4%; min-width: 0; height: 9%; }
+.bc-no, .bc-rule { font-size: calc(var(--cw, 300px) * 0.029); font-weight: 900; letter-spacing: 0.14em; line-height: 1.2; white-space: nowrap; color: #8F8A80; text-shadow: 0 1px 0 #000, 0 -1px 0 rgba(255,255,255,0.07); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bc-no { color: #CDB57A; flex-shrink: 0; }
+.bc-spec { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(42% 60% at var(--mx) var(--my), rgba(255, 250, 235, 0.26) 0%, rgba(255, 240, 210, 0.08) 40%, transparent 70%), linear-gradient(calc(100deg + var(--ang, 0deg)), transparent 35%, rgba(255,255,255,0.05) 47%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 53%, transparent 65%); mix-blend-mode: screen; z-index: 3; }
+.bc-shine { position: absolute; inset: -20%; pointer-events: none; z-index: 4; opacity: 0; background: linear-gradient(110deg, transparent 38%, rgba(255, 244, 210, 0.0) 42%, rgba(255, 244, 210, 0.55) 49%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 244, 210, 0.55) 51%, transparent 60%); transform: translateX(-70%); }
+.bc-shine.go { animation: bcShine 1.1s cubic-bezier(.3,.6,.2,1) both; }
+@keyframes bcShine { 0% { opacity: 1; transform: translateX(-70%); } 100% { opacity: 1; transform: translateX(70%); } }
+.bc-card.won { animation: wonGlow 1.8s ease-in-out infinite; }
+@keyframes wonGlow { 0%, 100% { box-shadow: 0 0 0 1px #000, 0 18px 34px rgba(0,0,0,0.6), 0 0 0 2px rgba(242, 216, 146, 0.4), 0 0 18px rgba(242, 216, 146, 0.35); } 50% { box-shadow: 0 0 0 1px #000, 0 18px 34px rgba(0,0,0,0.6), 0 0 0 2px rgba(255, 236, 170, 0.95), 0 0 42px rgba(242, 216, 146, 0.75); } }
+.slot.win .sym { animation: symWin 1.2s var(--ease-spring) both, symPulse 1.8s ease-in-out 1.2s infinite; }
+.slot.win:nth-child(2) .sym { animation-delay: .12s, 1.32s; } .slot.win:nth-child(3) .sym { animation-delay: .24s, 1.44s; }
+@keyframes symWin { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes symPulse { 0%, 100% { box-shadow: inset 0 0 0 1.5px #C9A24E, inset 0 0 0 3px #000, inset 0 0 0 3.8px rgba(242, 216, 146, 0.45), 0 0 0 rgba(242, 216, 146, 0); } 50% { box-shadow: inset 0 0 0 1.5px #FFE9A6, inset 0 0 0 3px #000, inset 0 0 0 3.8px rgba(255, 236, 170, 0.9), 0 0 16px rgba(242, 216, 146, 0.8); } }
+.slot.win .lbl { color: #FFE9A6; }
+.slot.dim { opacity: 0.55; }
+
+/* leather sleeve */
+.bc-sleeve { position: absolute; z-index: 2; left: -5%; right: -5%; top: 58%; height: 56%; border-radius: 10px 10px 14px 14px; background: radial-gradient(80% 60% at 30% 0%, rgba(255,255,255,0.4) 0%, transparent 55%), linear-gradient(180deg, #F2E9D6 0%, #DCCDAE 60%, #BCA77F 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), inset 0 -10px 20px rgba(90, 64, 30, 0.3), 0 14px 26px rgba(0,0,0,0.55), 0 0 0 1px rgba(80, 60, 30, 0.6); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 7%; gap: 2%; will-change: transform, opacity; }
+.bc-sleeve::before { content: ""; position: absolute; left: 34%; right: 34%; top: -1px; height: 16%; border-radius: 0 0 50% 50% / 0 0 100% 100%; background: linear-gradient(180deg, #A99572, #CDBB98); box-shadow: inset 0 -2px 3px rgba(0,0,0,0.25); }
+.bc-sleeve .stitch { position: absolute; inset: 6px; border-radius: 7px 7px 10px 10px; border: 1.5px dashed rgba(177, 142, 69, 0.85); pointer-events: none; }
+.sl-crown { font-size: calc(var(--cw, 300px) * 0.09); line-height: 1; color: #B18E45; text-shadow: 0 1px 0 rgba(255,255,255,0.7), 0 -1px 0 rgba(90, 64, 30, 0.6); margin-top: 6%; }
+.sl-txt { font-family: var(--display); font-size: calc(var(--cw, 300px) * 0.042); letter-spacing: 0.2em; color: #8A6A2E; text-shadow: 0 1px 0 rgba(255,255,255,0.7), 0 -1px 0 rgba(90, 64, 30, 0.5); white-space: nowrap; }
+.bc-zone.out .bc-sleeve { pointer-events: none; }
+.bc-zone.idle .bc-slide { animation: cardPeek 4.5s ease-in-out infinite; }
+@keyframes cardPeek { 0%, 100% { transform: translateY(16%) scale(0.94); } 50% { transform: translateY(13%) scale(0.94); } }
+
+.fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; }
+.scratch-hint { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); font-family: var(--display); letter-spacing: .18em; color: var(--gold-hi); text-shadow: 0 2px 0 #000; pointer-events: none; }
+
+/* palette tweaks for shared pieces */
+.cf-band { background: linear-gradient(180deg, #1B1F29 0%, #0C0E14 100%); }
+.card-front.rare .cf-band { background: linear-gradient(180deg, #D4AA4E 0%, #8E6A1E 100%); }
+.subline .sl-dot { color: var(--moon); }
+.hist-strip .hc { background: rgba(8, 10, 15, 0.85); }
+.cf-safety { color: #9FD8C2; }
+.sym, .lbl { pointer-events: none; }
+
+@media (max-height: 600px) { .stage::after { top: 60%; } }
+@media (prefers-reduced-motion: reduce) {
+  .drift, .moon-glow, .cabin-ceiling i, .king-wrap img, .table .gloss, .bc-card.won, .slot.win .sym, .bc-zone.idle .bc-slide { animation: none !important; }
+  .bc-shine.go { animation: none; }
+  .bc-foil { transition: none; }
+}
+
+/* fit: long title and 4-digit tabs */
+.brand-top { gap: 5px; }
+.brand-top .kt-line { font-size: clamp(1.3rem, 8vw, 2.25rem); letter-spacing: 0.05em; }
+.brand-top .crown { width: 22px; height: 14px; }
+.pay-fab { width: 86px; }
+.pay-fab .pf-sub { font-size: 0.58rem; letter-spacing: 0.03em; }
+
+</style>
+</head>
+<body>
+<div class="arcade-shell" id="arcade-shell">
+
+<!-- cabin wall: private jet at night (CSS) -->
+<div class="bg-fx cabin-bg" aria-hidden="true"><div class="cabin-ceiling"><i></i><i></i><i></i><i></i><i></i></div><div class="cabin-vig"></div></div>
+
+<header class="top-hud">
+  <div class="tg-user-bar">
+    <span class="tg-user-greeting" id="tg-greeting">THE BLACK CARD • ADULTS 18+</span>
+    <div class="hud-btns">
+      <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute music">🔊</button>
+      <button type="button" class="icon-btn" id="btn-edit" aria-label="King's Edit settings">⚙️</button>
+      <button type="button" class="icon-btn" id="btn-rules" aria-label="How to play">📜</button>
+    </div>
+  </div>
+  <div class="brand">
+    <div class="brand-top">
+      <svg class="crown" viewBox="0 0 64 38" aria-hidden="true"><defs><linearGradient id="lcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".5" stop-color="#E2BE62"/><stop offset="1" stop-color="#9A7424"/></linearGradient></defs><path d="M6 34 L3 9 L18 20 L32 3 L46 20 L61 9 L58 34 Z" fill="url(#lcg)" stroke="#05070A" stroke-width="3.2" stroke-linejoin="round"/><circle cx="32" cy="22" r="3.6" fill="#1F4A3A" stroke="#05070A" stroke-width="2"/></svg>
+      <h1 class="kt-line" data-text="THE BLACK CARD" aria-label="THE BLACK CARD"><span class="kt-fill">THE BLACK CARD</span></h1>
+      <svg class="crown r" viewBox="0 0 64 38" aria-hidden="true"><path d="M6 34 L3 9 L18 20 L32 3 L46 20 L61 9 L58 34 Z" fill="url(#lcg)" stroke="#05070A" stroke-width="3.2" stroke-linejoin="round"/><circle cx="32" cy="22" r="3.6" fill="#1F4A3A" stroke="#05070A" stroke-width="2"/></svg>
+    </div>
+    <div class="subline"><span class="sl-a">Private Jet · 41,000 ft</span><span class="sl-dot">◆</span><span>@NYCMaster94</span></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat owed" id="stat-owed"><span class="stat-k">Owed to the King</span><span class="stat-v" id="owed-v">$0</span></div>
+    <div class="stat"><span class="stat-k">Card price</span><span class="stat-v" id="price-v">$15</span></div>
+    <div class="stat"><span class="stat-k">Cards</span><span class="stat-v" id="opened-v">0</span></div>
+  </div>
+</header>
+
+<main class="stage" id="stage" aria-label="The King's black card">
+  <div class="scene" id="scene">
+    <div class="jet-window w2" aria-hidden="true"><div class="win-in"><svg class="sky" viewBox="0 0 120 180" preserveAspectRatio="xMidYMid slice"><use href="#skydef"/></svg></div><i class="shade"></i></div>
+    <div class="jet-window w1" id="win1" aria-hidden="true">
+      <div class="win-in">
+        <svg class="sky" viewBox="0 0 120 180" preserveAspectRatio="xMidYMid slice" id="sky-svg">
+          <defs>
+            <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02040B"/><stop offset=".45" stop-color="#0B1430"/><stop offset=".7" stop-color="#1D2C52"/><stop offset="1" stop-color="#2B3C66"/></linearGradient>
+            <radialGradient id="moonglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F4F1E4" stop-opacity=".55"/><stop offset=".35" stop-color="#B9C6E6" stop-opacity=".18"/><stop offset="1" stop-color="#B9C6E6" stop-opacity="0"/></radialGradient>
+            <radialGradient id="moonface" cx=".42" cy=".4" r=".6"><stop offset="0" stop-color="#FFFDF2"/><stop offset=".7" stop-color="#E6E2D0"/><stop offset="1" stop-color="#BDB8A4"/></radialGradient>
+            <linearGradient id="cfar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F7FA6"/><stop offset=".5" stop-color="#34436B"/><stop offset="1" stop-color="#1A2340"/></linearGradient>
+            <linearGradient id="cnear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3EA"/><stop offset=".35" stop-color="#7685AD"/><stop offset="1" stop-color="#263258"/></linearGradient>
+            <linearGradient id="mpath" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F1E4" stop-opacity=".0"/><stop offset=".2" stop-color="#F4F1E4" stop-opacity=".35"/><stop offset="1" stop-color="#F4F1E4" stop-opacity="0"/></linearGradient>
+          </defs>
+          <g id="skydef">
+            <rect width="120" height="180" fill="url(#nsky)"/>
+            <g class="stars" fill="#F4F1E4"><circle cx="14" cy="18" r=".5"/><circle cx="40" cy="9" r=".4"/><circle cx="96" cy="22" r=".55"/><circle cx="70" cy="40" r=".35"/><circle cx="20" cy="52" r=".4"/><circle cx="104" cy="58" r=".35"/><circle cx="58" cy="14" r=".3"/></g>
+            <g class="par-far" id="par-far">
+              <circle cx="78" cy="44" r="30" fill="url(#moonglow)" class="moon-glow"/>
+              <circle cx="78" cy="44" r="8.5" fill="url(#moonface)"/>
+              <circle cx="75" cy="42" r="1.6" fill="#CFCAB6" opacity=".6"/><circle cx="81" cy="47" r="1.1" fill="#CFCAB6" opacity=".5"/>
+              <rect x="70" y="96" width="16" height="70" fill="url(#mpath)" opacity=".7"/>
+            </g>
+            <g class="par-mid" id="par-mid"><g class="drift slow" id="cl-far"></g></g>
+            <g class="par-near" id="par-near"><g class="drift fast" id="cl-near"></g></g>
+          </g>
+        </svg>
+        <i class="glass"></i>
+      </div>
+      <i class="shade"></i>
+    </div>
+    <div class="seat" aria-hidden="true"><i class="headrest"></i><i class="piping"></i></div>
+    <div class="king-wrap" id="king-wrap" aria-hidden="true"><img src="king-host.webp" alt="" draggable="false" decoding="async"></div>
+    <div class="lamp" aria-hidden="true"></div>
+    <div class="table" aria-hidden="true"><i class="grain"></i><i class="gloss"></i><i class="trim"></i></div>
+
+    <div class="bc-zone" id="bc-zone">
+      <div class="bc-shadow" id="bc-shadow" aria-hidden="true"></div>
+      <div class="bc-slide" id="bc-slide">
+        <div class="bc-tilt" id="bc-tilt">
+          <div class="bc-card" id="bc-card">
+            <div class="bc-face">
+              <div class="bc-top">
+                <svg class="bc-crown" viewBox="0 0 64 40" aria-hidden="true"><defs><linearGradient id="emb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4C8"/><stop offset=".45" stop-color="#E4C06A"/><stop offset="1" stop-color="#8A6420"/></linearGradient></defs><path d="M6 35 L3 10 L18 21 L32 4 L46 21 L61 10 L58 35 Z" fill="url(#emb)" stroke="#2A1E08" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 30 H56" stroke="#7A561A" stroke-width="1.4"/><circle cx="32" cy="23" r="3.2" fill="#0B0C0E" stroke="#F3DC9A" stroke-width="1.2"/></svg>
+                <div class="bc-brand"><span class="bc-name">BLACK CASH KING</span><span class="bc-tier">THE BLACK CARD</span></div>
+                <div class="bc-chip" aria-hidden="true"><i></i><i></i><i></i></div>
+              </div>
+              <div class="bc-win" id="bc-win">
+                <div class="bc-slots" id="bc-slots"><div class="slot"><span class="sym"></span><span class="lbl"></span></div><div class="slot"><span class="sym"></span><span class="lbl"></span></div><div class="slot"><span class="sym"></span><span class="lbl"></span></div></div>
+                <canvas class="bc-foil" id="bc-foil" aria-label="Gold foil. Scratch it." role="img"></canvas>
+              </div>
+              <div class="bc-bot"><span class="bc-no" id="bc-no">NO. BC-1</span><span class="bc-rule">MATCH 3 · THE KING DECIDES</span></div>
+            </div>
+            <div class="bc-spec" aria-hidden="true"></div>
+            <div class="bc-shine" id="bc-shine" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bc-sleeve" id="bc-sleeve" aria-hidden="true"><i class="stitch"></i><span class="sl-crown">♛</span><span class="sl-txt">FOR THE KING'S SUB</span></div>
+    </div>
+    <canvas class="fx-canvas" id="fx-canvas" aria-hidden="true"></canvas>
+  </div>
+  <div class="hist" id="hist" aria-label="Last cards"><span class="hist-k">LAST</span><div class="hist-strip" id="hist-strip"></div></div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+</main>
+
+<footer class="deck">
+  <div class="host-row">
+    <div class="bubble" id="host-line" aria-live="polite">BUY THE CARD, BOY.</div>
+  </div>
+  <div class="ctrl-row">
+    <button type="button" class="open-btn" id="open-btn"><span class="ob-main" id="ob-main">BUY THE BLACK CARD</span><span class="ob-sub" id="ob-sub">$15 · ADDED TO YOUR TAB</span></button>
+    <button type="button" class="pay-fab" id="pay-btn" aria-haspopup="dialog" aria-label="Pay tribute to the King"><span class="pf-main">👑 PAY</span><span class="pf-sub" id="pay-sub">$0 OWED</span></button>
+  </div>
+  <div class="consent">18+ only. Both sides consent. Play safe.</div>
+</footer>
+
+<!-- prize card -->
+<div class="ov" id="card-ov" hidden role="dialog" aria-modal="true" aria-labelledby="cf-title">
+  <div class="card-glow" aria-hidden="true"></div>
+  <div class="flip-wrap"><div class="flip" id="flip">
+    <div class="card-back" aria-hidden="true"><div class="cb-mark">♛</div><div class="kt-line" data-text="BLACK CARD"><span class="kt-fill">BLACK CARD</span></div><div class="cb-sub">BLACK CASH KING</div></div>
+    <div class="card-front" id="card-front">
+      <div class="cf-band"><span class="cf-cat" id="cf-cat">PRIZE</span><span class="cf-no" id="cf-no">CARD #1</span></div>
+      <div class="cf-body">
+        <div class="cf-icon" id="cf-icon">🎁</div>
+        <h2 class="cf-title" id="cf-title">Title</h2>
+        <div class="cf-rule" aria-hidden="true"><i></i><b>◆</b><i></i></div>
+        <p class="cf-text" id="cf-text">Text</p>
+        <div class="cf-amt" id="cf-amt" hidden>$10</div>
+        <div class="cf-proof" id="cf-proof" hidden><span class="pk" id="cfp-k"></span><span class="pr2" id="cfp-r"></span><span class="pc" id="cfp-c"></span></div>
+        <div class="cf-safety" id="cf-safety" hidden>Stay seated. Stop if dizzy.</div>
+        <div class="cf-actions" id="cf-actions"></div>
+        <div class="cf-foot">18+ only. Both sides consent. Play safe.</div>
+      </div>
+      <div class="card-sheen" aria-hidden="true"></div>
+      <div class="glint g1" aria-hidden="true"></div><div class="glint g2" aria-hidden="true"></div>
+    </div>
+  </div></div>
+</div>
+
+
+<!-- poppers -->
+<div class="ov" id="pop-ov" hidden role="dialog" aria-modal="true" aria-labelledby="pop-phase">
+  <div class="pop-panel ph-sniff" id="pop-panel">
+    <div class="pop-steps" aria-hidden="true"><span data-s="sniff">SNIFF</span><span data-s="hold">HOLD</span><span data-s="exhale">EXHALE</span><span data-s="cool">BREATHE</span></div>
+    <div class="pop-phase" id="pop-phase">SNIFF</div>
+    <div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="pop-ring" cx="60" cy="60" r="52"/></svg>
+      <div class="ring-label"><span class="ring-num" id="pop-num">5</span><span class="ring-unit">seconds</span></div></div>
+    <p class="pop-sub" id="pop-sub">Deep breath.</p>
+    <p class="pop-safety">Stay seated. Stop if dizzy.</p>
+    <button type="button" class="btn danger" id="stop-btn">Stop now (dizzy)</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheet-backdrop"></div>
+
+
+<div class="sheet-backdrop" id="sheet-backdrop"></div>
+
+<!-- pay sheet -->
+<aside class="sheet" id="pay-sheet" role="dialog" aria-modal="true" aria-labelledby="pay-h">
+  <h2 class="sheet-h" id="pay-h">👑 PAY THE KING 👑</h2>
+  <div class="owe-big"><span class="k">OWED TO THE KING</span><span class="v" id="pay-owed">$0</span></div>
+  <p class="sheet-p" id="pay-note">Every card and tribute stays on your tab until the King clears it. Send it, then message him on Telegram. <b>You can't clear your own tab.</b></p>
+  <div class="proof-box" id="proof-box" hidden><div class="sec-h">PROOF YOU OWE THE KING</div><ul class="proof-list" id="proof-list"></ul><span class="hint" id="proof-more" hidden></span></div>
+  <div class="pay-grid">
+    <a class="btn gold col span ext-link" href="https://throne.com/nycmaster94" target="_blank" rel="noopener noreferrer" data-pay="throne">THRONE<span class="bs">Send tribute on Throne</span></a>
+    <a class="btn emerald col ext-link" href="https://linktr.ee/Master1994" target="_blank" rel="noopener noreferrer" data-pay="linktree">LINKTREE<span class="bs">All pay methods</span></a>
+    <a class="btn dark col ext-link" href="https://t.me/mster94" target="_blank" rel="noopener noreferrer" data-pay="telegram">TELEGRAM<span class="bs">Message Master 94</span></a>
+  </div>
+  <button type="button" class="btn dark" id="pay-close">CLOSE</button>
+</aside>
+
+
+<!-- King's Edit -->
+<aside class="sheet" id="edit-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-h">
+  <h2 class="sheet-h" id="edit-h">⚙️ KING'S EDIT</h2>
+  <div class="edit-lock" id="edit-lock">
+    <p class="sheet-p">King's Edit is locked. Only the King can change the card, the odds or clear a tab.</p>
+    <div class="field"><input type="password" id="king-code" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="King's code" aria-label="King's code"><span class="hint lock-msg" id="lock-msg" aria-live="polite"></span></div>
+    <button type="button" class="btn gold" id="unlock-btn">UNLOCK</button>
+    <button type="button" class="btn dark" id="lock-close">CLOSE</button>
+  </div>
+  <div class="edit-body" id="edit-body" hidden>
+  <p class="sheet-p">Set the card price, tune each outcome's odds or switch it off, and clear tabs. Saved on this device.</p>
+  <div class="sec-h">CARD PRICE</div>
+  <div class="stepper" id="price-step"><button type="button" id="price-minus" aria-label="Lower card price">−</button><span class="sv" id="price-edit">$15</span><button type="button" id="price-plus" aria-label="Raise card price">+</button></div>
+  <span class="hint" id="price-hint">Each card adds its price to the sub's tab.</span>
+  <div class="sec-h">OUTCOMES · ODDS</div>
+  <div class="prize-grid" id="prize-grid"></div>
+  <span class="hint">− / + changes an outcome's weight. Tap the name to switch it ON or OFF. Odds are each outcome's share of the total weight.</span>
+  <div class="sec-h">NO-POPPERS TASK</div>
+  <div class="field">
+    <textarea id="alt-text" maxlength="90" aria-label="Task given when a sub is not into poppers"></textarea>
+    <span class="hint">Shown when a sub taps "Not into poppers". They send proof on Telegram or pay instead. Write {$} where the tribute goes.</span>
+    <div class="seg" id="alt-seg"><button type="button" data-alt="5">$5</button><button type="button" data-alt="10">$10</button><button type="button" data-alt="15">$15</button><button type="button" data-alt="20">$20</button></div>
+  </div>
+  <div class="sec-h">TABS AND PROOFS</div>
+  <p class="sheet-p" id="tab-note">Tab owed: $0.</p>
+  <div class="row2"><button type="button" class="btn danger" id="clear-tab">CLEAR TAB</button><button type="button" class="btn ghost" id="clear-proofs">CLEAR PROOF LIST</button></div>
+  <button type="button" class="btn ghost" id="edit-reset">DEFAULTS</button>
+  <button type="button" class="btn gold" id="edit-close">DONE</button>
+  </div>
+</aside>
+
+
+<!-- rules -->
+<aside class="sheet" id="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="rules-h">
+  <h2 class="sheet-h" id="rules-h">📜 HOW TO PLAY</h2>
+  <ul class="rules-list">
+    <li>You're on the King's jet. Tap <b>BUY THE BLACK CARD</b>. The card price goes on your tab: <b>Owed to the King</b>.</li>
+    <li>Scratch the gold foil with your finger. Three symbols. Match three and you get what they say. No match: nothing. Buy another, boy.</li>
+    <li><b>Claims and proof tasks:</b> message the King on Telegram and put the <b>BC code</b> in your caption. It doesn't count until he gets it. Most tasks let you tap <b>Pay instead</b>.</li>
+    <li><b>Double Tribute</b> adds the card price again. <b>Cash Drain</b> puts $20 to $50 on your tab.</li>
+    <li>Your tab and proof list carry over between visits. You can't clear them. Only the King clears them.</li>
+    <li><b>Popper Count (poppers):</b> sniff 3 to 15 seconds max, hold, exhale for 5, then breathe for 15. Stop now if dizzy. Not into poppers? Tap the button for the King's other task.</li>
+  </ul>
+  <div class="sec-h">WHAT'S UNDER THE FOIL</div>
+  <div class="legend" id="legend"></div>
+  <p class="sheet-p"><b>18+ only. Both sides consent. Play safe.</b> Stay seated, never over 15s a sniff, stop if dizzy.</p>
+  <button type="button" class="btn gold" id="rules-close">GOT IT</button>
+</aside>
+
+<div class="fx-layer" id="fx" aria-hidden="true"></div>
+</div>
+<script>
+(function () {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const money = (n) => '$' + Number(n).toLocaleString('en-US');
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/* =====================================================================
+   EDITABLE SETTINGS
+   ===================================================================== */
+/* POPPERS SAFETY: same values and same HOLD formula as Master 94s Poppers Roulette, KINGOPOLY and MYSTERY BOX. Do not loosen. */
+const MAX_SECONDS = 15;        // hard cap: no sniff is ever longer than this
+const COOLDOWN_SECONDS = 15;   // mandatory Breathe time after the exhale (never below 15, not skippable)
+const HOLD_MIN = 2;            // shortest HOLD (given to the LONGEST sniff). Never below 2
+const HOLD_MAX = 7;            // longest HOLD (given to the SHORTEST sniff). Never above 7
+const EXHALE_SECONDS = 5;      // guided exhale after the hold (fixed)
+const SNIFFS = [               // the only sniff lengths (matches the roulette)
+  { secs: 3 }, { secs: 5 }, { secs: 7 }, { secs: 10 }, { secs: 12 }, { secs: 15 }
+];
+const PAYMENT_LINKS = [
+  { id: 'throne', url: 'https://throne.com/nycmaster94' },
+  { id: 'linktree', url: 'https://linktr.ee/Master1994' },
+  { id: 'telegram', url: 'https://t.me/mster94' }
+];
+const TG_LINK = 'https://t.me/mster94';
+const STORAGE_KEY = 'm94_blackcard_v1';
+const EDIT_KEY = 'm94_blackcard_edit_v1';
+const MUTE_KEY = 'm94_blackcard_mute';
+const DEFAULT_PRICE = 15;      // $ per card, added to the tab (King can change it)
+const PRICE_MIN = 5, PRICE_MAX = 200, PRICE_STEP = 5;
+const DRAIN = [20, 25, 30, 35, 40, 45, 50];   // Cash Drain amounts ($20 to $50)
+const REVEAL_AT = 0.6;         // foil auto-clears once 60% is scratched
+const DEFAULT_ALT = 'Not into poppers? Voice note: thank the King for his mercy. Or pay {$}.';
+/* KING'S CODE: the same code and hash as KINGOPOLY / MYSTERY BOX. Light client-side lock, NOT real security. */
+const KING_HASH = '1dt0s92';
+function khash(s) { let h = 5381; const t = 'k94|' + String(s).trim().toUpperCase(); for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+const PROOF = {
+  photo: { icon: '\uD83D\uDCF8', name: 'PHOTO' }, video: { icon: '\uD83C\uDFA5', name: 'VIDEO' },
+  voice: { icon: '\uD83C\uDF99\uFE0F', name: 'VOICE NOTE' }, shot: { icon: '\uD83D\uDDBC\uFE0F', name: 'SCREENSHOT' },
+  claim: { icon: '\uD83D\uDCF2', name: 'CLAIM' }
+};
+/* Outcomes under the foil. w = default weight (they add up to 100, so weight = % odds). pay = "pay instead" fee. */
+const OUTCOMES = [
+  { id: 'free',    w: 2,  sym: '\uD83D\uDC51',       lbl: 'FREE',    icon: '\uD83D\uDC51', name: 'Free Session',     cat: 'Rare win', rare: true },
+  { id: 'dtrib',   w: 12, sym: '2\u00D7', txt: true, lbl: 'DOUBLE',  icon: '\uD83D\uDCB8', name: 'Double Tribute',   cat: 'Tribute' },
+  { id: 'drain',   w: 14, sym: '$', txt: true,       lbl: 'DRAIN',   icon: '\uD83D\uDCB0', name: 'Cash Drain',       cat: 'Tribute' },
+  { id: 'foot',    w: 13, sym: '\uD83D\uDC63',       lbl: 'FEET',    icon: '\uD83D\uDC63', name: 'Foot Task',        cat: 'Proof task', pay: 15 },
+  { id: 'popper',  w: 10, sym: '\uD83D\uDCA8',       lbl: 'POPPERS', icon: '\uD83D\uDCA8', name: 'Popper Count',     cat: 'Poppers' },
+  { id: 'humil',   w: 13, sym: '\u26D3\uFE0F',       lbl: 'SHAME',   icon: '\u26D3\uFE0F', name: 'Humiliation Task', cat: 'Proof task', pay: 15 },
+  { id: 'muscle',  w: 12, sym: '\uD83D\uDCAA',       lbl: 'MUSCLE',  icon: '\uD83D\uDCAA', name: 'Muscle Worship',   cat: 'Proof task', pay: 12 },
+  { id: 'nothing', w: 24, sym: null,                 lbl: '',        icon: '\u2716\uFE0F', name: 'Nothing',          cat: 'No match' }
+];
+const FOOT = [
+  { pf: 'voice', x: 'Voice note, 20 seconds: worship the King\u2019s feet. Slow. Grateful. Tell him you\u2019re not worthy of his sneakers.' },
+  { pf: 'photo', x: 'Write \u201CTHE KING\u2019S FEET FIRST\u201D on paper. Kneel, hold it up, send the photo.' },
+  { pf: 'voice', x: 'Voice note: beg to clean the King\u2019s sneakers. Say \u201CThank you, King\u201D at the end.' }
+];
+const HUMIL = [
+  { pf: 'voice', x: 'Voice note: \u201CI\u2019m a broke little sub and my wallet belongs to the King.\u201D' },
+  { pf: 'photo', x: 'Write \u201CPROPERTY OF @NYCMaster94\u201D on paper, hold it under your chin and send the photo.' },
+  { pf: 'video', x: 'Film yourself on your knees, bowing three times. Say \u201CThank you, King\u201D each time.' },
+  { pf: 'shot',  x: 'Change your Telegram name to \u201CKing\u2019s ATM\u201D for 24 hours. Send the screenshot.' }
+];
+const MUSCLE = [
+  { pf: 'voice', x: 'Voice note, 20 seconds: praise the King\u2019s arms. He\u2019s the muscle. You kneel.' },
+  { pf: 'voice', x: 'Voice note: tell the King his guns own you and your wallet. Mean it.' }
+];
+/* ===================================================================== */
+
+const COOL_MS = Math.max(15, COOLDOWN_SECONDS) * 1000;
+const EXHALE_MS = Math.max(1, EXHALE_SECONDS) * 1000;
+const HOLD_LO = Math.max(2, HOLD_MIN), HOLD_HI = Math.min(7, Math.max(HOLD_LO, HOLD_MAX));
+const SNIFF_SECS = SNIFFS.map((s) => Math.min(MAX_SECONDS, Math.max(1, Math.floor(s.secs))));
+const SNIFF_MIN = Math.min.apply(null, SNIFF_SECS), SNIFF_MAX = Math.max.apply(null, SNIFF_SECS);
+/* HOLD is inverse to sniff length: shortest -> HOLD_MAX, longest -> HOLD_MIN (linear, rounded, clamped). 3->7 5->6 7->5 10->4 12->3 15->2 */
+function holdFor(secs) {
+  if (!(SNIFF_MAX > SNIFF_MIN)) return HOLD_HI;
+  const f = (Math.max(SNIFF_MIN, Math.min(SNIFF_MAX, secs)) - SNIFF_MIN) / (SNIFF_MAX - SNIFF_MIN);
+  return Math.max(HOLD_LO, Math.min(HOLD_HI, Math.round(HOLD_HI - f * (HOLD_HI - HOLD_LO))));
+}
+const outById = (id) => OUTCOMES.filter((p) => p.id === id)[0] || null;
+const SYM_IDS = OUTCOMES.filter((o) => o.sym).map((o) => o.id);
+
+/* ---------------- King's Edit (saved) ---------------- */
+function freshEdit() { const w = {}; OUTCOMES.forEach((p) => { w[p.id] = p.w; }); return { price: DEFAULT_PRICE, w: w, off: {}, alt: DEFAULT_ALT, altUsd: 10 }; }
+let edit = freshEdit();
+try { const raw = localStorage.getItem(EDIT_KEY); if (raw) { const e = JSON.parse(raw); const f = freshEdit(); edit = Object.assign(f, e); edit.w = Object.assign(f.w, e.w || {}); edit.off = Object.assign({}, e.off || {}); } } catch (_) {}
+function cleanEdit() {
+  edit.price = Math.max(PRICE_MIN, Math.min(PRICE_MAX, Math.round(Number(edit.price) || DEFAULT_PRICE)));
+  OUTCOMES.forEach((p) => { const v = Math.round(Number(edit.w[p.id])); edit.w[p.id] = isFinite(v) ? Math.max(0, Math.min(50, v)) : p.w; });
+  if ([5, 10, 15, 20].indexOf(Number(edit.altUsd)) < 0) edit.altUsd = 10;
+  if (typeof edit.alt !== 'string') edit.alt = DEFAULT_ALT;
+}
+cleanEdit();
+function saveEdit() { try { localStorage.setItem(EDIT_KEY, JSON.stringify(edit)); } catch (_) {} }
+const activeOut = () => OUTCOMES.filter((p) => !edit.off[p.id] && edit.w[p.id] > 0);
+function totalWeight() { return activeOut().reduce((a, p) => a + edit.w[p.id], 0); }
+function oddsOf(id) { const t = totalWeight(); const p = outById(id); if (!t || !p || edit.off[id] || !(edit.w[id] > 0)) return 0; return edit.w[id] / t * 100; }
+function pickOutcome() {
+  if (TEST.outcomeQueue.length) { const q = TEST.outcomeQueue.shift(); const p = outById(q); if (p) return p; }
+  const pool = activeOut(); if (!pool.length) return outById('nothing');
+  let r = Math.random() * totalWeight();
+  for (const p of pool) { r -= edit.w[p.id]; if (r < 0) return p; }
+  return pool[pool.length - 1];
+}
+/* the 3 symbols under the foil: a match for a win; for Nothing, never three the same (sometimes two, to tease) */
+function symbolsFor(id) {
+  if (id !== 'nothing') return [id, id, id];
+  const pool = SYM_IDS.slice(); const pick = () => pool[Math.floor(Math.random() * pool.length)];
+  const a = pick(); let b = pick(); while (b === a) b = pick();
+  let s = Math.random() < 0.5 ? [a, a, b] : [a, b, (function () { let c = pick(); while (c === a || c === b) c = pick(); return c; })()];
+  for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = s[i]; s[i] = s[j]; s[j] = t; }
+  return s;
+}
+
+/* ---------------- state (saved; poppers timers survive reloads) ---------------- */
+const STEP_PH = ['sniff', 'hold', 'exhale', 'cool'];
+function freshState() { return { v: 1, owed: 0, cards: 0, proofs: [], hist: [], phase: 'idle', pending: null, pop: null, offer: null }; }
+let state = freshState();
+try {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) { const s = JSON.parse(raw); if (s && s.v === 1) state = Object.assign(freshState(), s); }
+} catch (_) {}
+if (!Array.isArray(state.proofs)) state.proofs = [];
+if (!Array.isArray(state.hist)) state.hist = [];
+state.owed = Math.max(0, Number(state.owed) || 0); state.cards = Math.max(0, Number(state.cards) || 0);
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+const popActive = () => !!(state.pop && STEP_PH.indexOf(state.pop.phase) >= 0);
+const cardPrice = () => edit.price;
+
+/* Test hook: exists ONLY with ?test=1 in the URL. */
+const TEST_MODE = /(^|[?&])test=1(&|$)/.test(location.search);
+const TEST = { outcomeQueue: [], sniffQueue: [], drainQueue: [], taskQueue: [], opened: [] };
+if (TEST_MODE) window.__bc = TEST;
+
+/* ---------------- Telegram ---------------- */
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+let inTelegram = false, tgName = '';
+function applyInsets() {
+  try {
+    const st = tg.safeAreaInset && typeof tg.safeAreaInset.top === 'number' ? tg.safeAreaInset.top : 0;
+    const ct = tg.contentSafeAreaInset && typeof tg.contentSafeAreaInset.top === 'number' ? tg.contentSafeAreaInset.top : 0;
+    const sb = tg.safeAreaInset && typeof tg.safeAreaInset.bottom === 'number' ? tg.safeAreaInset.bottom : 0;
+    const cb = tg.contentSafeAreaInset && typeof tg.contentSafeAreaInset.bottom === 'number' ? tg.contentSafeAreaInset.bottom : 0;
+    const top = Math.max(st, ct), bottom = Math.max(sb, cb);
+    if (top > 0) document.documentElement.style.setProperty('--tg-top-inset', top + 'px');
+    if (bottom > 0) document.documentElement.style.setProperty('--tg-bottom-inset', bottom + 'px');
+  } catch (_) {}
+}
+function initTelegram() {
+  try {
+    if (!tg) return;
+    inTelegram = !!(tg.initData || (tg.platform && tg.platform !== 'unknown'));
+    tg.ready(); tg.expand();
+    if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#05070A');
+    if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#030405');
+    if (typeof tg.disableVerticalSwipes === 'function' && tg.isVersionAtLeast && tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes();
+    applyInsets();
+    if (typeof tg.onEvent === 'function') { tg.onEvent('safeAreaChanged', applyInsets); tg.onEvent('contentSafeAreaChanged', applyInsets); }
+    const u = (tg.initDataUnsafe || {}).user;
+    if (u && (u.first_name || u.username)) tgName = u.first_name ? String(u.first_name) : ('@' + String(u.username));
+  } catch (_) {}
+}
+function haptic(kind) {
+  try {
+    if (inTelegram && tg.HapticFeedback) {
+      if (kind === 'success' || kind === 'warning' || kind === 'error') tg.HapticFeedback.notificationOccurred(kind);
+      else if (kind === 'select') tg.HapticFeedback.selectionChanged();
+      else tg.HapticFeedback.impactOccurred(kind || 'medium');
+      return;
+    }
+  } catch (_) {}
+  try { if (!inTelegram && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(12); } catch (_) {}
+}
+function openExternal(url) {
+  if (!PAYMENT_LINKS.some((l) => l.url === url)) return;   // only the 3 approved links ever open
+  if (TEST_MODE) { TEST.opened.push(url); return; }
+  try {
+    if (inTelegram) {
+      if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(url) && typeof tg.openTelegramLink === 'function') { tg.openTelegramLink(url); return; }
+      if (typeof tg.openLink === 'function') { tg.openLink(url); return; }
+    }
+  } catch (_) {}
+  window.open(url, '_blank', 'noopener');
+}
+
+/* ---------------- audio: procedural Web Audio only (no files) ---------------- */
+const Sound = (function () {
+  let ac = null, master = null, mus = null, sfx = null, noise = null, timer = null, nextT = 0, step = 0, started = false, muted = false;
+  let scr = null, scrF = null, scrG = null;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (_) {}
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function ensure() {
+    if (ac) return ac;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ac = new AC(); } catch (_) { return null; }
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = 0.85; master.connect(comp);
+    mus = ac.createGain(); mus.gain.value = 0.26; mus.connect(master);
+    sfx = ac.createGain(); sfx.gain.value = 0.6; sfx.connect(master);
+    noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return ac;
+  }
+  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+  function tone(type, f, t, a, peak, dec, out, f2) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + a + dec);
+    env(g, t, a, peak, dec); o.connect(g); g.connect(out || sfx); o.start(t); o.stop(t + a + dec + 0.05);
+  }
+  function nz(t, dur, peak, type, freq, q, out, f2) {
+    const s = ac.createBufferSource(); s.buffer = noise; const f = ac.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q || 1;
+    if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = ac.createGain(); env(g, t, 0.004, peak, dur); s.connect(f); f.connect(g); g.connect(out || sfx); s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.05);
+  }
+  /* cabin lounge at 41,000 ft: Fm9 - Dbmaj9 - Bbm9 - C7sus, 72 bpm, warm pads, soft keys, engine hum underneath */
+  const BPM = 72, S16 = 60 / BPM / 4;
+  const CH = [[41, 56, 60, 63, 67], [37, 53, 56, 60, 63], [46, 58, 61, 65, 68], [48, 58, 60, 65, 67]];
+  function pad(notes, t, dur) {
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(480, t); f.frequency.linearRampToValueAtTime(860, t + dur * 0.5); f.frequency.linearRampToValueAtTime(480, t + dur);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 1.0); g.gain.setValueAtTime(0.05, t + dur - 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.3);
+    f.connect(g); g.connect(mus);
+    notes.forEach((m) => { [-6, 6].forEach((det) => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + dur + 0.4); }); });
+  }
+  function keys(m, t) {
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(600, t + 0.9);
+    const g = ac.createGain(); env(g, t, 0.006, 0.065, 1.0); const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = mtof(m);
+    const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = mtof(m + 12);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(mus); o.start(t); o2.start(t); o.stop(t + 1.2); o2.stop(t + 1.2);
+  }
+  function bass(m, t, len) {
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 280; const g = ac.createGain(); env(g, t, 0.012, 0.32, len);
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = mtof(m);
+    o.connect(f); f.connect(g); g.connect(mus); o.start(t); o.stop(t + len + 0.1);
+  }
+  function playStep(s, t) {
+    const bar = Math.floor(s / 16), st = s % 16, ch = CH[bar % 4];
+    if (st === 0) pad(ch.slice(1), t, S16 * 16);
+    if (st === 0 || st === 10) tone('sine', 100, t, 0.004, 0.42, 0.3, mus, 40);
+    if (st === 4 || st === 12) nz(t, 0.08, 0.09, 'bandpass', 2200, 1.2, mus);
+    if (st % 2 === 0) nz(t, 0.025, 0.025, 'highpass', 8500, 0.7, mus);
+    const r = ch[0];
+    if (st === 0) bass(r, t, S16 * 5);
+    if (st === 6) bass(r + 7, t, S16 * 3);
+    if (st === 11) bass(r + 12, t, S16 * 2);
+    if (st === 2 || st === 8 || (st === 13 && bar % 2 === 1)) keys(ch[2 + ((bar + st) % 3)] + 12, t);
+  }
+  function hum() { /* jet engine hum: looped noise through a low lowpass, very quiet */
+    const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 170; f.Q.value = 0.6;
+    const g = ac.createGain(); g.gain.value = 0.11; s.connect(f); f.connect(g); g.connect(mus); s.start();
+  }
+  function sched() { if (!ac || ac.state !== 'running') return; if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05; while (nextT < ac.currentTime + 0.3) { playStep(step, nextT); nextT += S16; step = (step + 1) % 64; } }
+  function unlock() {
+    if (!ensure()) return;
+    if (!muted && ac.state === 'suspended') ac.resume().catch(() => {});
+    if (!started) { started = true; nextT = ac.currentTime + 0.1; timer = setInterval(sched, 80); hum(); }
+  }
+  function setMuted(m) { muted = !!m; try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) {} if (ac) { if (muted) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); } }
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else if (!muted) ac.resume().catch(() => {}); });
+  const ok = () => ac && !muted && ac.state === 'running';
+  return {
+    unlock: unlock, setMuted: setMuted, isMuted: () => muted,
+    /* scratch: a continuous noise bed whose level and colour follow finger speed */
+    scratch(level) {
+      if (!ok()) return;
+      const t = ac.currentTime;
+      if (!scr) {
+        scr = ac.createBufferSource(); scr.buffer = noise; scr.loop = true;
+        const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1400;
+        scrF = ac.createBiquadFilter(); scrF.type = 'bandpass'; scrF.frequency.value = 3200; scrF.Q.value = 0.9;
+        scrG = ac.createGain(); scrG.gain.value = 0.0001;
+        scr.connect(hp); hp.connect(scrF); scrF.connect(scrG); scrG.connect(sfx); scr.start();
+      }
+      const lv = Math.max(0, Math.min(1, level));
+      scrG.gain.setTargetAtTime(lv * 0.42, t, lv > 0 ? 0.012 : 0.05);
+      if (lv > 0) scrF.frequency.setTargetAtTime(2200 + lv * 2600 + Math.random() * 900, t, 0.02);
+    },
+    flick() { if (!ok()) return; const t = ac.currentTime; nz(t, 0.03, 0.1, 'bandpass', 5200 + Math.random() * 1800, 5); },
+    slide() { if (!ok()) return; const t = ac.currentTime; nz(t, 0.55, 0.3, 'bandpass', 700, 1.1, sfx, 2600); tone('sine', 220, t + 0.42, 0.004, 0.12, 0.2, sfx, 160); },
+    chime(big) { if (!ok()) return; const t = ac.currentTime;
+      const notes = big ? [76, 80, 83, 88, 92, 95] : [76, 83, 88, 91];
+      notes.forEach((m, k) => { const at = t + k * 0.075, f = mtof(m); tone('sine', f, at, 0.004, 0.13, 1.8); tone('sine', f * 2.76, at, 0.002, 0.035, 0.6); tone('sine', f * 5.4, at, 0.002, 0.015, 0.3); });
+      nz(t, 0.9, 0.12, 'highpass', 6000, 0.7, sfx); tone('sine', 80, t, 0.01, 0.35, 0.8, sfx, 45);
+    },
+    dull() { if (!ok()) return; const t = ac.currentTime; tone('sine', mtof(64), t, 0.005, 0.1, 0.9); tone('sine', mtof(59), t + 0.14, 0.005, 0.09, 1.1); },
+    cash() { if (!ok()) return; const t = ac.currentTime; tone('square', 1318, t, 0.004, 0.09, 0.09); tone('square', 1760, t + 0.08, 0.004, 0.09, 0.3); nz(t, 0.08, 0.2, 'highpass', 5000, 1); tone('sine', 2637, t + 0.08, 0.004, 0.06, 0.5); },
+    flip() { if (!ok()) return; const t = ac.currentTime; nz(t, 0.35, 0.26, 'bandpass', 600, 1.4, sfx, 4200); },
+    fanfare() { if (!ok()) return; const t = ac.currentTime; [65, 68, 72, 77, 80].forEach((m, k) => tone('triangle', mtof(m), t + k * 0.1, 0.01, 0.15, k === 4 ? 0.9 : 0.2)); },
+    beep(f, d) { if (!ok()) return; tone('sine', f || 660, ac.currentTime, 0.005, 0.14, d || 0.12); },
+    tick() { if (!ok()) return; const t = ac.currentTime; nz(t, 0.02, 0.25, 'bandpass', 3200, 4); }
+  };
+})();
+
+/* ---------------- DOM / HUD ---------------- */
+const zone = $('bc-zone'), slide = $('bc-slide'), tiltEl = $('bc-tilt'), cardEl = $('bc-card'), sleeve = $('bc-sleeve'), foil = $('bc-foil'), fxc = $('fx-canvas'), sceneEl = $('scene');
+let toastT = 0;
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 1800); }
+function say(line) { const h = $('host-line'); if (h.textContent === line) return; h.textContent = line; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); }
+let scratchPct = 0;
+function renderHud() {
+  const tot = state.owed, price = cardPrice();
+  $('owed-v').textContent = money(tot);
+  $('stat-owed').classList.toggle('hot', tot > 0);
+  $('price-v').textContent = money(price);
+  $('opened-v').textContent = state.cards;
+  $('pay-sub').textContent = money(tot) + ' OWED';
+  $('pay-btn').classList.toggle('owed', tot > 0);
+  const po = $('pay-owed'); if (po) po.textContent = money(tot);
+  const ob = $('open-btn');
+  if (popActive()) {
+    const s = state.pop;
+    if (s.phase === 'cool') $('ob-main').textContent = 'BREATHE · ' + Math.max(0, Math.ceil((s.coolEnd - Date.now()) / 1000)) + 's';
+    else $('ob-main').textContent = 'POPPER COUNT\u2026';
+    $('ob-sub').textContent = 'NEXT CARD UNLOCKS AFTER';
+  } else if (busy) { $('ob-main').textContent = 'SLIDING IT OUT\u2026'; $('ob-sub').textContent = 'CARD #' + state.cards; }
+  else if (state.pending && !state.pending.revealed) { $('ob-main').textContent = 'SCRATCH IT, BOY'; $('ob-sub').textContent = 'FOIL ' + Math.round(scratchPct * 100) + '% OFF \u00B7 60% REVEALS'; }
+  else if (state.pending) { $('ob-main').textContent = 'FINISH YOUR CARD'; $('ob-sub').textContent = 'CARD #' + state.pending.n; }
+  else { $('ob-main').textContent = 'BUY THE BLACK CARD'; $('ob-sub').textContent = money(price) + ' \u00B7 ADDED TO YOUR TAB'; }
+  ob.disabled = busy || popActive() || !!state.pending;
+  renderHist();
+}
+function renderHist() {
+  const s = $('hist-strip'); s.textContent = '';
+  const h = state.hist.slice(-6);
+  if (!h.length) { const e = document.createElement('span'); e.className = 'empty'; e.textContent = 'No cards scratched yet'; s.appendChild(e); return; }
+  h.slice().reverse().forEach((x, k) => {
+    const p = outById(x.id) || outById('nothing');
+    const c = document.createElement('span'); c.className = 'hc' + (k === 0 ? ' new' : '');
+    c.textContent = p.icon + ' ' + p.name + (x.amt ? ' ' + money(x.amt) : '');
+    c.title = '#' + x.n; s.appendChild(c);
+  });
+  const right = s.getBoundingClientRect().right;
+  [...s.children].forEach((c) => { if (c.getBoundingClientRect().right > right + 0.5) c.style.visibility = 'hidden'; });
+}
+
+/* ---------------- card sizing ---------------- */
+function sizeCard() {
+  const r = $('stage').getBoundingClientRect();
+  const cw = Math.round(Math.max(200, Math.min(r.width * 0.8, 340, r.height * 0.5 * 1.586)));
+  const ch = Math.round(cw / 1.586);
+  zone.style.setProperty('--cw', cw + 'px'); zone.style.setProperty('--ch', ch + 'px');
+  cardEl.style.setProperty('--cw', cw + 'px'); sleeve.style.setProperty('--cw', cw + 'px');
+  zone.style.setProperty('--cy', Math.round(r.height * 0.53) + 'px');
+  fitFx();
+}
+function fitFx() {
+  const r = sceneEl.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  fxc.width = Math.max(1, Math.round(r.width * dpr)); fxc.height = Math.max(1, Math.round(r.height * dpr));
+  fx.dpr = dpr;
+}
+
+/* ---------------- 3D tilt + specular + parallax (one rAF loop) ---------------- */
+const tilt = { rx: 0, ry: 0, tx: 0, ty: 0, px: 0.3, py: 0.2, lastMove: -1e9, scratching: false };
+function onMove(e) {
+  const r = cardEl.getBoundingClientRect(); if (!r.width) return;
+  const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+  const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+  tilt.tx = nx; tilt.ty = ny; tilt.lastMove = performance.now();
+}
+let parEls = null;
+function tiltLoop(ts) {
+  requestAnimationFrame(tiltLoop);
+  if (document.hidden) return;
+  const t = ts / 1000;
+  let tx = tilt.tx, ty = tilt.ty;
+  if (ts - tilt.lastMove > 2600) { tx = Math.sin(t * 0.55) * 0.55; ty = Math.cos(t * 0.42) * 0.4; }
+  const amp = tilt.scratching ? 0.18 : (zone.classList.contains('out') ? 1 : 0.35);
+  const wantY = tx * 11 * amp, wantX = -ty * 8 * amp;
+  tilt.ry += (wantY - tilt.ry) * 0.085; tilt.rx += (wantX - tilt.rx) * 0.085;
+  tiltEl.style.transform = 'rotateX(' + tilt.rx.toFixed(2) + 'deg) rotateY(' + tilt.ry.toFixed(2) + 'deg)';
+  const mx = 50 + tx * 42, my = 50 + ty * 42;
+  tilt.px += (mx - tilt.px) * 0.12; tilt.py += (my - tilt.py) * 0.12;
+  cardEl.style.setProperty('--mx', tilt.px.toFixed(1) + '%'); cardEl.style.setProperty('--my', tilt.py.toFixed(1) + '%'); cardEl.style.setProperty('--ang', (tilt.ry * 2.2).toFixed(1) + 'deg');
+  $('bc-shadow').style.transform = 'translateX(' + (-tilt.ry * 0.9).toFixed(1) + 'px)';
+  if (!parEls) parEls = [$('par-far'), $('par-mid'), $('par-near'), $('king-wrap')];
+  parEls[0].style.transform = 'translate(' + (-tilt.ry * 0.12).toFixed(2) + 'px,' + (tilt.rx * 0.1).toFixed(2) + 'px)';
+  parEls[1].style.transform = 'translate(' + (-tilt.ry * 0.3).toFixed(2) + 'px,' + (tilt.rx * 0.2).toFixed(2) + 'px)';
+  parEls[2].style.transform = 'translate(' + (-tilt.ry * 0.6).toFixed(2) + 'px,' + (tilt.rx * 0.3).toFixed(2) + 'px)';
+  parEls[3].style.transform = 'translateX(' + (tilt.ry * 0.5).toFixed(2) + 'px)';
+}
+
+/* ---------------- clouds in the window (generated once; drift is CSS) ---------------- */
+function buildClouds() {
+  const NS = 'http://www.w3.org/2000/svg';
+  function layer(g, y0, rows, fill, top, scale) {
+    for (let copy = 0; copy < 2; copy++) {
+      for (let r = 0; r < rows; r++) {
+        let x = -10;
+        while (x < 250) {
+          const rx = (10 + Math.random() * 16) * scale, ry = rx * (0.36 + Math.random() * 0.16);
+          const cx = x + rx + copy * 240, cy = y0 + r * 13 * scale + Math.random() * 4;
+          const e = document.createElementNS(NS, 'ellipse'); e.setAttribute('cx', cx.toFixed(1)); e.setAttribute('cy', cy.toFixed(1)); e.setAttribute('rx', rx.toFixed(1)); e.setAttribute('ry', ry.toFixed(1)); e.setAttribute('fill', fill); g.appendChild(e);
+          const h = document.createElementNS(NS, 'ellipse'); h.setAttribute('cx', (cx - rx * 0.15).toFixed(1)); h.setAttribute('cy', (cy - ry * 0.45).toFixed(1)); h.setAttribute('rx', (rx * 0.6).toFixed(1)); h.setAttribute('ry', (ry * 0.35).toFixed(1)); h.setAttribute('fill', top); h.setAttribute('opacity', '.55'); g.appendChild(h);
+          x += rx * 1.3;
+        }
+      }
+    }
+  }
+  /* keep tiles seamless: copy 0 and copy 1 are generated separately, so draw copy 1 as a clone of copy 0 */
+  function seamless(g, y0, rows, fill, top, scale) {
+    layer(g, y0, rows, fill, top, scale);
+    const kids = [...g.children]; const half = kids.length / 2;
+    for (let i = half; i < kids.length; i++) { const src = kids[i - half]; kids[i].setAttribute('cx', (Number(src.getAttribute('cx')) + 240).toFixed(1)); kids[i].setAttribute('cy', src.getAttribute('cy')); kids[i].setAttribute('rx', src.getAttribute('rx')); kids[i].setAttribute('ry', src.getAttribute('ry')); }
+  }
+  seamless($('cl-far'), 112, 3, 'url(#cfar)', '#8E9CC2', 0.8);
+  seamless($('cl-near'), 136, 4, 'url(#cnear)', '#E4E9F6', 1.15);
+}
+
+/* ---------------- gold foil + scratch physics ---------------- */
+const fx = { parts: [], raf: 0, dpr: 1, last: 0 };
+let fctx = null, fW = 0, fH = 0, fdpr = 1, foilReady = false;
+function drawFoil() {
+  const r = foil.getBoundingClientRect(); if (!r.width) return;
+  fdpr = Math.min(2, window.devicePixelRatio || 1);
+  fW = r.width; fH = r.height;
+  foil.width = Math.round(fW * fdpr); foil.height = Math.round(fH * fdpr);
+  fctx = foil.getContext('2d', { willReadFrequently: true });
+  const c = fctx; c.setTransform(fdpr, 0, 0, fdpr, 0, 0); c.globalCompositeOperation = 'source-over';
+  const g = c.createLinearGradient(0, 0, fW, fH);
+  g.addColorStop(0, '#6E5217'); g.addColorStop(0.18, '#C9A24E'); g.addColorStop(0.36, '#F6E2A4'); g.addColorStop(0.45, '#FFF6D6'); g.addColorStop(0.56, '#D4AE58'); g.addColorStop(0.78, '#8E6A1E'); g.addColorStop(1, '#E2BE62');
+  c.fillStyle = g; c.fillRect(0, 0, fW, fH);
+  /* brushed metal lines */
+  for (let y = 0; y < fH; y += 1) { c.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,' + rand(0.02, 0.09).toFixed(3) + ')' : 'rgba(60,40,8,' + rand(0.02, 0.08).toFixed(3) + ')'; c.fillRect(0, y, fW, 1); }
+  /* engraved crown pattern */
+  c.font = Math.round(fH * 0.16) + 'px "Lilita One", Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const step = fH * 0.3;
+  for (let yy = step * 0.5, row = 0; yy < fH + step; yy += step, row++) for (let xx = (row % 2 ? step * 0.5 : 0); xx < fW + step; xx += step) {
+    c.fillStyle = 'rgba(255,248,220,0.18)'; c.fillText('\u265B', xx, yy + 1); c.fillStyle = 'rgba(70,48,10,0.2)'; c.fillText('\u265B', xx, yy);
+  }
+  /* centre plate + embossed copy */
+  const pw = Math.min(fW * 0.8, fH * 2.9), ph = fH * 0.4, px = (fW - pw) / 2, py = (fH - ph) / 2;
+  const pg = c.createLinearGradient(0, py, 0, py + ph); pg.addColorStop(0, 'rgba(255,246,214,0.55)'); pg.addColorStop(1, 'rgba(180,140,60,0.35)');
+  c.fillStyle = pg; roundRect(c, px, py, pw, ph, ph * 0.22); c.fill();
+  c.strokeStyle = 'rgba(90,64,20,0.55)'; c.lineWidth = 1; c.stroke();
+  c.font = Math.round(ph * 0.46) + 'px "Lilita One", Impact, sans-serif';
+  c.fillStyle = 'rgba(255,250,230,0.85)'; c.fillText('SCRATCH IT, BOY', fW / 2, fH / 2 + 1.2);
+  c.fillStyle = '#5A4012'; c.fillText('SCRATCH IT, BOY', fW / 2, fH / 2);
+  /* bevel */
+  c.strokeStyle = 'rgba(255,248,220,0.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(1, fH - 1); c.lineTo(1, 1); c.lineTo(fW - 1, 1); c.stroke();
+  c.strokeStyle = 'rgba(60,40,8,0.7)'; c.beginPath(); c.moveTo(fW - 1, 1); c.lineTo(fW - 1, fH - 1); c.lineTo(1, fH - 1); c.stroke();
+  foil.classList.remove('gone'); foilReady = true; scratchPct = 0;
+}
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function coverage() {
+  if (!fctx || !foil.width) return 0;
+  const d = fctx.getImageData(0, 0, foil.width, foil.height).data; let clear = 0, tot = 0;
+  const stepPx = Math.max(2, Math.round(3 * fdpr));
+  for (let y = 0; y < foil.height; y += stepPx) for (let x = 0; x < foil.width; x += stepPx) { tot++; if (d[(y * foil.width + x) * 4 + 3] < 50) clear++; }
+  return tot ? clear / tot : 0;
+}
+const scr = { down: false, lx: 0, ly: 0, lt: 0, id: null, lastCheck: 0, quiet: 0 };
+function canScratch() { return !!(state.pending && !state.pending.revealed && foilReady && !busy && zone.classList.contains('out')); }
+function localPt(e) { const r = foil.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * fW, y: (e.clientY - r.top) / r.height * fH }; }
+function scratchSeg(x0, y0, x1, y1, dt) {
+  const c = fctx; if (!c) return;
+  const dx = x1 - x0, dy = y1 - y0, dist = Math.hypot(dx, dy);
+  const speed = dist / Math.max(4, dt);              // px per ms
+  const R = fH * 0.16 * (1.08 - Math.min(0.3, speed * 0.12));
+  c.save(); c.globalCompositeOperation = 'destination-out';
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = R * 2; c.strokeStyle = '#000';
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + 0.01, y1); c.stroke();
+  /* ragged edges: foil tears in small flakes around the stroke */
+  const n = Math.max(1, Math.ceil(dist / 3));
+  for (let k = 0; k <= n; k++) {
+    const t = k / n, px = x0 + dx * t, py = y0 + dy * t;
+    for (let j = 0; j < 2; j++) { const a = Math.random() * Math.PI * 2, rr = R * rand(0.9, 1.22); c.beginPath(); c.arc(px + Math.cos(a) * rr, py + Math.sin(a) * rr, rand(0.6, 2.4), 0, Math.PI * 2); c.fill(); }
+  }
+  c.restore();
+  /* gold dust flecks fly off in the stroke direction, then fall */
+  if (!RM) {
+    const fr = foil.getBoundingClientRect(), sr = sceneEl.getBoundingClientRect(), kx = fr.width / fW, ky = fr.height / fH;
+    const count = Math.min(7, Math.ceil(dist / 4));
+    const vx0 = dx / Math.max(4, dt) * 1000 * 0.22, vy0 = dy / Math.max(4, dt) * 1000 * 0.22;
+    for (let k = 0; k < count && fx.parts.length < 420; k++) {
+      const t = Math.random(), a = Math.random() * Math.PI * 2;
+      const px = x0 + dx * t + Math.cos(a) * R * 0.9, py = y0 + dy * t + Math.sin(a) * R * 0.9;
+      fx.parts.push({ x: fr.left - sr.left + px * kx, y: fr.top - sr.top + py * ky, vx: vx0 + rand(-70, 70), vy: vy0 - rand(30, 170), s: rand(1.2, 3.4), rot: rand(0, 6.28), vr: rand(-14, 14), life: rand(0.55, 1.15), age: 0, glint: Math.random() < 0.12 });
+    }
+    kickFx();
+  }
+  Sound.scratch(Math.min(1, speed * 0.9 + 0.15));
+  if (Math.random() < Math.min(0.5, dist / 30)) Sound.flick();
+}
+function kickFx() { if (!fx.raf) { fx.last = 0; fx.raf = requestAnimationFrame(fxLoop); } }
+function fxLoop(ts) {
+  const c = fxc.getContext('2d'), dpr = fx.dpr || 1;
+  const dt = fx.last ? Math.min(0.05, (ts - fx.last) / 1000) : 0.016; fx.last = ts;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, fxc.width, fxc.height); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const keep = [];
+  for (const p of fx.parts) {
+    p.age += dt; if (p.age >= p.life) continue;
+    p.vy += 1150 * dt; p.vx *= 0.985; p.vy *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    const f = 1 - p.age / p.life, sh = 0.55 + 0.45 * Math.abs(Math.sin(p.rot * 1.7));
+    c.globalAlpha = Math.min(1, f * 1.4);
+    if (p.glint) { c.fillStyle = 'rgba(255,246,214,' + (0.9 * f).toFixed(2) + ')'; c.shadowColor = 'rgba(255,214,110,0.9)'; c.shadowBlur = 8; c.beginPath(); c.arc(p.x, p.y, p.s * 0.8, 0, 6.283); c.fill(); c.shadowBlur = 0; }
+    else { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = 'hsl(' + (40 + sh * 6).toFixed(0) + ',' + (70 + sh * 10).toFixed(0) + '%,' + (34 + sh * 42).toFixed(0) + '%)'; c.fillRect(-p.s, -p.s * 0.55, p.s * 2, p.s * 1.1); c.restore(); }
+    keep.push(p);
+  }
+  c.globalAlpha = 1; fx.parts = keep;
+  if (keep.length) fx.raf = requestAnimationFrame(fxLoop); else { fx.raf = 0; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, fxc.width, fxc.height); }
+}
+function revealBurst(big) {
+  if (RM) return;
+  const fr = $('bc-win').getBoundingClientRect(), sr = sceneEl.getBoundingClientRect();
+  const cx = fr.left - sr.left + fr.width / 2, cy = fr.top - sr.top + fr.height / 2;
+  const n = big ? 150 : 90;
+  for (let k = 0; k < n; k++) {
+    const a = Math.random() * Math.PI * 2, sp = rand(140, big ? 560 : 420);
+    fx.parts.push({ x: cx + rand(-fr.width / 2, fr.width / 2), y: cy + rand(-fr.height / 3, fr.height / 3), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 180, s: rand(1.2, 3.6), rot: rand(0, 6.28), vr: rand(-16, 16), life: rand(0.8, 1.6), age: 0, glint: Math.random() < 0.25 });
+  }
+  kickFx();
+}
+function onFoilDown(e) {
+  if (!canScratch()) return;
+  e.preventDefault();
+  scr.down = true; scr.id = e.pointerId; try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+  const p = localPt(e); scr.lx = p.x; scr.ly = p.y; scr.lt = performance.now(); tilt.scratching = true;
+  Sound.unlock(); scratchSeg(p.x, p.y, p.x + 0.5, p.y, 16); haptic('select');
+}
+function onFoilMove(e) {
+  if (!scr.down || e.pointerId !== scr.id || !canScratch()) return;
+  e.preventDefault();
+  const evs = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+  for (const ev of evs) {
+    const p = localPt(ev), now = performance.now();
+    if (Math.hypot(p.x - scr.lx, p.y - scr.ly) < 0.8) continue;
+    scratchSeg(scr.lx, scr.ly, p.x, p.y, now - scr.lt); scr.lx = p.x; scr.ly = p.y; scr.lt = now;
+  }
+  clearTimeout(scr.quiet); scr.quiet = setTimeout(() => Sound.scratch(0), 90);
+  const now = performance.now();
+  if (now - scr.lastCheck > 110) { scr.lastCheck = now; checkReveal(); }
+}
+function onFoilUp(e) {
+  if (!scr.down || (e && e.pointerId !== scr.id)) return;
+  scr.down = false; tilt.scratching = false; Sound.scratch(0);
+  try { zone.releasePointerCapture(scr.id); } catch (_) {}
+  checkReveal();
+}
+function checkReveal() {
+  if (!state.pending || state.pending.revealed) return;
+  scratchPct = coverage(); renderHud();
+  if (scratchPct >= REVEAL_AT) reveal();
+}
+
+/* ---------------- card choreography ---------------- */
+let busy = false;
+function setSlots(ids, win) {
+  const slots = [...document.querySelectorAll('#bc-slots .slot')];
+  slots.forEach((el, k) => {
+    const o = ids ? outById(ids[k]) : null, sym = el.querySelector('.sym'), lbl = el.querySelector('.lbl');
+    sym.textContent = o ? o.sym : ''; sym.classList.toggle('txt', !!(o && o.txt)); lbl.textContent = o ? o.lbl : '';
+    el.classList.toggle('win', !!win); el.classList.toggle('dim', false);
+  });
+}
+function anim(el, frames, opts) { if (RM || !el.animate) return Promise.resolve(); const a = el.animate(frames, Object.assign({ fill: 'forwards' }, opts)); return a.finished.catch(() => {}); }
+async function dealCard() {
+  zone.classList.remove('idle');
+  Sound.slide();
+  const S0 = 'translateY(16%) scale(0.94)';
+  await anim(slide, [{ transform: S0 }, { transform: 'translateY(-50%) rotateX(10deg) scale(0.97)' }], { duration: 640, easing: 'cubic-bezier(.5,0,.25,1)' });
+  zone.classList.add('out'); zone.classList.remove('sleeved');
+  const sl = anim(sleeve, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(60%) rotateX(20deg)', opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.4,0,.6,1)' });
+  const cd = anim(slide, [{ transform: 'translateY(-50%) rotateX(10deg) scale(0.97)' }, { transform: 'translateY(4%) rotateY(-14deg) rotateX(-4deg) scale(1.02)', offset: 0.6 }, { transform: 'translateY(0) rotateY(0deg) rotateX(0deg) scale(1)' }], { duration: 820, easing: 'cubic-bezier(.22,1,.36,1)' });
+  await Promise.all([sl, cd]);
+  sleeve.style.opacity = '0'; sleeve.style.visibility = 'hidden';
+  slide.getAnimations && slide.getAnimations().forEach((a) => a.cancel()); slide.style.transform = 'none';
+  sleeve.getAnimations && sleeve.getAnimations().forEach((a) => a.cancel());
+  shine();
+}
+function shine() { if (RM) return; const s = $('bc-shine'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); }
+async function stowCard() {
+  cardEl.classList.remove('won');
+  await anim(slide, [{ transform: 'none' }, { transform: 'translateY(-50%) rotateX(10deg) scale(0.97)' }], { duration: 480, easing: 'cubic-bezier(.5,0,.6,1)' });
+  setSlots(null); drawFoil(); $('bc-no').textContent = 'NO. BC-' + (state.cards + 1);
+  zone.classList.remove('out');
+  sleeve.style.visibility = ''; sleeve.style.opacity = '';
+  await anim(sleeve, [{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+  sleeve.getAnimations && sleeve.getAnimations().forEach((a) => a.cancel());
+  await anim(slide, [{ transform: 'translateY(-50%) rotateX(10deg) scale(0.97)' }, { transform: 'translateY(16%) scale(0.94)' }], { duration: 560, easing: 'cubic-bezier(.22,1,.36,1)' });
+  slide.getAnimations && slide.getAnimations().forEach((a) => a.cancel()); slide.style.transform = '';
+  zone.classList.add('sleeved', 'idle');
+}
+function cardOutNow() { zone.classList.remove('idle', 'sleeved'); zone.classList.add('out'); sleeve.style.opacity = '0'; sleeve.style.visibility = 'hidden'; slide.style.transform = 'none'; }
+
+async function reveal() {
+  const pd = state.pending; if (!pd || pd.revealed) return;
+  pd.revealed = true; save();
+  scr.down = false; tilt.scratching = false; Sound.scratch(0);
+  const o = outById(pd.id) || outById('nothing'), win = o.id !== 'nothing';
+  foil.classList.add('gone'); foilReady = false; scratchPct = 1;
+  shine(); revealBurst(!!o.rare); haptic(win ? 'success' : 'light');
+  if (win) { Sound.chime(!!o.rare); if (o.rare) setTimeout(() => Sound.fanfare(), 380); } else Sound.dull();
+  setSlots(pd.syms, win);
+  if (!win) { document.querySelectorAll('#bc-slots .slot').forEach((el) => el.classList.add('dim')); }
+  if (win) cardEl.classList.add('won');
+  say(win ? (o.rare ? 'THREE CROWNS. RARE, BOY.' : 'MATCH. ' + o.name.toUpperCase() + '.') : 'NOTHING. BUY ANOTHER, BOY.');
+  if (win && !RM) { sceneEl.classList.add('push'); setTimeout(() => sceneEl.classList.remove('push'), 1500); }
+  renderHud();
+  await sleep(RM ? 200 : 1500);
+  resolvePrize();
+}
+
+/* ---------------- prize card overlay ---------------- */
+function showCard(o) {
+  return new Promise((resolve) => {
+    const front = $('card-front');
+    front.classList.toggle('rare', !!o.rare);
+    $('cf-cat').textContent = String(o.cat || 'Result').toUpperCase();
+    $('cf-no').textContent = 'CARD #' + (o.n || state.cards);
+    $('cf-icon').textContent = o.icon || '\uD83D\uDC51';
+    $('cf-title').textContent = o.title;
+    $('cf-text').textContent = o.text;
+    const amt = $('cf-amt'); amt.hidden = !(o.amt > 0); amt.textContent = money(o.amt || 0);
+    if (o.amt > 0 && o.count && !RM) { const t0 = performance.now(), dur = 900; const step = (ts) => { const f = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - f, 3); amt.textContent = money(Math.round(o.amt * e)); if (f < 1) requestAnimationFrame(step); else amt.textContent = money(o.amt); }; requestAnimationFrame(step); }
+    const pf = $('cf-proof'); pf.hidden = !o.proof;
+    if (o.proof) {
+      const kind = PROOF[o.proof.pf] || PROOF.voice;
+      $('cfp-k').textContent = o.proof.claim ? '\uD83D\uDCF2 CLAIM ON TELEGRAM' : kind.icon + ' SEND A ' + kind.name;
+      $('cfp-r').textContent = o.proof.claim ? 'Screenshot this card. Send it to the King.' : 'Send it to the King on Telegram' + (o.proof.pay ? ' or it\u2019s +' + money(o.proof.pay) + ' on your tab' : '') + '. It doesn\u2019t count till he gets it.';
+      $('cfp-c').textContent = 'Put ' + o.proof.code + ' in the caption.';
+    }
+    $('cf-safety').hidden = !o.safety;
+    const box = $('cf-actions'); box.textContent = '';
+    o.actions.forEach((a) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (a.cls || 'gold'); b.textContent = a.label; b.dataset.act = a.id;
+      b.addEventListener('click', () => { haptic('light'); $('card-ov').hidden = true; resolve(a.id); }, { once: true });
+      box.appendChild(b);
+    });
+    const ov = $('card-ov'); ov.hidden = false;
+    [front.querySelector('.card-sheen'), front.querySelector('.g1'), front.querySelector('.g2'), $('flip')].forEach((e) => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
+    Sound.flip(); haptic('light');
+  });
+}
+
+/* ---------------- tab ---------------- */
+function addOwed(usd, quiet) {
+  if (!(usd > 0)) return;
+  state.owed += usd; save(); renderHud();
+  if (!quiet) { Sound.cash(); haptic('success'); floatAmt(usd); }
+  const s = $('stat-owed'); if (s.animate && !RM) s.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' });
+}
+function floatAmt(usd) {
+  const fxl = $('fx'), sr = $('arcade-shell').getBoundingClientRect(), r = $('stat-owed').getBoundingClientRect();
+  const amt = document.createElement('i'); amt.className = 'amt'; amt.textContent = '+' + money(usd);
+  amt.style.left = (r.left - sr.left + r.width / 2) + 'px'; amt.style.top = (r.top - sr.top + r.height / 2) + 'px'; fxl.appendChild(amt);
+  if (amt.animate && !RM) amt.animate([{ transform: 'translate(-50%,-50%) scale(0.4)', opacity: 0 }, { transform: 'translate(-50%,-10%) scale(1.1)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,60%) scale(1)', opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'forwards' });
+  setTimeout(() => amt.remove(), RM ? 600 : 1350);
+}
+
+/* ---------------- poppers (copied unchanged from MYSTERY BOX / KINGOPOLY / Poppers Roulette) ---------------- */
+let popTimer = 0, lastSec = -1;
+const CIRC = 2 * Math.PI * 52;
+function startPop(secs) {
+  secs = Math.min(MAX_SECONDS, secs);
+  state.pop = { phase: 'sniff', sniffTotal: secs, endsAt: Date.now() + secs * 1000, holdTotal: 0, holdEnd: 0, exhaleEnd: 0, coolEnd: 0 };
+  state.phase = 'pop'; save(); haptic('heavy'); Sound.beep(700, 0.1);
+  showPop();
+}
+function endSniff(at) { const t = at || Date.now(); state.pop.holdTotal = holdFor(state.pop.sniffTotal); state.pop.phase = 'hold'; state.pop.holdEnd = t + state.pop.holdTotal * 1000; save(); haptic('heavy'); Sound.beep(988, 0.25); renderPop(); }
+function beginExhale(at) { const t = at || Date.now(); state.pop.phase = 'exhale'; state.pop.exhaleEnd = t + EXHALE_MS; save(); haptic('success'); Sound.beep(523, 0.3); renderPop(); }
+function beginCool(at) { const t = at || Date.now(); state.pop.phase = 'cool'; state.pop.coolEnd = t + COOL_MS; save(); haptic('light'); Sound.beep(440, 0.18); renderPop(); }
+function stopDizzy() { if (!state.pop || (state.pop.phase !== 'sniff' && state.pop.phase !== 'hold')) return;   haptic('warning'); state.pop.holdTotal = 0; beginExhale(Date.now()); }
+function endPop() { clearInterval(popTimer); popTimer = 0; state.pop = null; $('pop-ov').hidden = true; Sound.beep(600, 0.1); finishPrize(); }
+function showPop() { $('pop-ov').hidden = false; lastSec = -1; renderPop(); clearInterval(popTimer); popTimer = setInterval(popTick, 100); renderHud(); }
+function popTick() {
+  const s = state.pop; if (!s) { clearInterval(popTimer); return; }
+  const now = Date.now();
+  if (s.phase === 'sniff') { if (s.endsAt - now <= 0) return endSniff(s.endsAt); }
+  else if (s.phase === 'hold') { if (s.holdEnd - now <= 0) return beginExhale(s.holdEnd); }
+  else if (s.phase === 'exhale') { if (s.exhaleEnd - now <= 0) return beginCool(s.exhaleEnd); }
+  else if (s.phase === 'cool') { if (s.coolEnd - now <= 0) return endPop(); }
+  renderPop();
+}
+function renderPop() {
+  const s = state.pop; if (!s) return;
+  const now = Date.now(), panel = $('pop-panel');
+  let end, total, title, sub, line;
+  if (s.phase === 'sniff') { end = s.endsAt; total = s.sniffTotal * 1000; title = 'SNIFF \uD83D\uDCA8'; sub = 'Deep breath in. ' + s.sniffTotal + 's max. Stay seated.'; line = 'DEEP BREATH. STAY SEATED.'; }
+  else if (s.phase === 'hold') { end = s.holdEnd; total = s.holdTotal * 1000; title = 'HOLD \uD83E\uDEC1'; sub = 'Hold it for ' + s.holdTotal + 's. Shorter hold for longer sniffs.'; line = 'HOLD IT.'; }
+  else if (s.phase === 'exhale') { end = s.exhaleEnd; total = EXHALE_MS; title = 'EXHALE'; sub = 'Let it out. Slow. All the way out.'; line = 'LET IT OUT. SLOW.'; }
+  else { end = s.coolEnd; total = COOL_MS; title = 'BREATHE \uD83C\uDF2C\uFE0F'; sub = 'Cooldown. The next card unlocks when the ring is empty.'; line = 'BREATHE. I\u2019LL WAIT.'; }
+  const rem = Math.max(0, end - now), sec = Math.ceil(rem / 1000);
+  panel.className = 'pop-panel ph-' + s.phase;
+  $('pop-phase').textContent = title; $('pop-sub').textContent = sub; $('pop-num').textContent = sec;
+  const ring = $('pop-ring'); ring.style.strokeDasharray = CIRC.toFixed(2); ring.style.strokeDashoffset = (CIRC * (1 - Math.max(0, Math.min(1, rem / total)))).toFixed(2);
+  $('stop-btn').hidden = !(s.phase === 'sniff' || s.phase === 'hold');
+  const idx = STEP_PH.indexOf(s.phase);
+  document.querySelectorAll('.pop-steps span').forEach((e, k) => { e.classList.toggle('on', k === idx); e.classList.toggle('done', k < idx || (k === 1 && s.holdTotal === 0 && idx > 1)); });
+  say(line);
+  if (sec !== lastSec) { lastSec = sec; if (s.phase !== 'cool') haptic('select'); renderHud(); }
+}
+
+/* ---------------- prize flow ---------------- */
+function addProof(pd, pf, title, fee) {
+  state.proofs = state.proofs.concat([{ c: pd.code, t: title, f: pf, u: fee || 0 }]).slice(-30); save();
+}
+function goTelegram() { toast('IT DOESN\u2019T COUNT TILL THE KING GETS IT', 2600); openExternal(TG_LINK); }
+async function claimPrize(pd, p, text) {
+  say('SCREENSHOT IT. CLAIM IT.');
+  await showCard({ n: pd.n, cat: p.cat, rare: p.rare, icon: p.icon, title: p.name, text: text, proof: { pf: 'claim', code: pd.code, claim: true },
+    actions: [{ id: 'claim', cls: 'emerald', label: '\uD83D\uDCF2 CLAIM IT ON TELEGRAM' }, { id: 'later', cls: 'dark', label: 'CLOSE \u00B7 KEEP IT ON MY LIST' }] });
+  addProof(pd, 'claim', p.name, 0);
+  return 'claim';
+}
+async function proofPrize(pd, p, text, pf, fee) {
+  say('PROOF OR PAY. SEND.');
+  const acts = [{ id: 'send', cls: 'emerald', label: '\uD83D\uDCF2 SEND PROOF ON TELEGRAM' }];
+  if (fee > 0) acts.push({ id: 'pay', cls: 'gold', label: 'PAY ' + money(fee) + ' INSTEAD' });
+  const a = await showCard({ n: pd.n, cat: p.cat, icon: p.icon, title: p.name, text: text, proof: { pf: pf, code: pd.code, pay: fee }, actions: acts });
+  if (a === 'pay') { addOwed(fee); return null; }
+  addProof(pd, pf, p.name, fee);
+  return 'send';
+}
+async function resolvePrize() {
+  const pd = state.pending; if (!pd) return finishPrize();
+  const p = outById(pd.id) || outById('nothing');
+  if (!state.hist.some((h) => h.n === pd.n)) state.hist = state.hist.concat([{ id: p.id, n: pd.n }]).slice(-8);
+  state.phase = 'prize'; save(); renderHud();
+  let sent = null;
+  switch (p.id) {
+    case 'free':
+      sent = await claimPrize(pd, p, 'Three crowns. A FREE SESSION with the King. Screenshot this and claim it on Telegram.');
+      break;
+    case 'dtrib':
+      say('PAY IT TWICE, BOY.');
+      await showCard({ n: pd.n, cat: p.cat, icon: p.icon, title: p.name, text: 'You pay for the card again. Same price. Straight on your tab.', amt: pd.price,
+        actions: [{ id: 'ok', cls: 'gold', label: 'ADD ' + money(pd.price) + ' TO MY TAB' }] });
+      addOwed(pd.price); break;
+    case 'drain': {
+      if (pd.drain == null) {
+        const k = TEST.drainQueue.length ? TEST.drainQueue.shift() : Math.floor(Math.random() * DRAIN.length);
+        pd.drain = Math.max(0, Math.min(DRAIN.length - 1, k | 0)); save();
+      }
+      const usd = DRAIN[pd.drain];
+      say('DRAINED. SEND.');
+      await showCard({ n: pd.n, cat: p.cat, icon: p.icon, title: p.name, text: 'The card drains your wallet. ' + money(usd) + ' goes on your tab.', amt: usd, count: true,
+        actions: [{ id: 'ok', cls: 'gold', label: 'ADD ' + money(usd) + ' TO MY TAB' }] });
+      const h = state.hist.filter((x) => x.n === pd.n)[0]; if (h) h.amt = usd;
+      addOwed(usd); break;
+    }
+    case 'foot': { const t = FOOT[pd.task % FOOT.length]; sent = await proofPrize(pd, p, t.x, t.pf, p.pay); break; }
+    case 'humil': { const t = HUMIL[pd.task % HUMIL.length]; sent = await proofPrize(pd, p, t.x, t.pf, p.pay); break; }
+    case 'muscle': { const t = MUSCLE[pd.task % MUSCLE.length]; sent = await proofPrize(pd, p, t.x, t.pf, p.pay); break; }
+    case 'popper':
+      return popOffer(pd, p);
+    default:
+      say('NOTHING. BUY ANOTHER, BOY.');
+      await showCard({ n: pd.n, cat: p.cat, icon: '\uD83D\uDDA4', title: 'Nothing.', text: 'No match. Nothing for you. Buy another, boy.',
+        actions: [{ id: 'ok', cls: 'gold', label: 'YES, KING' }] });
+  }
+  await finishPrize();
+  if (sent) goTelegram();
+}
+async function popOffer(pd, p) {
+  if (!state.offer) {
+    let pick = null;
+    if (TEST.sniffQueue.length) { const w = TEST.sniffQueue.shift(); pick = SNIFFS.filter((x) => x.secs === w)[0] || null; }
+    if (!pick) pick = SNIFFS[Math.floor(Math.random() * SNIFFS.length)];
+    state.offer = { secs: Math.min(MAX_SECONDS, pick.secs), alt: false }; save();
+  }
+  const o = state.offer;
+  if (!o.alt) {
+    say('STAY SEATED. STOP IF DIZZY.');
+    const a = await showCard({ n: pd.n, cat: p.cat, icon: p.icon, title: p.name, safety: true,
+      text: 'Popper count: sniff for ' + o.secs + 's (15s max). Then hold ' + holdFor(o.secs) + 's, exhale 5s and breathe 15s.',
+      actions: [{ id: 'start', cls: 'gold', label: 'START SNIFF \u00B7 ' + o.secs + 's' }, { id: 'alt', cls: 'dark', label: 'NOT INTO POPPERS' }] });
+    if (a === 'start') { state.offer = null; state.pending = null; save(); stowCard(); startPop(o.secs); return; }
+    o.alt = true; save();
+  }
+  const fee = edit.altUsd || 10;
+  say('SEND IT OR PAY.');
+  const a = await showCard({ n: pd.n, cat: 'No poppers', icon: '\uD83D\uDC51', title: "King's Orders", text: (edit.alt && edit.alt.trim()) ? edit.alt.trim().split('{$}').join(money(fee)) : DEFAULT_ALT.split('{$}').join(money(fee)),
+    proof: { pf: 'voice', code: pd.code, pay: fee },
+    actions: [{ id: 'send', cls: 'emerald', label: '\uD83D\uDCF2 SEND PROOF ON TELEGRAM' }, { id: 'pay', cls: 'gold', label: 'PAY ' + money(fee) + ' INSTEAD' }] });
+  let sent = null;
+  if (a === 'pay') addOwed(fee); else { addProof(pd, 'voice', "King's Orders", fee); sent = 'send'; }
+  state.offer = null;
+  await finishPrize();
+  if (sent) goTelegram();
+}
+async function finishPrize() {
+  const hadCard = zone.classList.contains('out');
+  state.pending = null; state.phase = 'idle'; state.offer = null; save();
+  busy = true; renderHud();
+  if (hadCard) await stowCard();
+  busy = false; renderHud();
+  if (!popActive()) say('BUY ANOTHER, BOY.');
+}
+
+async function onBuy() {
+  if (busy || popActive() || state.pending || anySheetOpen()) return;
+  Sound.unlock();
+  busy = true;
+  state.cards++;
+  const price = cardPrice(), p = pickOutcome();
+  const task = TEST.taskQueue.length ? TEST.taskQueue.shift() : Math.floor(Math.random() * 12);
+  state.pending = { id: p.id, n: state.cards, code: 'BC-' + state.cards, price: price, syms: symbolsFor(p.id), task: task, drain: null, revealed: false };
+  state.phase = 'scratch';
+  addOwed(price, true); Sound.cash(); floatAmt(price); save(); renderHud();
+  say('PAID. NOW SCRATCH IT, BOY.');
+  toast('CARD #' + state.cards + ' \u00B7 +' + money(price) + ' ON YOUR TAB', 2000);
+  $('bc-no').textContent = 'NO. ' + state.pending.code;
+  setSlots(state.pending.syms, false);
+  await dealCard();
+  busy = false; scratchPct = 0; renderHud();
+}
+
+/* ---------------- sheets ---------------- */
+const SHEETS = ['pay-sheet', 'edit-sheet', 'rules-sheet'];
+function anySheetOpen() { return SHEETS.some((id) => $(id).classList.contains('open')); }
+let kingOpen = false, confirmTab = false;
+function openSheet(id) { SHEETS.forEach((s) => $(s).classList.toggle('open', s === id)); $('sheet-backdrop').classList.add('on'); haptic('light'); Sound.unlock(); if (id === 'edit-sheet') { kingOpen = false; confirmTab = false; $('king-code').value = ''; $('lock-msg').textContent = ''; renderEdit(); } if (id === 'pay-sheet') { renderHud(); renderProofs(); } }
+function closeSheets() { SHEETS.forEach((s) => $(s).classList.remove('open')); $('sheet-backdrop').classList.remove('on'); kingOpen = false; confirmTab = false; renderEdit(); }
+function renderProofs() {
+  const box = $('proof-box'), list = $('proof-list'); list.textContent = '';
+  const items = state.proofs;
+  box.hidden = !items.length;
+  items.slice(-8).reverse().forEach((x) => {
+    const li = document.createElement('li'), f = PROOF[x.f] || PROOF.voice;
+    li.textContent = f.icon + ' ' + x.t + ' \u00B7 ' + x.c + (x.u ? ' \u00B7 +' + money(x.u) + ' if he never gets it' : ' \u00B7 claim');
+    list.appendChild(li);
+  });
+  $('proof-more').hidden = items.length <= 8; $('proof-more').textContent = '+ ' + (items.length - 8) + ' more';
+}
+function tryUnlock() {
+  const v = $('king-code').value;
+  if (khash(v) === KING_HASH) { kingOpen = true; $('lock-msg').textContent = ''; $('king-code').value = ''; haptic('success'); renderEdit(); }
+  else { $('lock-msg').textContent = 'WRONG CODE. ONLY THE KING.'; haptic('error'); Sound.beep(180, 0.2); const f = $('king-code'); f.classList.remove('bad'); void f.offsetWidth; f.classList.add('bad'); }
+}
+function renderEdit() {
+  $('edit-lock').hidden = kingOpen; $('edit-body').hidden = !kingOpen;
+  $('price-edit').textContent = money(edit.price);
+  $('price-hint').textContent = 'Each card adds its price to the sub\'s tab. Double Tribute charges it again.';
+  document.querySelectorAll('#alt-seg button').forEach((b) => b.classList.toggle('on', Number(b.dataset.alt) === edit.altUsd));
+  const grid = $('prize-grid'); grid.textContent = '';
+  OUTCOMES.forEach((p) => {
+    const off = !!edit.off[p.id] || edit.w[p.id] === 0;
+    const row = document.createElement('div'); row.className = 'pz' + (off ? ' off' : ''); row.dataset.prize = p.id;
+    row.innerHTML = '<button type="button" class="pz-name" data-toggle="' + p.id + '"><span class="pn"></span><span class="po"></span></button><div class="pz-ctl"><button type="button" data-w="-1" aria-label="Lower weight">\u2212</button><span class="wv"></span><button type="button" data-w="1" aria-label="Raise weight">+</button></div>';
+    row.querySelector('.pn').textContent = p.icon + ' ' + p.name;
+    const po = row.querySelector('.po'); po.textContent = '';
+    const b = document.createElement('b'); b.textContent = off ? 'OFF' : 'ON'; po.appendChild(b);
+    po.appendChild(document.createTextNode(' \u00B7 ' + oddsOf(p.id).toFixed(1) + '% odds'));
+    row.querySelector('.wv').textContent = edit.w[p.id];
+    grid.appendChild(row);
+  });
+  const ta = $('alt-text'); if (document.activeElement !== ta) ta.value = edit.alt;
+  $('tab-note').textContent = 'Tab owed: ' + money(state.owed) + '. Proofs listed: ' + state.proofs.length + '. Subs can\'t clear their own tab. Only you, King.';
+  $('clear-tab').textContent = confirmTab ? 'TAP AGAIN: CLEAR ' + money(state.owed) : 'CLEAR TAB';
+  $('clear-proofs').disabled = state.proofs.length === 0;
+}
+function editChanged() { cleanEdit(); saveEdit(); renderEdit(); renderHud(); }
+function buildLegend() {
+  const lg = $('legend'); lg.textContent = '';
+  OUTCOMES.forEach((p) => { const s = document.createElement('span'); const i = document.createElement('i'); i.textContent = p.icon; s.appendChild(i); s.appendChild(document.createTextNode(p.id === 'nothing' ? 'Nothing. Buy another' : p.name)); lg.appendChild(s); });
+}
+
+/* ---------------- wiring ---------------- */
+function wire() {
+  $('open-btn').addEventListener('click', onBuy);
+  $('pay-btn').addEventListener('click', () => openSheet('pay-sheet'));
+  $('btn-edit').addEventListener('click', () => openSheet('edit-sheet'));
+  $('btn-rules').addEventListener('click', () => openSheet('rules-sheet'));
+  $('sheet-backdrop').addEventListener('click', closeSheets);
+  ['pay-close', 'edit-close', 'rules-close', 'lock-close'].forEach((id) => $(id).addEventListener('click', closeSheets));
+  $('unlock-btn').addEventListener('click', tryUnlock);
+  $('king-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
+  $('clear-tab').addEventListener('click', () => {
+    if (!kingOpen) return;
+    if (!confirmTab) { confirmTab = true; renderEdit(); return; }
+    confirmTab = false; state.owed = 0; state.proofs = []; save(); renderHud(); renderEdit(); renderProofs(); toast('TAB CLEARED BY THE KING', 2000); haptic('success');
+  });
+  $('clear-proofs').addEventListener('click', () => { if (!kingOpen) return; state.proofs = []; save(); renderEdit(); renderProofs(); toast('PROOF LIST CLEARED', 1600); });
+  $('price-minus').addEventListener('click', () => { if (!kingOpen) return; edit.price -= PRICE_STEP; editChanged(); });
+  $('price-plus').addEventListener('click', () => { if (!kingOpen) return; edit.price += PRICE_STEP; editChanged(); });
+  $('prize-grid').addEventListener('click', (e) => {
+    if (!kingOpen) return;
+    const row = e.target.closest('.pz'); if (!row) return;
+    const id = row.dataset.prize, wb = e.target.closest('[data-w]');
+    if (wb) { edit.w[id] = edit.w[id] + Number(wb.dataset.w); editChanged(); return; }
+    if (e.target.closest('[data-toggle]')) {
+      if (!edit.off[id] && activeOut().length <= 1 && activeOut()[0] && activeOut()[0].id === id) { toast('KEEP AT LEAST ONE OUTCOME ON', 1600); return; }
+      edit.off[id] = !edit.off[id]; editChanged();
+    }
+  });
+  $('alt-seg').addEventListener('click', (e) => { if (!kingOpen) return; const b = e.target.closest('button'); if (!b) return; edit.altUsd = Number(b.dataset.alt); editChanged(); });
+  $('alt-text').addEventListener('input', (e) => { if (!kingOpen) return; edit.alt = e.target.value.slice(0, 90); saveEdit(); });
+  $('edit-reset').addEventListener('click', () => { if (!kingOpen) return; edit = freshEdit(); editChanged(); });
+  $('btn-mute').addEventListener('click', () => { Sound.unlock(); Sound.setMuted(!Sound.isMuted()); syncMute(); });
+  $('stop-btn').addEventListener('click', stopDizzy);
+  document.querySelectorAll('.ext-link').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); haptic('light'); openExternal(a.getAttribute('href')); }));
+  document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
+  /* the whole card takes the finger, so a stroke that starts on the edge still scratches */
+  zone.addEventListener('pointerdown', onFoilDown);
+  zone.addEventListener('pointermove', onFoilMove);
+  zone.addEventListener('pointerup', onFoilUp); zone.addEventListener('pointercancel', onFoilUp); zone.addEventListener('lostpointercapture', onFoilUp);
+  $('stage').addEventListener('pointermove', onMove);
+  /* buttons: a soft press ripple */
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest && e.target.closest('.btn, .open-btn, .pay-fab, .icon-btn'); if (!b || RM || b.disabled || !b.animate) return;
+    b.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.18)' }, { filter: 'brightness(1)' }], { duration: 380, easing: 'ease-out' });
+  });
+  let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { sizeCard(); if (state.pending && !state.pending.revealed && scratchPct === 0) drawFoil(); renderHist(); }, 120); });
+}
+function syncMute() { const m = Sound.isMuted(); const b = $('btn-mute'); b.textContent = m ? '\uD83D\uDD07' : '\uD83D\uDD0A'; b.setAttribute('aria-label', m ? 'Unmute sound' : 'Mute sound'); b.setAttribute('aria-pressed', m ? 'true' : 'false'); }
+
+/* ---------------- boot ---------------- */
+initTelegram();
+buildLegend(); buildClouds(); wire(); syncMute(); renderEdit();
+sizeCard();
+zone.classList.add('sleeved', 'idle');
+$('bc-no').textContent = 'NO. BC-' + (state.cards + 1);
+const fontsReady = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load('20px "Lilita One"').catch(() => {}), sleep(1500)]) : Promise.resolve();
+const booted = fontsReady.then(() => {
+  drawFoil();
+  if (!RM) requestAnimationFrame(tiltLoop);
+  renderHud();
+  setInterval(() => { if (popActive() && state.pop.phase === 'cool') renderHud(); }, 250);
+  if (popActive()) {
+    busy = false; state.phase = 'pop'; showPop();
+  } else if (state.pending) {
+    /* reloaded mid-card: never charge twice */
+    $('bc-no').textContent = 'NO. ' + state.pending.code;
+    cardOutNow();
+    if (!state.pending.revealed) { setSlots(state.pending.syms, false); say('FINISH SCRATCHING, BOY.'); }
+    else { foil.classList.add('gone'); foilReady = false; setSlots(state.pending.syms, state.pending.id !== 'nothing'); say('FINISH YOUR CARD.'); setTimeout(() => resolvePrize(), RM ? 30 : 500); }
+    renderHud();
+  } else {
+    state.phase = 'idle';
+    say('BUY THE CARD, BOY.');
+  }
+});
+
+if (TEST_MODE) {
+  Object.defineProperty(TEST, 'state', { get: () => state });
+  Object.defineProperty(TEST, 'edit', { get: () => edit });
+  Object.assign(TEST, {
+    buy: onBuy, holdFor: holdFor, OUTCOMES: OUTCOMES, SNIFFS: SNIFFS, DRAIN: DRAIN, LINKS: PAYMENT_LINKS.map((l) => l.url),
+    consts: { MAX_SECONDS: MAX_SECONDS, COOLDOWN_SECONDS: COOLDOWN_SECONDS, EXHALE_SECONDS: EXHALE_SECONDS, REVEAL_AT: REVEAL_AT, DEFAULT_PRICE: DEFAULT_PRICE },
+    odds: () => OUTCOMES.map((p) => ({ id: p.id, w: edit.w[p.id], off: !!edit.off[p.id], odds: oddsOf(p.id) })),
+    pick: () => pickOutcome().id, symbolsFor: symbolsFor,
+    coverage: coverage, canScratch: canScratch, booted: booted,
+    KING_CODE_OK: (v) => khash(v) === KING_HASH
+  });
+}
+})();
+
+</script>
+</body>
+</html>

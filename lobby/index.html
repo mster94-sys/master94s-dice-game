@@ -279,9 +279,9 @@
         .game-card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
         .game-card.dice { --accent: var(--teal); }
         .game-card.roulette { --accent: var(--orange); }
-        .game-card.kings, .game-card.kingopoly, .game-card.mystery, .game-card.hilo, .game-card.locked { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
-        .game-card.kings, .game-card.kingopoly, .game-card.mystery, .game-card.hilo { --accent: var(--gold); background: var(--wood); padding: 14px 12px 14px 12px; }
-        .game-card.kings::before, .game-card.kingopoly::before, .game-card.mystery::before, .game-card.hilo::before { content: ""; position: absolute; inset: 0; border-radius: 15px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 40%, rgba(0, 0, 0, 0.18)); pointer-events: none; }
+        .game-card.kings, .game-card.kingopoly, .game-card.mystery, .game-card.hilo, .game-card.blackcard, .game-card.locked { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
+        .game-card.kings, .game-card.kingopoly, .game-card.mystery, .game-card.hilo, .game-card.blackcard { --accent: var(--gold); background: var(--wood); padding: 14px 12px 14px 12px; }
+        .game-card.kings::before, .game-card.kingopoly::before, .game-card.mystery::before, .game-card.hilo::before, .game-card.blackcard::before { content: ""; position: absolute; inset: 0; border-radius: 15px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 40%, rgba(0, 0, 0, 0.18)); pointer-events: none; }
 
         .game-icon {
             flex: 0 0 auto;
@@ -297,8 +297,8 @@
         }
         .game-card.dice .game-icon { background: linear-gradient(180deg, #3FE0D0 0%, #12857A 100%); }
         .game-card.roulette .game-icon { background: linear-gradient(180deg, #FF9A3C 0%, #B23400 100%); }
-        .game-card.kings .game-icon, .game-card.kingopoly .game-icon, .game-card.mystery .game-icon, .game-card.hilo .game-icon { width: 72px; height: 72px; border-radius: 18px; background: radial-gradient(70% 70% at 50% 80%, #FF9A3C 0%, #C23A86 55%, #3C1A66 100%); }
-        .game-card.kings .game-icon img, .game-card.kingopoly .game-icon img, .game-card.mystery .game-icon img, .game-card.hilo .game-icon img, .game-card.mystery .game-icon svg, .game-card.hilo .game-icon svg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+        .game-card.kings .game-icon, .game-card.kingopoly .game-icon, .game-card.mystery .game-icon, .game-card.hilo .game-icon, .game-card.blackcard .game-icon { width: 72px; height: 72px; border-radius: 18px; background: radial-gradient(70% 70% at 50% 80%, #FF9A3C 0%, #C23A86 55%, #3C1A66 100%); }
+        .game-card.kings .game-icon img, .game-card.kingopoly .game-icon img, .game-card.mystery .game-icon img, .game-card.hilo .game-icon img, .game-card.blackcard .game-icon img, .game-card.mystery .game-icon svg, .game-card.hilo .game-icon svg, .game-card.blackcard .game-icon svg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
         .game-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
         .game-name {
             font-family: var(--display);
@@ -314,9 +314,9 @@
         }
         .game-card.dice .game-name { color: #7CF2E4; }
         .game-card.roulette .game-name { color: #FFB347; }
-        .game-card.kings .game-name, .game-card.kingopoly .game-name, .game-card.mystery .game-name, .game-card.hilo .game-name { color: #FFE04A; font-size: clamp(1.15rem, 6vw, 1.45rem); }
+        .game-card.kings .game-name, .game-card.kingopoly .game-name, .game-card.mystery .game-name, .game-card.hilo .game-name, .game-card.blackcard .game-name { color: #FFE04A; font-size: clamp(1.15rem, 6vw, 1.45rem); }
         .game-tag { font-size: clamp(0.72rem, 3.4vw, 0.84rem); font-weight: 800; line-height: 1.28; color: var(--text-dim); overflow-wrap: anywhere; }
-        .game-card.kings .game-tag, .game-card.kingopoly .game-tag, .game-card.mystery .game-tag, .game-card.hilo .game-tag { color: #FFF6E4; text-shadow: 0 1px 0 rgba(40, 16, 2, 0.6); }
+        .game-card.kings .game-tag, .game-card.kingopoly .game-tag, .game-card.mystery .game-tag, .game-card.hilo .game-tag, .game-card.blackcard .game-tag { color: #FFF6E4; text-shadow: 0 1px 0 rgba(40, 16, 2, 0.6); }
         .game-go {
             position: relative;
             overflow: hidden;
@@ -338,7 +338,7 @@
         }
         .game-card.dice .game-go { background: var(--teal-grad); color: #062A26; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 4px 0 #0B5C55, 0 4px 0 3px var(--ink); }
         .game-card.roulette .game-go { background: var(--orange-grad); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #5A2404, 0 4px 0 3px var(--ink); }
-        .game-card.kings .game-go, .game-card.kingopoly .game-go, .game-card.mystery .game-go, .game-card.hilo .game-go, .game-card.locked .game-go { align-self: center; padding-left: 12px; padding-right: 12px; }
+        .game-card.kings .game-go, .game-card.kingopoly .game-go, .game-card.mystery .game-go, .game-card.hilo .game-go, .game-card.blackcard .game-go, .game-card.locked .game-go { align-self: center; padding-left: 12px; padding-right: 12px; }
 
         .badge-18 {
             position: absolute;
@@ -435,8 +435,8 @@
             .main { padding-left: 10px; padding-right: 10px; gap: 14px; }
             .game-list { gap: 14px 9px; }
             .game-card { padding-left: 8px; padding-right: 8px; }
-            .game-card.kings, .game-card.kingopoly, .game-card.mystery, .game-card.hilo { padding-left: 9px; padding-right: 9px; gap: 9px; }
-            .game-card.kings .game-icon, .game-card.kingopoly .game-icon, .game-card.mystery .game-icon, .game-card.hilo .game-icon { width: 60px; height: 60px; }
+            .game-card.kings, .game-card.kingopoly, .game-card.mystery, .game-card.hilo, .game-card.blackcard { padding-left: 9px; padding-right: 9px; gap: 9px; }
+            .game-card.kings .game-icon, .game-card.kingopoly .game-icon, .game-card.mystery .game-icon, .game-card.hilo .game-icon, .game-card.blackcard .game-icon { width: 60px; height: 60px; }
             .pay-btn { font-size: 0.88rem; padding: 6px 6px; }
             .tribute-card { padding-left: 8px; padding-right: 8px; }
             .rule { padding: 9px 16px 10px 13px; }
@@ -519,7 +519,7 @@
         .game-card.locked .game-go::after { animation: none; opacity: 0; }
         .game-card.roulette .game-go::after { animation-delay: 0.9s; }
         .game-card.kings .game-go::after { animation-delay: 1.8s; }
-        .game-card.kingopoly .game-go::after, .game-card.mystery .game-go::after, .game-card.hilo .game-go::after { animation-delay: 2.6s; }
+        .game-card.kingopoly .game-go::after, .game-card.mystery .game-go::after, .game-card.hilo .game-go::after, .game-card.blackcard .game-go::after { animation-delay: 2.6s; }
         @keyframes btnSweep { 0%, 60% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
         .badge-18 { animation: badgeWiggle 3s ease-in-out infinite; }
         @keyframes badgeWiggle { 0%, 80%, 100% { rotate: 0deg; } 85% { rotate: -5deg; } 90% { rotate: 5deg; } 95% { rotate: -3deg; } }
@@ -528,7 +528,7 @@
         .hero { animation: riseIn 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) 0.05s backwards; }
         .game-card { animation: riseIn 0.5s cubic-bezier(0.22, 1.3, 0.36, 1) backwards; }
         .game-card.kings { animation-delay: 0.12s; }
-        .game-card.kingopoly, .game-card.mystery, .game-card.hilo { animation-delay: 0.3s; }
+        .game-card.kingopoly, .game-card.mystery, .game-card.hilo, .game-card.blackcard { animation-delay: 0.3s; }
         .game-card.dice { animation-delay: 0.19s; }
         .game-card.roulette { animation-delay: 0.26s; }
         .game-card.locked { animation-delay: 0.37s; }
@@ -542,8 +542,8 @@
             *, *::before, *::after { animation: none !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
             .game-go::after, .pay-btn.primary::after { display: none; }
         }
-            .game-card.mystery .game-icon, .game-card.hilo .game-icon { background: radial-gradient(70% 70% at 50% 70%, #1E3B30 0%, #0B1A14 55%, #05070A 100%); box-shadow: inset 0 0 0 2px rgba(226,190,98,0.55); }
-        .game-card.mystery .game-icon svg, .game-card.hilo .game-icon svg { display: block; width: 86%; height: 86%; margin: 7%; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6)); }
+            .game-card.mystery .game-icon, .game-card.hilo .game-icon, .game-card.blackcard .game-icon { background: radial-gradient(70% 70% at 50% 70%, #1E3B30 0%, #0B1A14 55%, #05070A 100%); box-shadow: inset 0 0 0 2px rgba(226,190,98,0.55); }
+        .game-card.mystery .game-icon svg, .game-card.hilo .game-icon svg, .game-card.blackcard .game-icon svg { display: block; width: 86%; height: 86%; margin: 7%; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6)); }
     </style>
 </head>
 <body>
@@ -593,7 +593,7 @@
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card dice" id="card-dice" href="../?v=1797314925">
+                <a class="game-card dice" id="card-dice" href="../?v=1797315240">
                     <span class="game-icon" aria-hidden="true">🎲</span>
                     <span class="game-info">
                         <span class="game-name">Master 94s Dice Game</span>
@@ -602,7 +602,7 @@
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card roulette" id="card-roulette" href="../poppers-roulette/?v=1797314925">
+                <a class="game-card roulette" id="card-roulette" href="../poppers-roulette/?v=1797315240">
                     <span class="badge-18">18+</span>
                     <span class="game-icon" aria-hidden="true">🎡</span>
                     <span class="game-info">
@@ -612,7 +612,7 @@
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card kingopoly" id="card-kingopoly" href="../kingopoly/?v=1797314925">
+                <a class="game-card kingopoly" id="card-kingopoly" href="../kingopoly/?v=1797315240">
                     <span class="game-icon" aria-hidden="true"><img src="king-host.webp" alt="" decoding="async"></span>
                     <span class="game-info">
                         <span class="game-name">KINGOPOLY</span>
@@ -621,7 +621,7 @@
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card mystery" id="card-mystery" href="../mystery-box/?v=1797314925">
+                <a class="game-card mystery" id="card-mystery" href="../mystery-box/?v=1797315240">
                     <span class="badge-18 new">NEW</span>
                     <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="mbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A2E36"/><stop offset="1" stop-color="#07080B"/></linearGradient><linearGradient id="mgo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A1E"/><stop offset="0.45" stop-color="#FFF1B8"/><stop offset="1" stop-color="#B8903A"/></linearGradient></defs><path d="M8 26 L32 18 L56 26 L56 54 L32 62 L8 54 Z" fill="url(#mbg)" stroke="#E2BE62" stroke-width="2" stroke-linejoin="round"/><path d="M8 26 L32 34 L56 26" fill="none" stroke="#E2BE62" stroke-width="1.6"/><path d="M32 34 L32 62" stroke="url(#mgo)" stroke-width="6"/><path d="M20 22 L44 30" stroke="url(#mgo)" stroke-width="5"/><path d="M20 14 C14 8 26 6 30 13 C31 15 32 16 32 17 C32 16 33 15 34 13 C38 6 50 8 44 14 C40 18 34 17 32 17 C30 17 24 18 20 14 Z" fill="url(#mgo)" stroke="#3A2A06" stroke-width="1.5" stroke-linejoin="round"/><circle cx="19" cy="45" r="7" fill="#0E7A55" stroke="#F2D98C" stroke-width="1.6"/><text x="19" y="49" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="10" fill="#F6E2A4">?</text></svg></span>
                     <span class="game-info">
@@ -631,12 +631,22 @@
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card hilo" id="card-hilo" href="../higher-lower/?v=1797314925">
+                <a class="game-card hilo" id="card-hilo" href="../higher-lower/?v=1797315240">
                     <span class="badge-18 new">NEW</span>
                     <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="hlc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23262D"/><stop offset="1" stop-color="#07080B"/></linearGradient><linearGradient id="hlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4C8"/><stop offset=".5" stop-color="#E6C26A"/><stop offset="1" stop-color="#8E6A1E"/></linearGradient></defs><rect x="8" y="12" width="28" height="40" rx="4" transform="rotate(-12 22 32)" fill="url(#hlc)" stroke="#E2BE62" stroke-width="1.8"/><rect x="26" y="10" width="28" height="40" rx="4" transform="rotate(9 40 30)" fill="url(#hlc)" stroke="#E2BE62" stroke-width="1.8"/><text x="41" y="27" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="13" fill="#F6E2A4" transform="rotate(9 40 30)">A</text><path d="M40 30 l-6 7 h12 z" fill="url(#hlg)" stroke="#05070A" stroke-width="1.2" transform="rotate(9 40 30)"/><path d="M19 30 l6 -7 h-12 z" fill="url(#hlg)" stroke="#05070A" stroke-width="1.2" transform="rotate(-12 22 32) translate(0 14)"/><text x="19" y="27" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="13" fill="#F6E2A4" transform="rotate(-12 22 32)">7</text></svg></span>
                     <span class="game-info">
                         <span class="game-name">HIGHER OR LOWER</span>
                         <span class="game-tag">The King deals. Call it right or pay.</span>
+                    </span>
+                    <span class="game-go" aria-hidden="true">PLAY ▶</span>
+                </a>
+
+                <a class="game-card blackcard" id="card-blackcard" href="../black-card/?v=1797315240">
+                    <span class="badge-18 new">NEW</span>
+                    <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="bct" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4F58"/><stop offset=".35" stop-color="#1C1F24"/><stop offset=".7" stop-color="#2C3037"/><stop offset="1" stop-color="#0A0B0D"/></linearGradient><linearGradient id="bcg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A1E"/><stop offset=".5" stop-color="#FFF1B8"/><stop offset="1" stop-color="#B8903A"/></linearGradient></defs><rect x="5" y="15" width="54" height="36" rx="5" transform="rotate(-8 32 33)" fill="url(#bct)" stroke="#E2BE62" stroke-width="1.6"/><g transform="rotate(-8 32 33)"><rect x="11" y="24" width="10" height="8" rx="1.5" fill="url(#bcg)" stroke="#3A2A06" stroke-width=".8"/><path d="M11 28 h10 M16 24 v8" stroke="#3A2A06" stroke-width=".6"/><path d="M39 22 L41.5 27 L46 24 L44.5 30 L35.5 30 L34 24 L38.5 27 Z" fill="url(#bcg)" stroke="#3A2A06" stroke-width=".7" stroke-linejoin="round"/><rect x="11" y="39" width="26" height="3" rx="1.5" fill="#E2BE62" opacity=".75"/><rect x="40" y="39" width="12" height="3" rx="1.5" fill="#E2BE62" opacity=".45"/><path d="M5 20 L59 15" stroke="#fff" stroke-opacity=".18" stroke-width="2"/></g></svg></span>
+                    <span class="game-info">
+                        <span class="game-name">THE BLACK CARD</span>
+                        <span class="game-tag">Scratch it, boy. The King decides.</span>
                     </span>
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
