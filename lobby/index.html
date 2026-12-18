@@ -606,12 +606,137 @@ var g=sessionStorage.getItem('mx_go');if(!g||C.mode==='lobby')return;sessionStor
 var c=document.createElement('div');c.className='mx-curtain';c.setAttribute('aria-hidden','true');
 c.innerHTML='<div class="mx-cp t"></div><div class="mx-cp b"></div><div class="mx-crest"><svg viewBox="0 0 64 38"><path d="M6 34 L3 9 L18 20 L32 3 L46 20 L61 9 L58 34 Z" fill="#1A1206" stroke="#1A1206" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="3" r="3" fill="#1A1206"/></svg><b>MASTER 94\u2019S</b></div>';
 d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END-->
+
+<!--SEC-HEAD-BEGIN--><style id="sec-css">
+/* ===== Sectioned Game Room: switcher + themed sections (preview) ===== */
+@property --sec-a { syntax: "<color>"; inherits: true; initial-value: #FFC93C; }
+@property --sec-b { syntax: "<color>"; inherits: true; initial-value: #E2700F; }
+.arcade-shell { --sec-a: #FFC93C; --sec-b: #E2700F; transition: --sec-a 0.6s ease, --sec-b 0.6s ease; }
+.arcade-shell[data-sec="xmas"] { --sec-a: #3FD69A; --sec-b: #E2BE62; }
+.arcade-shell[data-sec="nye"] { --sec-a: #F3DFA6; --sec-b: #C9A24E; }
+
+/* tint layers: fixed inside the shell, fade between sections */
+.sec-tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.sec-tint.xmas { background:
+  radial-gradient(120% 70% at 50% 0%, rgba(10, 60, 40, 0.55) 0%, rgba(4, 30, 20, 0.78) 60%, rgba(2, 16, 11, 0.88) 100%),
+  repeating-linear-gradient(135deg, rgba(226, 190, 98, 0.05) 0 2px, transparent 2px 22px); }
+.sec-tint.nye { background:
+  radial-gradient(90% 50% at 50% 0%, rgba(60, 52, 30, 0.45) 0%, transparent 70%),
+  linear-gradient(180deg, rgba(6, 7, 10, 0.82) 0%, rgba(10, 10, 14, 0.86) 55%, rgba(3, 3, 5, 0.92) 100%); }
+.arcade-shell[data-sec="xmas"] .sec-tint.xmas, .arcade-shell[data-sec="nye"] .sec-tint.nye { opacity: 1; }
+.sec-tint .fl { position: absolute; display: block; border-radius: 50%; opacity: 0.0; }
+.arcade-shell[data-sec="xmas"] .sec-tint.xmas .fl, .arcade-shell[data-sec="nye"] .sec-tint.nye .fl { animation: secFloat 7s ease-in-out infinite; }
+@keyframes secFloat { 0%, 100% { opacity: 0; transform: translateY(8px) scale(0.6); } 40% { opacity: 0.9; transform: translateY(-6px) scale(1); } 70% { opacity: 0.35; } }
+.sec-tint.xmas .fl { width: 5px; height: 5px; background: radial-gradient(circle, #FFF6D0, #E2BE62 60%, transparent 72%); box-shadow: 0 0 8px rgba(255, 225, 140, 0.8); }
+.sec-tint.nye .fl { width: 4px; height: 4px; background: radial-gradient(circle, #FFF8E0, #E8CC86 60%, transparent 72%); box-shadow: 0 0 9px rgba(243, 223, 166, 0.85); }
+
+/* segmented pill switcher */
+.sec-switch { position: relative; z-index: 4; flex: 0 0 auto; min-width: 0; margin: -4px 0 -2px; }
+.sec-bar {
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+  padding: 5px; border-radius: 999px; min-width: 0;
+  background: linear-gradient(180deg, #0E0720 0%, #1C0F3A 100%);
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 4px 0 var(--ink), 0 9px 16px rgba(0, 0, 0, 0.4);
+  transition: background 0.6s ease;
+}
+.arcade-shell[data-sec="xmas"] .sec-bar { background: linear-gradient(180deg, #02140D 0%, #06281B 100%); }
+.arcade-shell[data-sec="nye"] .sec-bar { background: linear-gradient(180deg, #030305 0%, #111116 100%); }
+.sec-ind {
+  position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 999px; pointer-events: none; z-index: 0;
+  background: var(--gold-grad);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(120, 60, 4, 0.45), 0 2px 0 #6E3A04, 0 0 14px rgba(255, 201, 60, 0.45);
+  transition: transform 0.52s var(--mx-spring, cubic-bezier(0.34, 1.56, 0.64, 1)), width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease;
+  overflow: hidden;
+}
+.sec-ind::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 36%, rgba(255, 255, 255, 0.65) 50%, transparent 64%) no-repeat; background-size: 260% 100%; animation: mxSweep 4.2s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+.arcade-shell[data-sec="xmas"] .sec-ind { background: linear-gradient(180deg, #FFF1B8 0%, #E9C46A 45%, #B8903A 100%); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(90, 64, 10, 0.45), 0 2px 0 #4A3408, 0 0 16px rgba(233, 196, 106, 0.5); }
+.arcade-shell[data-sec="nye"] .sec-ind { background: linear-gradient(180deg, #FFF8E1 0%, #F1DCA0 42%, #C9A24E 100%); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 -3px 0 rgba(90, 70, 20, 0.45), 0 2px 0 #5A4616, 0 0 16px rgba(243, 223, 166, 0.5); }
+.sec-tab {
+  position: relative; z-index: 1; min-width: 0; height: 42px; padding: 0 4px; border: 0; border-radius: 999px; background: transparent;
+  display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+  font-family: var(--display); font-weight: 400; letter-spacing: 0.03em; line-height: 1;
+  font-size: clamp(0.74rem, 3.7vw, 0.95rem);
+  color: #F3DDB8; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.35s ease;
+}
+.sec-tab .st-ico { flex: 0 0 auto; width: 15px; height: 15px; display: block; }
+@media (max-width: 460px) { .sec-tab .st-ico { display: none; } }
+.sec-tab .st-count {
+  flex: 0 0 auto; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font); font-weight: 900; font-size: 0.64rem; letter-spacing: 0;
+  background: rgba(255, 255, 255, 0.12); color: #FFE9B8; border: 1.5px solid rgba(255, 211, 90, 0.45);
+  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+.sec-tab[aria-selected="true"] { color: #1E0C00; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+.sec-tab[aria-selected="true"] .st-count { background: #1E0C00; color: #FFE37A; border-color: #1E0C00; }
+.sec-tab:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 340px) {
+  .sec-switch { margin-top: -2px; }
+  .sec-tab { height: 40px; gap: 3px; padding: 0 2px; font-size: 0.7rem; letter-spacing: 0.01em; }
+  .sec-tab .st-ico { display: none; }
+  .sec-tab .st-count { min-width: 15px; height: 15px; font-size: 0.6rem; padding: 0 3px; }
+}
+
+/* panels + section headers */
+.sec-panel { position: relative; z-index: 3; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.sec-panel[hidden] { display: none !important; }
+.sec-head {
+  position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px 11px;
+  border-radius: 16px; border: 3px solid var(--ink); overflow: hidden;
+}
+.sec-head .sh-ico { flex: 0 0 auto; width: 44px; height: 44px; display: block; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6)); }
+.sec-head .sh-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sec-head .sh-kicker { font-family: var(--font); font-weight: 900; font-size: 0.66rem; letter-spacing: 0.16em; line-height: 1.2; white-space: nowrap; }
+.sec-head .sh-title { font-family: var(--display); font-weight: 400; font-size: clamp(1.25rem, 6.4vw, 1.6rem); line-height: 1.05; letter-spacing: 0.02em; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); }
+.sec-head .sh-sub { font-weight: 800; font-size: clamp(0.72rem, 3.3vw, 0.82rem); line-height: 1.28; }
+.sec-head.xmas { background: linear-gradient(135deg, #0B4A33 0%, #06301F 55%, #021A11 100%); box-shadow: inset 0 0 0 2px rgba(226, 190, 98, 0.75), inset 0 3px 0 rgba(255, 255, 255, 0.1), 0 5px 0 var(--ink), 0 10px 18px rgba(0, 0, 0, 0.45); }
+.sec-head.xmas::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(135deg, rgba(226, 190, 98, 0.07) 0 3px, transparent 3px 18px); }
+.sec-head.xmas .sh-kicker { color: #7FE3B4; }
+.sec-head.xmas .sh-title { color: #FFE08A; }
+.sec-head.xmas .sh-sub { color: #EAF7EE; }
+.sec-head.nye { background: radial-gradient(120% 140% at 10% 0%, #26262E 0%, #121216 50%, #050507 100%); box-shadow: inset 0 0 0 2px rgba(233, 208, 140, 0.75), inset 0 3px 0 rgba(255, 255, 255, 0.08), 0 5px 0 var(--ink), 0 10px 18px rgba(0, 0, 0, 0.5); }
+.sec-head.nye .sh-kicker { color: #E9D08C; }
+.sec-head.nye .sh-title { color: #F6E6B4; }
+.sec-head.nye .sh-sub { color: #F1EBDD; }
+.sec-head > * { position: relative; z-index: 1; }
+
+/* holiday cards reuse the full-width wood card layout */
+.game-card.hol { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; padding: 14px 12px; --accent: #E2BE62; }
+.game-card.hol::before { content: ""; position: absolute; inset: 0; border-radius: 15px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 40%, rgba(0, 0, 0, 0.22)); pointer-events: none; }
+.game-card.hol .game-icon { width: 72px; height: 72px; border-radius: 18px; }
+.game-card.hol .game-icon svg { display: block; width: 86%; height: 86%; margin: 7%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+.game-card.hol .game-name { font-size: clamp(1.15rem, 6vw, 1.45rem); overflow-wrap: normal; word-break: normal; hyphens: none; text-wrap: balance; }
+.game-card.hol .game-tag { overflow-wrap: normal; }
+.game-card.hol .game-go { align-self: center; padding-left: 12px; padding-right: 12px; }
+.game-card.hol .game-info { position: relative; z-index: 1; }
+.game-card.xc { background: linear-gradient(135deg, #0C4A33 0%, #073322 55%, #031C13 100%); box-shadow: inset 0 0 0 2px rgba(226, 190, 98, 0.7), inset 0 3px 0 rgba(255, 255, 255, 0.1), 0 6px 0 var(--ink), 0 12px 18px rgba(0, 0, 0, 0.4); }
+.game-card.xc .game-icon { background: radial-gradient(70% 70% at 50% 70%, #14603F 0%, #07301F 55%, #020E09 100%); box-shadow: inset 0 0 0 2px rgba(226, 190, 98, 0.6); }
+.game-card.xc .game-name { color: #FFE08A; }
+.game-card.xc .game-tag { color: #EAF7EE; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+.game-card.ny { background: radial-gradient(130% 150% at 8% 0%, #25252C 0%, #121216 52%, #050506 100%); box-shadow: inset 0 0 0 2px rgba(233, 208, 140, 0.7), inset 0 3px 0 rgba(255, 255, 255, 0.08), 0 6px 0 var(--ink), 0 12px 18px rgba(0, 0, 0, 0.5); }
+.game-card.ny .game-icon { background: radial-gradient(70% 70% at 50% 70%, #2C2A26 0%, #14130F 55%, #040404 100%); box-shadow: inset 0 0 0 2px rgba(233, 208, 140, 0.6); }
+.game-card.ny .game-name { color: #F6E6B4; }
+.game-card.ny .game-tag { color: #F1EBDD; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7); }
+.game-card.hol .badge-18.new { background: linear-gradient(180deg, #FFF1B8 0%, #E2BE62 60%, #B8903A 100%); color: #1E1404; }
+@media (max-width: 340px) {
+  .game-card.hol { padding-left: 9px; padding-right: 9px; gap: 9px; }
+  .game-card.hol .game-icon { width: 60px; height: 60px; }
+  .sec-head { padding: 9px 9px 10px; gap: 8px; }
+  .sec-head .sh-ico { width: 38px; height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { .sec-ind, .sec-tint { transition: none; } .sec-ind::after, .sec-tint .fl { animation: none !important; } }
+/* ===== /SEC ===== */
+</style><!--SEC-HEAD-END-->
 </head>
 <body>
-    <div class="arcade-shell" id="arcade-shell">
+    <div class="arcade-shell" id="arcade-shell" data-sec="main">
         <div class="bg-fx kings-bg" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><linearGradient id="ksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B0E42"/><stop offset=".26" stop-color="#3A1A68"/><stop offset=".45" stop-color="#7E2A70"/><stop offset=".57" stop-color="#D8522E"/><stop offset=".65" stop-color="#FF9A2E"/><stop offset=".69" stop-color="#FFC24A"/></linearGradient><radialGradient id="ksun" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#FFF8C8"/><stop offset=".5" stop-color="#FFCF45"/><stop offset="1" stop-color="#FF8A1E"/></radialGradient><radialGradient id="kglow"><stop offset="0" stop-color="#FFD35A" stop-opacity=".8"/><stop offset=".5" stop-color="#FF8A2A" stop-opacity=".3"/><stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/></radialGradient><linearGradient id="ksea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F07A34"/><stop offset=".22" stop-color="#A83E62"/><stop offset=".6" stop-color="#3A2470"/><stop offset="1" stop-color="#1A1446"/></linearGradient><linearGradient id="ksand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4B860"/><stop offset="1" stop-color="#B0642A"/></linearGradient></defs><rect width="400" height="800" fill="url(#ksky)"/><g class="clouds c1" fill="#5A2A80" opacity=".6"><ellipse cx="70" cy="170" rx="74" ry="13"/><ellipse cx="112" cy="160" rx="44" ry="13"/><ellipse cx="320" cy="240" rx="86" ry="12"/><ellipse cx="286" cy="230" rx="40" ry="11"/></g><g class="clouds c2" fill="#FF9A4A" opacity=".38"><ellipse cx="270" cy="350" rx="96" ry="9"/><ellipse cx="96" cy="400" rx="78" ry="7"/><ellipse cx="330" cy="440" rx="60" ry="6"/></g><g class="clouds c3" fill="#3A1A68" opacity=".5"><ellipse cx="60" cy="300" rx="64" ry="8"/></g><circle class="sunglow" cx="200" cy="540" r="190" fill="url(#kglow)"/><circle cx="200" cy="540" r="64" fill="url(#ksun)"/><path fill="#4A1C5E" opacity=".88" d="M0 552 V529 H16 V521 H28 V509 H36 V513 H48 V484 H60 V513 H68 V518 H82 V538 H100 V530 H118 V521 H126 V545 H138 V534 H152 V538 H160 V542 H168 V546 H178 V543 H190 V544 H198 V539 H216 V539 H226 V538 H236 V545 H252 V535 H270 V500 H286 V532 H304 V538 H314 V530 H330 V526 H340 V530 H358 V527 H372 V517 H384 V508 H394 V532 H410 V552 Z"/><rect y="552" width="400" height="140" fill="url(#ksea)"/><g class="shimmer" fill="#FFD35A" opacity=".7"><ellipse cx="200" cy="562" rx="60" ry="3"/><ellipse cx="200" cy="574" rx="46" ry="2.6"/><ellipse cx="200" cy="588" rx="34" ry="2.2"/><ellipse cx="200" cy="604" rx="22" ry="2"/><ellipse cx="200" cy="622" rx="12" ry="1.6"/></g><g fill="none" stroke="#FFE2B0" stroke-width="2.4" stroke-linecap="round" opacity=".45"><path class="wave" d="M20 600 q 14 -7 28 0 t 28 0"/><path class="wave w2" d="M290 590 q 14 -7 28 0 t 28 0 t 28 0"/><path class="wave w3" d="M110 640 q 16 -8 32 0 t 32 0"/><path class="wave" d="M300 650 q 16 -8 32 0 t 32 0"/></g><path d="M0 684 Q 70 664 150 676 T 300 670 T 400 678 V800 H0 Z" fill="url(#ksand)"/><path d="M0 684 Q 70 664 150 676 T 300 670 T 400 678" fill="none" stroke="#FFF2D6" stroke-width="4" opacity=".55"/><g stroke="#5A3204" stroke-width="2"><ellipse cx="120" cy="740" rx="9" ry="4" fill="#FFC93C"/><ellipse cx="134" cy="748" rx="9" ry="4" fill="#FFD640"/><ellipse cx="280" cy="726" rx="8" ry="3.6" fill="#FFC93C"/><ellipse cx="300" cy="760" rx="9" ry="4" fill="#FFD640"/><ellipse cx="206" cy="772" rx="8" ry="3.6" fill="#FFC93C"/></g><g fill="#140820"><g class="palm pl"><path d="M18 800 C 28 700 44 560 66 422 L 80 424 C 62 560 50 700 46 800 Z"/><g transform="translate(72 420)"><g class="fronds"><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-168)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-128)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-84)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-40)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(2)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(38)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(150)"/><circle r="7" fill="#2A1236"/></g></g></g><g transform="translate(400 0) scale(-1 1)"><g class="palm pr"><path d="M14 800 C 22 710 40 590 58 472 L 72 474 C 56 590 46 710 42 800 Z"/><g transform="translate(64 470)"><g class="fronds"><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-160)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-120)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-76)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(-34)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(6)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(40)"/><path d="M0 0 C 30 -28 82 -26 122 12 C 104 4 92 2 78 4 L 84 14 L 64 6 L 66 17 L 48 7 L 46 16 L 30 5 Z" transform="rotate(146)"/><circle r="7" fill="#2A1236"/></g></g></g></g></g><g class="gulls" fill="none" stroke="#1A0A2A" stroke-width="2.4" stroke-linecap="round"><g transform="translate(40 120)"><path class="gull" d="M0 0 q 6 -7 12 0 q 6 -7 12 0"/></g><g transform="translate(74 108) scale(.8)"><path class="gull" d="M0 0 q 6 -7 12 0 q 6 -7 12 0"/></g><g transform="translate(330 150) scale(.7)"><path class="gull" d="M0 0 q 6 -7 12 0 q 6 -7 12 0"/></g></g></svg></div>
         <!-- floating dollar bills + gold coins -->
         <div class="bg-fx money-fx" aria-hidden="true"><i class="bill b1"></i><i class="bill b2"></i><i class="bill b3"></i><i class="bill b4"></i><i class="coin c1"></i><i class="coin c2"></i><i class="coin c3"></i><i class="coin c4"></i></div>
+        <div class="sec-tint xmas" aria-hidden="true"><i class="fl" style="left:8%;top:30%;animation-delay:.2s"></i><i class="fl" style="left:88%;top:22%;animation-delay:1.4s"></i><i class="fl" style="left:80%;top:62%;animation-delay:2.6s"></i><i class="fl" style="left:14%;top:70%;animation-delay:3.4s"></i><i class="fl" style="left:52%;top:14%;animation-delay:4.4s"></i></div>
+        <div class="sec-tint nye" aria-hidden="true"><i class="fl" style="left:10%;top:28%;animation-delay:.6s"></i><i class="fl" style="left:86%;top:34%;animation-delay:1.8s"></i><i class="fl" style="left:76%;top:70%;animation-delay:3s"></i><i class="fl" style="left:18%;top:80%;animation-delay:4s"></i><i class="fl" style="left:60%;top:10%;animation-delay:5s"></i></div>
 
         <header class="top-hud">
             <div class="tg-user-bar">
@@ -643,7 +768,19 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 </div>
             </section>
 
-            <nav class="game-list" aria-label="Games">
+
+            <!-- section switcher -->
+            <div class="sec-switch" id="sec-switch">
+                <div class="sec-bar" role="tablist" aria-label="Game Room sections">
+                    <span class="sec-ind" id="sec-ind" aria-hidden="true"></span>
+                    <button class="sec-tab" type="button" role="tab" id="tab-main" data-sec="main" aria-controls="panel-main" aria-selected="true" tabindex="0"><svg class="st-ico" viewBox="0 0 64 38" aria-hidden="true"><path d="M6 34 L3 9 L18 20 L32 3 L46 20 L61 9 L58 34 Z" fill="currentColor" stroke="#170A02" stroke-width="3" stroke-linejoin="round"/></svg><span class="st-lbl">MAIN FLOOR</span><span class="st-count">8</span></button>
+                    <button class="sec-tab" type="button" role="tab" id="tab-xmas" data-sec="xmas" aria-controls="panel-xmas" aria-selected="false" tabindex="-1"><svg class="st-ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L29 15 H25 L33 26 H27 L36 36 H4 L13 26 H7 L15 15 H11 Z" fill="currentColor" stroke="#170A02" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="st-lbl">CHRISTMAS</span><span class="st-count">2</span></button>
+                    <button class="sec-tab" type="button" role="tab" id="tab-nye" data-sec="nye" aria-controls="panel-nye" aria-selected="false" tabindex="-1"><svg class="st-ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L25 14 L38 15 L28 23 L31 36 L20 29 L9 36 L12 23 L2 15 L15 14 Z" fill="currentColor" stroke="#170A02" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="st-lbl">NYE 2027</span><span class="st-count">2</span></button>
+                </div>
+            </div>
+
+            <div class="sec-panel" id="panel-main" data-sec="main" role="tabpanel" aria-labelledby="tab-main">
+            <nav class="game-list" aria-label="Main Floor games">
                 <a class="game-card kings" id="card-kings" href="../kings-dice/">
                     <span class="badge-18 new">NEW</span>
                     <span class="game-icon" aria-hidden="true"><img src="../kings-dice/king-right.webp" alt="" decoding="async"></span>
@@ -654,7 +791,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card dice" id="card-dice" href="../?v=1797343434">
+                <a class="game-card dice" id="card-dice" href="../?v=1797577574">
                     <span class="game-icon" aria-hidden="true">🎲</span>
                     <span class="game-info">
                         <span class="game-name">Master 94s Dice Game</span>
@@ -663,7 +800,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card roulette" id="card-roulette" href="../poppers-roulette/?v=1797343434">
+                <a class="game-card roulette" id="card-roulette" href="../poppers-roulette/?v=1797577574">
                     <span class="badge-18">18+</span>
                     <span class="game-icon" aria-hidden="true">🎡</span>
                     <span class="game-info">
@@ -673,7 +810,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card kingopoly" id="card-kingopoly" href="../kingopoly/?v=1797343434">
+                <a class="game-card kingopoly" id="card-kingopoly" href="../kingopoly/?v=1797577574">
                     <span class="game-icon" aria-hidden="true"><img src="king-host.webp" alt="" decoding="async"></span>
                     <span class="game-info">
                         <span class="game-name">KINGOPOLY</span>
@@ -682,7 +819,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card mystery" id="card-mystery" href="../mystery-box/?v=1797343434">
+                <a class="game-card mystery" id="card-mystery" href="../mystery-box/?v=1797577574">
                     <span class="badge-18 new">NEW</span>
                     <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="mbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A2E36"/><stop offset="1" stop-color="#07080B"/></linearGradient><linearGradient id="mgo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A1E"/><stop offset="0.45" stop-color="#FFF1B8"/><stop offset="1" stop-color="#B8903A"/></linearGradient></defs><path d="M8 26 L32 18 L56 26 L56 54 L32 62 L8 54 Z" fill="url(#mbg)" stroke="#E2BE62" stroke-width="2" stroke-linejoin="round"/><path d="M8 26 L32 34 L56 26" fill="none" stroke="#E2BE62" stroke-width="1.6"/><path d="M32 34 L32 62" stroke="url(#mgo)" stroke-width="6"/><path d="M20 22 L44 30" stroke="url(#mgo)" stroke-width="5"/><path d="M20 14 C14 8 26 6 30 13 C31 15 32 16 32 17 C32 16 33 15 34 13 C38 6 50 8 44 14 C40 18 34 17 32 17 C30 17 24 18 20 14 Z" fill="url(#mgo)" stroke="#3A2A06" stroke-width="1.5" stroke-linejoin="round"/><circle cx="19" cy="45" r="7" fill="#0E7A55" stroke="#F2D98C" stroke-width="1.6"/><text x="19" y="49" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="10" fill="#F6E2A4">?</text></svg></span>
                     <span class="game-info">
@@ -692,7 +829,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card hilo" id="card-hilo" href="../higher-lower/?v=1797343434">
+                <a class="game-card hilo" id="card-hilo" href="../higher-lower/?v=1797577574">
                     <span class="badge-18 new">NEW</span>
                     <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="hlc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23262D"/><stop offset="1" stop-color="#07080B"/></linearGradient><linearGradient id="hlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4C8"/><stop offset=".5" stop-color="#E6C26A"/><stop offset="1" stop-color="#8E6A1E"/></linearGradient></defs><rect x="8" y="12" width="28" height="40" rx="4" transform="rotate(-12 22 32)" fill="url(#hlc)" stroke="#E2BE62" stroke-width="1.8"/><rect x="26" y="10" width="28" height="40" rx="4" transform="rotate(9 40 30)" fill="url(#hlc)" stroke="#E2BE62" stroke-width="1.8"/><text x="41" y="27" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="13" fill="#F6E2A4" transform="rotate(9 40 30)">A</text><path d="M40 30 l-6 7 h12 z" fill="url(#hlg)" stroke="#05070A" stroke-width="1.2" transform="rotate(9 40 30)"/><path d="M19 30 l6 -7 h-12 z" fill="url(#hlg)" stroke="#05070A" stroke-width="1.2" transform="rotate(-12 22 32) translate(0 14)"/><text x="19" y="27" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="13" fill="#F6E2A4" transform="rotate(-12 22 32)">7</text></svg></span>
                     <span class="game-info">
@@ -702,7 +839,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card blackcard" id="card-blackcard" href="../black-card/?v=1797343434">
+                <a class="game-card blackcard" id="card-blackcard" href="../black-card/?v=1797577574">
                     <span class="badge-18 new">NEW</span>
                     <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="bct" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4F58"/><stop offset=".35" stop-color="#1C1F24"/><stop offset=".7" stop-color="#2C3037"/><stop offset="1" stop-color="#0A0B0D"/></linearGradient><linearGradient id="bcg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A1E"/><stop offset=".5" stop-color="#FFF1B8"/><stop offset="1" stop-color="#B8903A"/></linearGradient></defs><rect x="5" y="15" width="54" height="36" rx="5" transform="rotate(-8 32 33)" fill="url(#bct)" stroke="#E2BE62" stroke-width="1.6"/><g transform="rotate(-8 32 33)"><rect x="11" y="24" width="10" height="8" rx="1.5" fill="url(#bcg)" stroke="#3A2A06" stroke-width=".8"/><path d="M11 28 h10 M16 24 v8" stroke="#3A2A06" stroke-width=".6"/><path d="M39 22 L41.5 27 L46 24 L44.5 30 L35.5 30 L34 24 L38.5 27 Z" fill="url(#bcg)" stroke="#3A2A06" stroke-width=".7" stroke-linejoin="round"/><rect x="11" y="39" width="26" height="3" rx="1.5" fill="#E2BE62" opacity=".75"/><rect x="40" y="39" width="12" height="3" rx="1.5" fill="#E2BE62" opacity=".45"/><path d="M5 20 L59 15" stroke="#fff" stroke-opacity=".18" stroke-width="2"/></g></svg></span>
                     <span class="game-info">
@@ -712,7 +849,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
 
-                <a class="game-card kslots" id="card-slots" href="../slots/?v=1797343434">
+                <a class="game-card kslots" id="card-slots" href="../slots/?v=1797577574">
                     <span class="badge-18 new">NEW</span>
                     <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="ksb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2E36"/><stop offset="1" stop-color="#07080B"/></linearGradient><linearGradient id="ksg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A1E"/><stop offset=".5" stop-color="#FFF1B8"/><stop offset="1" stop-color="#B8903A"/></linearGradient></defs><path d="M10 16 Q10 10 16 10 H40 Q46 10 46 16 V54 H10 Z" fill="url(#ksb)" stroke="#E2BE62" stroke-width="1.8"/><path d="M18 5 L21 9 L25 6 L24 11 H16 L15 6 L19 9 Z" fill="url(#ksg)" stroke="#3A2A06" stroke-width=".7" transform="translate(9 -1)"/><rect x="14" y="20" width="28" height="18" rx="2" fill="#F6EEDC" stroke="#E2BE62" stroke-width="1.4"/><path d="M23.3 20 V38 M32.7 20 V38" stroke="#8E6A1E" stroke-width="1"/><text x="18.6" y="33" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="10" fill="#0E7A55">9</text><text x="28" y="33" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="10" fill="#0E7A55">9</text><text x="37.4" y="33" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="10" fill="#0E7A55">4</text><rect x="14" y="43" width="28" height="5" rx="2" fill="url(#ksg)"/><path d="M46 34 H51 V18" fill="none" stroke="url(#ksg)" stroke-width="3" stroke-linecap="round"/><circle cx="51" cy="15" r="4.5" fill="#C23A2A" stroke="#3A0E08" stroke-width="1.2"/><circle cx="49.8" cy="13.6" r="1.3" fill="#fff" opacity=".7"/></svg></span>
                     <span class="game-info">
@@ -722,6 +859,69 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <span class="game-go" aria-hidden="true">PLAY ▶</span>
                 </a>
             </nav>
+            </div>
+
+            <div class="sec-panel" id="panel-xmas" data-sec="xmas" role="tabpanel" aria-labelledby="tab-xmas" hidden>
+                <div class="sec-head xmas">
+                    <svg class="sh-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L44 22 H38 L50 38 H42 L56 56 H8 L22 38 H14 L26 22 H20 Z" fill="#0E6B45" stroke="#E2BE62" stroke-width="2.6" stroke-linejoin="round"/><rect x="27" y="56" width="10" height="6" fill="#5A3410" stroke="#E2BE62" stroke-width="1.6"/><path d="M32 6 l2.4 4.8 5.2 .6 -3.9 3.6 1 5.2 -4.7 -2.6 -4.7 2.6 1 -5.2 -3.9 -3.6 5.2 -.6 z" fill="#FFE08A" stroke="#3A2A06" stroke-width="1"/><circle cx="26" cy="32" r="2.6" fill="#C8242F" stroke="#3A0708" stroke-width="1"/><circle cx="38" cy="44" r="2.6" fill="#FFE08A" stroke="#3A2A06" stroke-width="1"/><circle cx="27" cy="48" r="2.6" fill="#C8242F" stroke="#3A0708" stroke-width="1"/></svg>
+                    <div class="sh-txt">
+                        <span class="sh-kicker">HOLIDAY EDITION</span>
+                        <span class="sh-title">CHRISTMAS WITH THE KING</span>
+                        <span class="sh-sub">The King's list is out, boy. Be good and send.</span>
+                    </div>
+                </div>
+                <nav class="game-list" aria-label="Christmas games">
+                    <a class="game-card hol xc" id="card-naughty" href="../naughty-or-drain/?v=1797577574">
+                        <span class="badge-18 new">NEW</span>
+                        <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="ndg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A1E"/><stop offset=".45" stop-color="#FFF1B8"/><stop offset="1" stop-color="#B8903A"/></linearGradient></defs><path d="M22 6 H46 V12 H22 Z" fill="#F6EEDC" stroke="#3A2A06" stroke-width="1.6"/><path d="M24 12 H44 V32 C44 38 50 38 55 41 C61 45 59 56 51 58 C44 60 38 55 33 51 L22 42 C18 39 18 34 22 31 Z" fill="#8E1420" stroke="#3A0708" stroke-width="2" stroke-linejoin="round"/><path d="M24 13 H44 V20 H24 Z" fill="#F6EEDC" stroke="#3A2A06" stroke-width="1.2"/><path d="M27 36 C30 42 38 46 44 45" stroke="#C8323E" stroke-width="2" fill="none" opacity=".6"/><circle cx="34" cy="30" r="7" fill="url(#ndg)" stroke="#3A2A06" stroke-width="1.3"/><text x="34" y="34" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="10" fill="#2A1C04">$</text></svg></span>
+                        <span class="game-info">
+                            <span class="game-name">NAUGHTY OR DRAIN</span>
+                            <span class="game-tag">Pull from the velvet stocking. Naughty list drains, foot and muscle worship, poppers and Telegram-proof tasks.</span>
+                        </span>
+                        <span class="game-go" aria-hidden="true">PLAY ▶</span>
+                    </a>
+                    <a class="game-card hol xc" id="card-advent" href="../kings-advent/?v=1797577574">
+                        <span class="badge-18 new">NEW</span>
+                        <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="kag" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A1E"/><stop offset=".45" stop-color="#FFF1B8"/><stop offset="1" stop-color="#B8903A"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="6" fill="#0A2A1C" stroke="url(#kag)" stroke-width="2.4"/><g fill="url(#kag)" stroke="#3A2A06" stroke-width="1"><rect x="11" y="11" width="12" height="12" rx="2"/><rect x="26" y="11" width="12" height="12" rx="2"/><rect x="41" y="11" width="12" height="12" rx="2"/><rect x="11" y="26" width="12" height="12" rx="2"/><rect x="26" y="26" width="12" height="12" rx="2"/><rect x="41" y="26" width="12" height="12" rx="2"/><rect x="11" y="41" width="12" height="12" rx="2"/><rect x="26" y="41" width="12" height="12" rx="2"/><rect x="41" y="41" width="12" height="12" rx="2"/></g><g font-family="Lilita One, sans-serif" font-size="7" fill="#2A1C04" text-anchor="middle"><text x="17" y="20">1</text><text x="32" y="20">2</text><text x="47" y="20">3</text><text x="17" y="35">4</text><text x="32" y="35">5</text><text x="47" y="35">6</text><text x="17" y="50">7</text><text x="32" y="50">8</text><text x="47" y="50">9</text></g><circle cx="20.5" cy="17" r="1" fill="#3A2A06"/><circle cx="35.5" cy="32" r="1" fill="#3A2A06"/></svg></span>
+                        <span class="game-info">
+                            <span class="game-name">KING'S ADVENT</span>
+                            <span class="game-tag">12 gilded vault doors. Every door costs more: tributes, poppers rounds and bonus drains.</span>
+                        </span>
+                        <span class="game-go" aria-hidden="true">PLAY ▶</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sec-panel" id="panel-nye" data-sec="nye" role="tabpanel" aria-labelledby="tab-nye" hidden>
+                <div class="sec-head nye">
+                    <svg class="sh-ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="20" fill="#F1DCA0" stroke="#8E6A1E" stroke-width="2.4"/><circle cx="32" cy="36" r="14" fill="none" stroke="#8E6A1E" stroke-width="1.2" stroke-dasharray="1.4 3"/><path d="M32 36 V25 M32 36 L40 39" stroke="#1A1206" stroke-width="2.6" stroke-linecap="round"/><rect x="14" y="6" width="36" height="9" rx="2" fill="#0B0B0F" stroke="#E9D08C" stroke-width="1.4"/><text x="32" y="13.4" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="8" fill="#F6E6B4">2027</text><path d="M8 12 l1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6 -3.4 -3.4 -1.6 3.4 -1.6 z" fill="#FFF1B8"/><path d="M56 18 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4 z" fill="#FFF1B8"/></svg>
+                    <div class="sh-txt">
+                        <span class="sh-kicker">NEW YEAR • BLACK CASH KING</span>
+                        <span class="sh-title">NEW YEAR 2027</span>
+                        <span class="sh-sub">Start 2027 on your knees, boy. Send first.</span>
+                    </div>
+                </div>
+                <nav class="game-list" aria-label="New Year 2027 games">
+                    <a class="game-card hol ny" id="card-countdown" href="../countdown-2027/?v=1797577574">
+                        <span class="badge-18 new">NEW</span>
+                        <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="cdg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A1E"/><stop offset=".45" stop-color="#FFF1B8"/><stop offset="1" stop-color="#B8903A"/></linearGradient></defs><path d="M32 4 V12" stroke="url(#cdg)" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="36" r="22" fill="#0B0B0F" stroke="url(#cdg)" stroke-width="3"/><circle cx="32" cy="36" r="17" fill="none" stroke="#C9A24E" stroke-width="1" stroke-dasharray="1.5 3.2"/><path d="M32 36 V24" stroke="#FFF1B8" stroke-width="2.6" stroke-linecap="round"/><path d="M32 36 L40 39" stroke="#FFF1B8" stroke-width="2.6" stroke-linecap="round"/><circle cx="32" cy="36" r="2.4" fill="#FFF1B8"/><text x="32" y="52" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="8" fill="#E9D08C">2027</text></svg></span>
+                        <span class="game-info">
+                            <span class="game-name">COUNTDOWN DRAIN 2027</span>
+                            <span class="game-tag">NYC midnight ball drop drains, First Send of 2027 multipliers, foot, muscle and poppers rounds.</span>
+                        </span>
+                        <span class="game-go" aria-hidden="true">PLAY ▶</span>
+                    </a>
+                    <a class="game-card hol ny" id="card-champagne" href="../champagne-vault-2027/?v=1797577574">
+                        <span class="badge-18 new">NEW</span>
+                        <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="cvg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6A1E"/><stop offset=".45" stop-color="#FFF1B8"/><stop offset="1" stop-color="#B8903A"/></linearGradient></defs><path d="M27 4 H37 V16 C37 22 44 26 44 36 V58 C44 60 42 61 40 61 H24 C22 61 20 60 20 58 V36 C20 26 27 22 27 16 Z" fill="#0E2A1C" stroke="#03120A" stroke-width="2"/><path d="M27 4 H37 V14 H27 Z" fill="url(#cvg)" stroke="#3A2A06" stroke-width="1.2"/><path d="M24 12 L28 18 M40 12 L36 18" stroke="#C9A24E" stroke-width="1.2"/><rect x="21" y="36" width="22" height="17" rx="2" fill="#0A0A0D" stroke="url(#cvg)" stroke-width="1.4"/><text x="32" y="48" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="8" fill="#F6E6B4">2027</text><path d="M24 28 C23 34 23 40 24 50" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/><path d="M46 8 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2 z" fill="#FFF1B8"/></svg></span>
+                        <span class="game-info">
+                            <span class="game-name">CHAMPAGNE VAULT 2027</span>
+                            <span class="game-tag">VIP 2027 magnum pops, locked 2027 obedience vows, tributes and poppers rounds.</span>
+                        </span>
+                        <span class="game-go" aria-hidden="true">PLAY ▶</span>
+                    </a>
+                </nav>
+            </div>
 
             <section class="tribute-card" aria-label="Tribute">
                 <div class="tribute-title">👑 Tribute Master 👑</div>
@@ -842,6 +1042,96 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             initTelegram();
         })();
     </script>
+
+<!--SEC-BODY-BEGIN--><script id="sec-js">
+(function () {
+  'use strict';
+  var shell = document.getElementById('arcade-shell');
+  var bar = document.querySelector('.sec-bar');
+  var ind = document.getElementById('sec-ind');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.sec-tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.sec-panel'));
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  var current = 'main';
+  var anims = [];
+
+  function place(tab, animate) {
+    var x = tab.offsetLeft, w = tab.offsetWidth;
+    if (!animate) { var t = ind.style.transition; ind.style.transition = 'none'; }
+    ind.style.width = w + 'px';
+    ind.style.transform = 'translateX(' + x + 'px)';
+    if (!animate) { void ind.offsetWidth; ind.style.transition = ''; }
+  }
+  function activeTab() { return tabs.filter(function (t) { return t.dataset.sec === current; })[0]; }
+
+  function enter(panel) {
+    anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = [];
+    if (RM || !panel.animate) return;
+    var items = Array.prototype.slice.call(panel.querySelectorAll('.sec-head, .game-card'));
+    items.forEach(function (el, i) {
+      var card = el.classList.contains('game-card');
+      anims.push(el.animate(
+        card ? [{ opacity: 0, transform: 'translateY(18px) scale(0.9)' }, { opacity: 1, transform: 'translateY(-3px) scale(1.015)', offset: 0.7 }, { opacity: 1, transform: 'translateY(0) scale(1)' }]
+             : [{ opacity: 0, transform: 'translateY(-10px) scale(0.97)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+        { duration: card ? 560 : 460, delay: 40 + i * 70, easing: OUT, fill: 'backwards' }));
+    });
+  }
+
+  function select(sec, opts) {
+    opts = opts || {};
+    var tab = tabs.filter(function (t) { return t.dataset.sec === sec; })[0];
+    if (!tab) return;
+    var changed = sec !== current;
+    current = sec;
+    tabs.forEach(function (t) { var on = t === tab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+    panels.forEach(function (p) { p.hidden = p.dataset.sec !== sec; });
+    shell.setAttribute('data-sec', sec);
+    place(tab, changed && !RM);
+    if (changed) {
+      var main = document.getElementById('main'); if (main) main.scrollTop = 0;
+      var panel = panels.filter(function (p) { return p.dataset.sec === sec; })[0];
+      enter(panel);
+      if (!opts.silent && window.__MX) { try { window.__MX.click(false); } catch (e) {} }
+    }
+    if (opts.focus) tab.focus();
+  }
+
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t.dataset.sec); });
+    t.addEventListener('keydown', function (e) {
+      var k = e.key, n = null;
+      if (k === 'ArrowRight') n = (i + 1) % tabs.length;
+      else if (k === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+      else if (k === 'Home') n = 0; else if (k === 'End') n = tabs.length - 1;
+      if (n === null) return;
+      e.preventDefault(); select(tabs[n].dataset.sec, { focus: true });
+    });
+  });
+
+  /* swipe between sections on the list area */
+  var sx = null, sy = null, main = document.getElementById('main');
+  if (main) {
+    main.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    main.addEventListener('touchend', function (e) {
+      if (sx === null) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      var i = tabs.indexOf(activeTab()); var n = dx < 0 ? i + 1 : i - 1;
+      if (n >= 0 && n < tabs.length) select(tabs[n].dataset.sec);
+    }, { passive: true });
+  }
+
+  function fromHash() { var h = (location.hash || '').replace('#', ''); return tabs.some(function (t) { return t.dataset.sec === h; }) ? h : null; }
+  window.addEventListener('hashchange', function () { var h = fromHash(); if (h) select(h); });
+  var start = fromHash();
+  if (start && start !== 'main') select(start, { silent: true }); else shell.setAttribute('data-sec', 'main');
+  place(activeTab(), false);
+  window.addEventListener('resize', function () { place(activeTab(), false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(activeTab(), false); });
+  window.addEventListener('load', function () { place(activeTab(), false); });
+  window.__SEC = { select: select, current: function () { return current; } };
+})();
+</script><!--SEC-BODY-END-->
 <!--MX-BODY-BEGIN--><script id="mx-js">
 (function () {
 'use strict';
