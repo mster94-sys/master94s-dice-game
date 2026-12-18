@@ -94,6 +94,10 @@ html, body { width: 100%; height: 100dvh; overflow: hidden; background: #1B0F3A;
 .hud-btns { display: flex; gap: 6px; flex-shrink: 0; }
 .icon-btn { width: 32px; height: 30px; border-radius: 10px; border: 2.5px solid var(--ink); background: var(--char-grad); color: var(--gold-hi); font-size: 0.95rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 3px 0 var(--ink); transition: transform 0.25s cubic-bezier(0.34, 1.9, 0.5, 1); }
 .icon-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+
+.tg-user-greeting { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-btn.reset-pill { width: auto; padding: 0 8px; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.02em; white-space: nowrap; gap: 3px; }
+@media (max-width: 350px) { .icon-btn.reset-pill { padding: 0 6px; font-size: 0.68rem; } }
 .icon-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .brand { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; }
 .brand-top { display: flex; align-items: flex-end; justify-content: center; gap: 6px; max-width: 100%; }
@@ -512,7 +516,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
   <div class="tg-user-bar">
     <span class="tg-user-greeting" id="tg-greeting">KINGOPOLY • ADULTS 18+</span>
     <div class="hud-btns">
-      <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute music">🔊</button>
+      <button type="button" class="icon-btn reset-pill" id="btn-reset" aria-label="Reset round" title="Reset round">↻ Reset</button>
+        <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute music">🔊</button>
       <button type="button" class="icon-btn" id="btn-edit" aria-label="King's Edit settings">⚙️</button>
       <button type="button" class="icon-btn" id="btn-rules" aria-label="How to play">📜</button>
     </div>
@@ -665,7 +670,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
   </div>
   <div class="sec-h">TABS AND PROOFS</div>
   <p class="sheet-p" id="tab-note">Tabs owed: $0.</p>
-  <div class="row2"><button type="button" class="btn danger" id="clear-tab">CLEAR ALL TABS</button><button type="button" class="btn ghost" id="clear-proofs">CLEAR PROOF LIST</button></div>
+  <div class="row2"><button type="button" class="btn danger" id="clear-tab">RESET GAME &amp; TAB</button><button type="button" class="btn ghost" id="clear-proofs">CLEAR PROOF LIST</button></div>
   <div class="sec-h">SUBS PLAYING</div>
   <div class="seg" id="subs-seg"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
   <p class="sheet-p" id="subs-note">Changing the number of subs starts a new game.</p>
@@ -1540,7 +1545,7 @@ function renderEdit() {
   $('new-btn').textContent = confirmNew ? 'TAP AGAIN TO RESET' : 'NEW GAME';
   const tot = totalOwed(), np = state.players.reduce((a, p) => a + (p.proofs || []).length, 0);
   $('tab-note').textContent = 'Tabs owed: ' + money(tot) + '. Proofs listed: ' + np + '. Subs can\u2019t clear their own tab. Only you, King.';
-  $('clear-tab').textContent = confirmTab ? 'TAP AGAIN: CLEAR ' + money(tot) : 'CLEAR ALL TABS';
+  $('clear-tab').textContent = confirmTab ? 'TAP AGAIN: RESET & CLEAR ' + money(tot) : 'RESET GAME & TAB';
   $('clear-proofs').disabled = np === 0;
   $('subs-note').textContent = pendingN ? 'Tap ' + pendingN + ' again to start a new game with ' + pendingN + (pendingN > 1 ? ' subs.' : ' sub.') : 'Changing the number of subs starts a new game.';
 }
@@ -1575,9 +1580,17 @@ function wire() {
   $('clear-tab').addEventListener('click', () => {
     if (!kingOpen) return;
     if (!confirmTab) { confirmTab = true; renderEdit(); return; }
-    confirmTab = false; state.players.forEach((p) => { p.owed = 0; p.proofs = []; }); save(); renderHud(); renderEdit(); renderProofs(); toast('TABS CLEARED BY THE KING', 2000); haptic('success');
+    confirmTab = false; state.players.forEach((p) => { p.owed = 0; p.proofs = []; p.pos = 0; p.laps = 0; }); state.turn = 0; state.rolls = 0; if (!popActive()) { state.phase = 'idle'; state.pending = null; state.offer = null; $('card-ov').hidden = true; } save(); buildBoard(); renderHud(); renderEdit(); renderProofs(); toast('GAME & TAB RESET BY THE KING', 2000); haptic('success');
   });
   $('clear-proofs').addEventListener('click', () => { if (!kingOpen) return; state.players.forEach((p) => { p.proofs = []; }); save(); renderEdit(); renderProofs(); toast('PROOF LIST CLEARED', 1600); });
+  $('btn-reset').addEventListener('click', () => {
+    if (popActive()) { toast('Finish exhale & breathe first', 1800); haptic('warning'); return; }
+    state.players.forEach((p) => { p.pos = 0; p.laps = 0; });
+    state.turn = 0; state.rolls = 0; state.phase = 'idle'; state.pending = null; state.offer = null;
+    $('card-ov').hidden = true;
+    save(); buildBoard(); renderHud();
+    toast(totalOwed() > 0 ? 'BOARD RESET · TAB KEPT' : 'BOARD RESET', 1800); haptic('light');
+  });
   $('btn-mute').addEventListener('click', () => { Sound.unlock(); Sound.setMuted(!Sound.isMuted()); syncMute(); });
   $('view-btn').addEventListener('click', () => { setView(viewMode === 'board' ? 'follow' : 'board'); haptic('light'); });
   $('stop-btn').addEventListener('click', stopDizzy);

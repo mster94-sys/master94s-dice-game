@@ -48,6 +48,10 @@ html, body { width: 100%; height: 100dvh; overflow: hidden; background: #030405;
 .hud-btns { display: flex; gap: 6px; flex-shrink: 0; }
 .icon-btn { width: 32px; height: 30px; border-radius: 9px; border: 1.5px solid var(--gold-line); background: var(--dark-grad); color: var(--gold-hi); font-size: 0.95rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 3px 0 #000; transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-out), filter 0.25s; }
 .icon-btn:active { transform: translateY(3px) scale(0.96); box-shadow: 0 0 0 #000, 0 0 12px rgba(226, 190, 98, 0.5); }
+
+.tg-user-greeting { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-btn.reset-pill { width: auto; padding: 0 8px; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.02em; white-space: nowrap; gap: 3px; }
+@media (max-width: 350px) { .icon-btn.reset-pill { padding: 0 6px; font-size: 0.68rem; } }
 .icon-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .brand { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; }
 .brand-top { display: flex; align-items: flex-end; justify-content: center; gap: 8px; max-width: 100%; }
@@ -538,7 +542,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
   <div class="tg-user-bar">
     <span class="tg-user-greeting" id="tg-greeting">HIGHER OR LOWER • 18+</span>
     <div class="hud-btns">
-      <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute music">🔊</button>
+      <button type="button" class="icon-btn reset-pill" id="btn-reset" aria-label="Reset round" title="Reset round">↻ Reset</button>
+        <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute music">🔊</button>
       <button type="button" class="icon-btn" id="btn-edit" aria-label="King's Edit settings">⚙️</button>
       <button type="button" class="icon-btn" id="btn-rules" aria-label="How to play">📜</button>
     </div>
@@ -675,7 +680,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
   </div>
   <div class="sec-h">TABS AND PROOFS</div>
   <p class="sheet-p" id="tab-note">Tab owed: $0.</p>
-  <div class="row2"><button type="button" class="btn danger" id="clear-tab">CLEAR TAB</button><button type="button" class="btn ghost" id="clear-proofs">CLEAR PROOF LIST</button></div>
+  <div class="row2"><button type="button" class="btn danger" id="clear-tab">RESET GAME &amp; TAB</button><button type="button" class="btn ghost" id="clear-proofs">CLEAR PROOF LIST</button></div>
   <button type="button" class="btn ghost" id="edit-reset">DEFAULTS</button>
   <button type="button" class="btn gold" id="edit-close">DONE</button>
   </div>
@@ -1400,7 +1405,7 @@ function renderEdit() {
   CATS.forEach((c) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cat-row' + (catOn(c.id) ? '' : ' off'); b.dataset.cat = c.id; const s = document.createElement('span'); s.textContent = c.name; const t = document.createElement('b'); t.textContent = catOn(c.id) ? 'ON' : 'OFF'; b.appendChild(s); b.appendChild(t); grid.appendChild(b); });
   const ta = $('alt-text'); if (document.activeElement !== ta) ta.value = edit.alt;
   $('tab-note').textContent = 'Tab owed: ' + money(state.owed) + '. Proofs listed: ' + state.proofs.length + '. Best streak: \u00D7' + (state.best || 0) + '. Subs can\u2019t clear their own tab. Only you, King.';
-  $('clear-tab').textContent = confirmTab ? 'TAP AGAIN: CLEAR ' + money(state.owed) : 'CLEAR TAB';
+  $('clear-tab').textContent = confirmTab ? 'TAP AGAIN: RESET & CLEAR ' + money(state.owed) : 'RESET GAME & TAB';
   $('clear-proofs').disabled = state.proofs.length === 0;
 }
 function editChanged() { cleanEdit(); saveEdit(); renderEdit(); renderHud(); }
@@ -1428,7 +1433,7 @@ function wire() {
   $('clear-tab').addEventListener('click', () => {
     if (!kingOpen) return;
     if (!confirmTab) { confirmTab = true; renderEdit(); return; }
-    confirmTab = false; state.owed = 0; state.proofs = []; save(); renderHud(); renderEdit(); renderProofs(); toast('TAB CLEARED BY THE KING', 2000); haptic('success');
+    confirmTab = false; state.owed = 0; state.rounds = 0; state.best = 0; state.proofs = []; if (!popActive()) { state.round = null; state.phase = 'idle'; state.pending = null; state.offer = null; $('card-ov').hidden = true; if (typeof layer !== 'undefined' && layer) layer.innerHTML = ''; renderChips(true); } save(); renderHud(); renderEdit(); renderProofs(); toast('GAME & TAB RESET BY THE KING', 2000); haptic('success');
   });
   $('clear-proofs').addEventListener('click', () => { if (!kingOpen) return; state.proofs = []; save(); renderEdit(); renderProofs(); toast('PROOF LIST CLEARED', 1600); });
   document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => { if (!kingOpen) return; const k = b.dataset.step; edit[k] = edit[k] + Number(b.dataset.d) * LIMITS[k][2]; editChanged(); }));
@@ -1436,6 +1441,14 @@ function wire() {
   $('alt-seg').addEventListener('click', (e) => { if (!kingOpen) return; const b = e.target.closest('button'); if (!b) return; edit.altUsd = Number(b.dataset.alt); editChanged(); });
   $('alt-text').addEventListener('input', (e) => { if (!kingOpen) return; edit.alt = e.target.value.slice(0, 90); saveEdit(); });
   $('edit-reset').addEventListener('click', () => { if (!kingOpen) return; edit = freshEdit(); editChanged(); });
+  $('btn-reset').addEventListener('click', () => {
+    if (popActive()) { toast('Finish exhale & breathe first', 1800); haptic('warning'); return; }
+    state.round = null; state.rounds = 0; state.best = 0; state.phase = 'idle'; state.pending = null; state.offer = null;
+    $('card-ov').hidden = true;
+    if (typeof layer !== 'undefined' && layer) layer.innerHTML = '';
+    renderChips(true); save(); renderHud();
+    toast(state.owed > 0 ? 'TABLE RESET · TAB KEPT' : 'TABLE RESET', 1800); haptic('light');
+  });
   $('btn-mute').addEventListener('click', () => { Sound.unlock(); Sound.setMuted(!Sound.isMuted()); syncMute(); });
   $('stop-btn').addEventListener('click', stopDizzy);
   document.querySelectorAll('.ext-link').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); haptic('light'); openExternal(a.getAttribute('href')); }));

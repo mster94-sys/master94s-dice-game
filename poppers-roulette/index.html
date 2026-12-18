@@ -178,6 +178,18 @@
         .hud-btn.rules { background: var(--gold-grad); color: var(--ink); text-shadow: none; flex: 0 0 44px; font-size: 1.1rem; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 4px 0 #9A5A06, 0 4px 0 3px var(--ink); }
         .hud-btn.rules:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 0 0 #9A5A06, 0 0 0 3px var(--ink); }
         .hud-btn.sound { flex: 0 0 44px; padding: 0; font-size: 1rem; }
+        
+        .hud-btn.reset-hud { flex: 0 1 auto; padding: 0 10px; font-size: 0.78rem; white-space: nowrap; }
+        .hud-btn.edit-hud { flex: 0 0 40px; padding: 0; font-size: 1rem; }
+        .edit-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid rgba(255, 211, 78, 0.35); background: rgba(6, 10, 26, 0.85); color: #fff; font: inherit; font-weight: 800; font-size: 0.95rem; margin-bottom: 10px; }
+        .edit-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .edit-btn { flex: 1 1 140px; min-height: 44px; border-radius: 12px; border: 2.5px solid var(--ink); font-family: 'Lilita One', cursive; font-size: 0.95rem; letter-spacing: 0.03em; cursor: pointer; padding: 8px 12px; }
+        .edit-btn.gold { background: var(--gold-grad); color: var(--ink); box-shadow: 0 4px 0 #9A5A06; }
+        .edit-btn.danger { background: linear-gradient(180deg, #FF5A7A, #B8173A); color: #fff; box-shadow: 0 4px 0 #5E0A1D; }
+        @media (max-width: 360px) {
+            .hud-btn.sound, .hud-btn.rules, .hud-btn.edit-hud { flex: 0 0 36px; }
+            .hud-btn.reset-hud { padding: 0 7px; font-size: 0.72rem; }
+        }
         .hud-btn.sound.muted { filter: grayscale(0.7); opacity: 0.8; }
 
         /* ---------------- MAIN SCROLL AREA ---------------- */
@@ -606,6 +618,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             </div>
             <div class="hud-actions">
                 <button type="button" class="hud-btn invite" id="btn-invite">INVITE</button>
+                <button type="button" class="hud-btn reset-hud" id="btn-top-reset" aria-label="Reset round" title="Reset round">↻ Reset</button>
+                <button type="button" class="hud-btn edit-hud" id="btn-edit" aria-label="King's Edit" title="King's Edit">⚙️</button>
                 <button type="button" class="hud-btn sound" id="btn-sound" aria-label="Toggle sound" title="Toggle sound">🔊</button>
                 <button type="button" class="hud-btn rules" id="btn-rules" aria-label="Open rules" title="Rules">?</button>
             </div>
@@ -751,6 +765,27 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 <p>Your running <strong>Tribute owed</strong> is at the top. Tap <strong>Send tribute</strong> to pay. Questions? <a href="#" data-link="telegram" id="rules-contact">Message Master 94 on Telegram</a>.</p>
             </div>
             <button type="button" class="sheet-close" id="rules-close">Got it</button>
+        </aside>
+        <aside class="drawer-sheet" id="edit-sheet" aria-label="King's Edit">
+            <div class="sheet-handle"></div>
+            <h2 class="sheet-heading">👑 King's Edit</h2>
+            <div id="edit-lock" class="rule-box">
+                <h3>KING'S CODE</h3>
+                <p>Enter the King's code to clear the sub's unpaid tab and reset the full game.</p>
+                <input type="password" class="edit-input" id="king-code" placeholder="Enter King's code" autocomplete="off">
+                <p id="edit-err" style="color:#FF7A94;font-weight:800;margin:0 0 8px;display:none;">Wrong code.</p>
+                <div class="edit-row">
+                    <button type="button" class="edit-btn gold" id="unlock-btn">UNLOCK</button>
+                </div>
+            </div>
+            <div id="edit-body" class="rule-box" style="display:none;">
+                <h3>SUB TAB &amp; GAME RESET</h3>
+                <p id="tab-note">Tab owed: $0.</p>
+                <div class="edit-row">
+                    <button type="button" class="edit-btn danger" id="clear-tab">RESET GAME &amp; TAB</button>
+                </div>
+            </div>
+            <button type="button" class="sheet-close" id="edit-close">Done</button>
         </aside>
         <div class="toast" id="toast"></div>
     </div>
@@ -1928,17 +1963,42 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             copyText(text + '\n' + BOT_URL, (ok) => toast(ok ? 'Invite copied! Send it to a friend' : BOT_URL));
         }
 
-        function confirmReset(cb) {
-            const msg = 'Reset tribute owed, spins, seconds and history? This cannot be undone.';
-            try { if (tg && typeof tg.showConfirm === 'function' && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) { tg.showConfirm(msg, cb); return; } } catch (_) {}
-            cb(window.confirm(msg));
+        const KING_HASH = '1dt0s92';
+        function khash(str) { let h = 5381; const t = 'k94|' + String(str).trim().toUpperCase(); for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+        let kingOpen = false, confirmTab = false;
+        function popLocked() {
+            return spinning || state.phase === 'sniff' || state.phase === 'hold' || state.phase === 'exhale' || state.phase === 'cool' || (state.coolEnd && Date.now() < state.coolEnd);
         }
         function resetAll() {
-            confirmReset((ok) => {
-                if (!ok) return;
-                state.owed = 0; state.spins = 0; state.secs = 0; state.best = 0; state.history = [];
-                save(); haptic('warning'); toast('Totals reset'); render();
-            });
+            if (popLocked()) {
+                haptic('warning'); toast('Finish exhale & breathe first');
+                return;
+            }
+            state.spins = 0; state.secs = 0; state.best = 0; state.history = [];
+            state.phase = 'idle'; state.current = null; state.pending = null;
+            save(); haptic('light');
+            toast(state.owed > 0 ? 'Round reset · Tab kept (' + money(state.owed) + ')' : 'Round reset');
+            render();
+        }
+        function renderEdit() {
+            $('edit-lock').style.display = kingOpen ? 'none' : '';
+            $('edit-body').style.display = kingOpen ? '' : 'none';
+            $('tab-note').textContent = 'Tab owed: ' + money(state.owed) + '.';
+            $('clear-tab').textContent = confirmTab ? 'TAP AGAIN: RESET & CLEAR ' + money(state.owed) : 'RESET GAME & TAB';
+        }
+        function openEdit(open) {
+            if (!open) { kingOpen = false; confirmTab = false; $('king-code').value = ''; $('edit-err').style.display = 'none'; }
+            $('edit-sheet').classList.toggle('open', open);
+            $('sheet-backdrop').classList.toggle('open', open);
+            renderEdit();
+        }
+        function tryUnlock() {
+            if (khash($('king-code').value) === KING_HASH) {
+                kingOpen = true; confirmTab = false; $('edit-err').style.display = 'none'; $('king-code').value = '';
+                renderEdit(); haptic('success');
+            } else {
+                $('edit-err').style.display = ''; haptic('warning');
+            }
         }
 
         function setSoundIcon() { const b = $('btn-sound'); b.textContent = muted ? '🔇' : '🔊'; b.classList.toggle('muted', muted); }
@@ -1980,9 +2040,23 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             $('stop-btn').addEventListener('click', stopSniffEarly);
             $('btn-invite').addEventListener('click', invite);
             $('btn-reset').addEventListener('click', resetAll);
-            $('btn-rules').addEventListener('click', () => { haptic('light'); openRules(true); });
+            $('btn-top-reset').addEventListener('click', resetAll);
+            $('btn-edit').addEventListener('click', () => { haptic('light'); openRules(false); openEdit(true); });
+            $('edit-close').addEventListener('click', () => openEdit(false));
+            $('unlock-btn').addEventListener('click', tryUnlock);
+            $('king-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
+            $('clear-tab').addEventListener('click', () => {
+                if (!kingOpen) return;
+                if (!confirmTab) { confirmTab = true; renderEdit(); return; }
+                confirmTab = false;
+                state.owed = 0; state.spins = 0; state.secs = 0; state.best = 0; state.history = [];
+                if (!popLocked()) { state.phase = 'idle'; state.current = null; state.pending = null; }
+                save(); render(); renderEdit();
+                haptic('success'); toast('GAME & TAB RESET BY THE KING');
+            });
+            $('btn-rules').addEventListener('click', () => { haptic('light'); openEdit(false); openRules(true); });
             $('rules-close').addEventListener('click', () => openRules(false));
-            $('sheet-backdrop').addEventListener('click', () => openRules(false));
+            $('sheet-backdrop').addEventListener('click', () => { openRules(false); openEdit(false); });
             $('btn-sound').addEventListener('click', () => {
                 muted = !muted; try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) {}
                 setSoundIcon(); haptic('light'); musicMuteChanged(); if (!muted) beep(660, 0.08, 0.05);

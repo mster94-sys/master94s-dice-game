@@ -64,6 +64,11 @@ button, a { font-family: inherit; }
   filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.85));
 }
 .hud-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.brand-col { min-width: 0; }
+.hud-actions { flex-shrink: 0; }
+.icon-btn.reset-pill { width: auto; padding: 0 9px; font-size: 12px; font-weight: 900; letter-spacing: 0.02em; white-space: nowrap; gap: 3px; }
+@media (max-width: 380px) { .icon-btn { width: 32px; height: 32px; font-size: 14px; } .icon-btn.reset-pill { width: auto; padding: 0 7px; font-size: 11px; } .game-title { font-size: 1.08rem; } }
 .icon-btn {
   position: relative; width: 36px; height: 36px; border-radius: 11px; border: 1.5px solid var(--gold-line);
   background: var(--dark-grad); color: var(--gold-hi); font-size: 15px; font-weight: 900;
@@ -423,6 +428,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
       <h1 class="game-title">CHAMPAGNE VAULT 2027</h1>
     </div>
     <div class="hud-actions">
+      <button type="button" class="icon-btn reset-pill" id="btn-reset" aria-label="Reset vault" title="Reset vault">↻ Reset</button>
       <button type="button" class="icon-btn" id="btn-rules" aria-label="Rules">?</button>
       <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute sound" aria-pressed="false">🔊</button>
       <button type="button" class="icon-btn" id="btn-edit" aria-label="King's Edit">👑</button>
@@ -583,7 +589,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
       <input type="text" class="task-input" id="custom-vow" maxlength="96" placeholder="Leave blank for built-in 2027 vows">
       <p class="sheet-p" id="tab-note" style="margin-top:6px"></p>
       <div class="card-actions">
-        <button type="button" class="btn danger sm" id="clear-tab">CLEAR TAB</button>
+        <button type="button" class="btn danger sm" id="clear-tab">RESET GAME &amp; TAB</button>
         <button type="button" class="btn dark sm" id="reset-bottles">RESET BOTTLES &amp; SEALS</button>
         <button type="button" class="btn dark sm" id="reset-edit">RESET DEFAULTS</button>
       </div>
@@ -1060,7 +1066,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
     document.querySelectorAll('#alt-seg button').forEach((b) => b.classList.toggle('on', Number(b.dataset.alt) === edit.altUsd));
     if (document.activeElement !== $('custom-vow')) $('custom-vow').value = edit.customVow || '';
     $('tab-note').textContent = '2027 Tab owed: ' + money(state.owed) + ' · Popped: ' + state.popped.length + '/6. Subs can’t clear their own tab.';
-    $('clear-tab').textContent = confirmTab ? 'TAP AGAIN: CLEAR ' + money(state.owed) : 'CLEAR TAB';
+    $('clear-tab').textContent = confirmTab ? 'TAP AGAIN: RESET & CLEAR ' + money(state.owed) : 'RESET GAME & TAB';
     $('reset-bottles').textContent = confirmReset ? 'TAP AGAIN: RESET CASE & SEALS' : 'RESET BOTTLES & SEALS';
   }
 
@@ -1099,6 +1105,13 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
   $('btn-rules').addEventListener('click', () => openSheet('rules-sheet'));
   $('btn-settle').addEventListener('click', () => openSheet('pay-sheet'));
   $('btn-edit').addEventListener('click', () => openSheet('edit-sheet'));
+  $('btn-reset').addEventListener('click', () => {
+    if (state.pop) { toast('Finish exhale & breathe first'); return; }
+    state.popped = []; state.seals = [];
+    if ($('card-ov')) $('card-ov').hidden = true;
+    save(); renderHud();
+    toast(state.owed > 0 ? 'VAULT RESET · TAB KEPT' : 'VAULT RESET');
+  });
   $('btn-mute').addEventListener('click', () => { Sound.unlock(); Sound.setMuted(!Sound.isMuted()); syncMute(); });
   $('stop-btn').addEventListener('click', stopDizzy);
 
@@ -1115,7 +1128,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
   $('clear-tab').addEventListener('click', () => {
     if (!kingOpen) return;
     if (!confirmTab) { confirmTab = true; renderEdit(); return; }
-    state.owed = 0; confirmTab = false; save(); renderHud(); renderEdit(); toast('2027 TAB CLEARED BY THE KING');
+    state.owed = 0; state.popped = []; state.seals = []; state.proofs = []; confirmTab = false; if (!state.pop && $('card-ov')) $('card-ov').hidden = true; save(); renderHud(); renderEdit(); toast('2027 GAME & TAB RESET BY THE KING');
   });
   $('reset-bottles').addEventListener('click', () => {
     if (!kingOpen) return;

@@ -68,6 +68,10 @@ html, body {
   text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .hud-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+.tg-user-greeting { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-btn.reset-pill { width: auto; padding: 0 8px; font-size: 11.5px; font-weight: 900; letter-spacing: 0.02em; white-space: nowrap; gap: 3px; }
+@media (max-width: 350px) { .icon-btn.reset-pill { padding: 0 6px; font-size: 11px; } }
 .icon-btn {
   position: relative; width: 32px; height: 32px; border-radius: 9px;
   border: 1px solid var(--gold-line); background: var(--dark-grad);
@@ -446,7 +450,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
     <div class="tg-user-bar">
       <span class="tg-user-greeting" id="tg-greeting">KING'S ADVENT • ADULTS 18+</span>
       <div class="hud-btns">
-        <button type="button" class="icon-btn" id="btn-mute" aria-label="Toggle sound">🔊</button>
+        <button type="button" class="icon-btn reset-pill" id="btn-reset" aria-label="Reset doors" title="Reset doors">↻ Reset</button>
+          <button type="button" class="icon-btn" id="btn-mute" aria-label="Toggle sound">🔊</button>
         <button type="button" class="icon-btn" id="btn-edit" aria-label="King's Edit">⚙️</button>
         <button type="button" class="icon-btn" id="btn-rules" aria-label="Rules">📜</button>
       </div>
@@ -604,7 +609,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
     </div>
     <button type="button" class="btn em" id="save-cfg-btn"><span class="btn-main" style="font-size:15px">SAVE SETTINGS</span></button>
     <button type="button" class="btn dark" id="reset-doors-btn"><span class="btn-main" style="font-size:15px">RESET 12 DOORS</span></button>
-    <button type="button" class="btn ruby" id="clear-tab-btn"><span class="btn-main" style="font-size:15px">CLEAR TAB</span></button>
+    <button type="button" class="btn ruby" id="clear-tab-btn"><span class="btn-main" style="font-size:15px">RESET GAME &amp; TAB</span></button>
   </div>
 </section>
 
@@ -789,7 +794,7 @@ function renderEdit() {
   if (kingOpen) {
     $('cfg-scale').value = String(state.cfg.drainScale);
     $('clear-tab-btn').querySelector('.btn-main').textContent =
-      confirmClear ? 'TAP AGAIN: CLEAR ' + money(state.owed) : 'CLEAR TAB';
+      confirmClear ? 'TAP AGAIN: RESET & CLEAR ' + money(state.owed) : 'RESET GAME & TAB';
     $('reset-doors-btn').querySelector('.btn-main').textContent =
       confirmReset ? 'TAP AGAIN: RESET ALL 12 DOORS' : 'RESET 12 DOORS';
   }
@@ -987,7 +992,14 @@ $('rand-door-btn').addEventListener('click', () => {
 $('pay-btn').addEventListener('click', () => openSheet('sheet-pay'));
 $('btn-rules').addEventListener('click', () => openSheet('sheet-rules'));
 $('btn-edit').addEventListener('click', () => openSheet('sheet-edit'));
-$('btn-mute').addEventListener('click', () => { Sound.toggle(); renderHud(); });
+$('btn-reset').addEventListener('click', () => {
+    if (pop.active) { state.lastLabel = 'Finish exhale & breathe first.'; renderHud(); haptic('warning'); return; }
+    state.opened = []; state.mult = 1;
+    state.lastLabel = state.owed > 0 ? '12 doors reset · Tab kept (' + money(state.owed) + ').' : '12 doors reset. Tap any vault door.';
+    if ($('card-ov')) $('card-ov').hidden = true;
+    save(); renderHud(); haptic('light');
+  });
+  $('btn-mute').addEventListener('click', () => { Sound.toggle(); renderHud(); });
 $('sheet-backdrop').addEventListener('click', closeSheets);
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeSheets));
 
@@ -1017,7 +1029,7 @@ $('clear-tab-btn').addEventListener('click', () => {
   if (!kingOpen) return;
   if (!confirmClear) { confirmClear = true; renderEdit(); return; }
   confirmClear = false;
-  state.owed = 0; state.proofs = []; state.lastLabel = 'Vault tab cleared by the King.';
+  state.owed = 0; state.opened = []; state.mult = 1; state.proofs = []; state.lastLabel = 'Vault & tab reset by the King.'; if (!pop.active && $('card-ov')) $('card-ov').hidden = true;
   save(); renderHud(); renderEdit(); haptic('success');
 });
 
