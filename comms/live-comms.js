@@ -5,7 +5,7 @@
    - Lazy-loads peerjs.min.js ONLY when a user opens or joins a private room.
    - Strictly scoped CSS under #m94-comms-root (zero global leakage).
    - Default Voice-Only; 1-tap Video capped at 480x360 @ 15-20fps, 350 kbps max.
-   - Private room-code gated + King's Edit auth (KING_HASH = '1dt0s92').
+   - Private room-code gated + King's Edit auth (KING_HASH = '56yikk').
    ============================================================================ */
 (function () {
   'use strict';
@@ -23,7 +23,7 @@
   const PEERJS_URL = new URL('peerjs.min.js', OWN_SCRIPT_SRC).href;
 
   // Same King's Edit hash as all Game Room games (never store or log the raw code)
-  const KING_HASH = '1dt0s92';
+  const KING_HASH = '56yikk';
   function khash(s) {
     let h = 5381;
     const t = 'k94|' + String(s || '').trim().toUpperCase();

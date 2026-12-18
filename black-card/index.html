@@ -758,7 +758,7 @@ const DRAIN = [20, 25, 30, 35, 40, 45, 50];   // Cash Drain amounts ($20 to $50)
 const REVEAL_AT = 0.6;         // foil auto-clears once 60% is scratched
 const DEFAULT_ALT = 'Not into poppers? Voice note: thank the King for his mercy. Or pay {$}.';
 /* KING'S CODE: the same code and hash as KINGOPOLY / MYSTERY BOX. Light client-side lock, NOT real security. */
-const KING_HASH = '1dt0s92';
+const KING_HASH = '56yikk';
 function khash(s) { let h = 5381; const t = 'k94|' + String(s).trim().toUpperCase(); for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
 const PROOF = {
   photo: { icon: '\uD83D\uDCF8', name: 'PHOTO' }, video: { icon: '\uD83C\uDFA5', name: 'VIDEO' },
@@ -2005,6 +2005,6 @@ if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot)
 })();
 </script><!--MX-BODY-END-->
 
-<script src="../comms/live-comms.js?v=1797579367" defer></script>
+<script src="../comms/live-comms.js?v=1797581319" defer></script>
 </body>
 </html>

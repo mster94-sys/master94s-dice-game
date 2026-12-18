@@ -739,7 +739,7 @@ const DEFAULTS = { buyIn: 10, drain: 5, tax: 3, fee: 15 };
 const LIMITS = { buyIn: [5, 100, 5], drain: [1, 25, 1], tax: [1, 25, 1], fee: [5, 50, 5] };
 const DEFAULT_ALT = 'Not into poppers? Voice note: thank the King for his mercy. 20 seconds.';
 /* KING'S CODE: the same code and hash as KINGOPOLY and MYSTERY BOX. Light client-side lock, NOT real security. */
-const KING_HASH = '1dt0s92';
+const KING_HASH = '56yikk';
 function khash(s) { let h = 5381; const t = 'k94|' + String(s).trim().toUpperCase(); for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
 const PROOF = {
   photo: { icon: '\uD83D\uDCF8', name: 'PHOTO' }, video: { icon: '\uD83C\uDFA5', name: 'VIDEO' },
@@ -1818,6 +1818,6 @@ if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot)
 })();
 </script><!--MX-BODY-END-->
 
-<script src="../comms/live-comms.js?v=1797579367" defer></script>
+<script src="../comms/live-comms.js?v=1797581319" defer></script>
 </body>
 </html>
