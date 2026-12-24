@@ -1842,7 +1842,7 @@
 
         
         /* Dice video chat (one VIDEO button, same dice room, no code) */
-        #m94-comms-root .m94c-pill { display: none !important; }
+        #m94-comms-root, #m94-comms-root .m94c-pill { display: none !important; pointer-events: none !important; }
         .hud-btn.dice-video-btn { min-width: 52px; }
         .hud-btn.dice-video-btn.is-on { box-shadow: inset 0 0 0 2px #3FE0D0, 0 0 10px rgba(63, 224, 208, 0.55); }
         .hud-btn.dice-video-btn.friend-waiting { animation: diceVideoPulse 1.2s ease-in-out infinite; }
@@ -1899,6 +1899,88 @@
         #dice-video-panel .dice-video-bar button { border: 0; border-radius: 999px; min-height: 30px; padding: 6px 11px; font: 800 11px/1 system-ui, sans-serif; white-space: nowrap; flex-shrink: 0; cursor: pointer; color: #24103F; background: linear-gradient(180deg, #FFF3B0, #F2C14E); }
         #dice-video-panel .dice-video-bar button.is-off { background: linear-gradient(180deg, #4b3869, #2b1d42); color: #d8c8f0; box-shadow: inset 0 0 0 1px rgba(242,193,78,0.4); }
         #dice-video-end { background: linear-gradient(180deg, #FF8A80, #D32F2F) !important; color: #fff !important; }
+
+        /* ---- HD Polish, Leave Game Button, Camera Flip & Clearer Turn State ---- */
+        .leave-game-btn {
+            margin-left: auto;
+            display: inline-flex; align-items: center; gap: 5px;
+            flex-shrink: 0; height: 30px; padding: 0 11px;
+            border-radius: 999px; border: 2px solid var(--ink, #12091E);
+            background: linear-gradient(180deg, #522048 0%, #2D1032 100%);
+            color: #FFD6D6; font-family: 'Lilita One', system-ui, sans-serif;
+            font-size: 0.72rem; letter-spacing: 0.06em; line-height: 1;
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(255, 118, 118, 0.55), 0 3px 0 #14071B;
+            cursor: pointer; white-space: nowrap;
+            transition: transform 0.1s ease, filter 0.12s ease;
+        }
+        .leave-game-btn:hover { filter: brightness(1.14); }
+        .leave-game-btn:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(255,118,118,0.6), 0 1px 0 #14071B; }
+        .leave-game-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+        /* Clearer Turn State Hierarchy */
+        .player-card { transition: opacity 0.18s ease, box-shadow 0.2s ease, transform 0.18s ease; }
+        .player-card:not(.active) { opacity: 0.74; }
+        .player-card.active {
+            opacity: 1;
+            box-shadow: 0 0 0 2px #F2C14E, 0 0 18px rgba(242, 193, 78, 0.36), inset 0 1px 0 rgba(255, 243, 176, 0.35) !important;
+        }
+        .player-card.active .turn-pill {
+            animation: turnPillGlow 1.6s ease-in-out infinite;
+        }
+        @keyframes turnPillGlow {
+            0%, 100% { filter: brightness(1); transform: scale(1); }
+            50% { filter: brightness(1.18); transform: scale(1.04); }
+        }
+        .cartoon-die { will-change: transform; }
+
+        /* HD Video Panel Polish */
+        #dice-video-panel {
+            background: linear-gradient(180deg, rgba(24, 12, 48, 0.98) 0%, rgba(12, 7, 24, 0.99) 100%);
+            border-top: 2px solid rgba(242, 193, 78, 0.62);
+            box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.45);
+        }
+        #dice-video-panel .dice-video-tile {
+            border: 1.5px solid rgba(242, 193, 78, 0.38);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
+        #dice-video-remote-wrap.has-video,
+        #dice-video-remote-wrap.relay-video {
+            border-color: rgba(63, 224, 208, 0.68);
+        }
+        #dice-video-panel .dice-video-tile video {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        #dice-video-panel .dice-video-tile.local video { transform: scaleX(-1) translateZ(0); }
+        #dice-video-panel .dice-video-tile.local.is-rear video { transform: scaleX(1) translateZ(0); }
+        #dice-video-panel .dice-video-label {
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(242, 193, 78, 0.28);
+            font-size: 10px; padding: 3px 8px;
+        }
+        #dice-video-panel .dice-video-bar { gap: 5px; margin-top: 7px; max-width: 520px; margin-left: auto; margin-right: auto; }
+        #dice-video-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; }
+        #dice-video-panel.is-connected #dice-video-status::before {
+            content: ""; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+            background: #3FE0D0; box-shadow: 0 0 8px rgba(63, 224, 208, 0.85);
+        }
+        #dice-video-panel .dice-video-bar button {
+            min-height: 29px; padding: 5px 9px; font-size: 10.5px; letter-spacing: 0.03em;
+            transition: transform 0.08s ease, filter 0.12s ease;
+        }
+        #dice-video-panel .dice-video-bar button:active { transform: scale(0.95); }
+        #dice-video-flip {
+            background: linear-gradient(180deg, #6CECE0 0%, #2CB5A8 100%) !important;
+            color: #062825 !important;
+        }
+        #dice-video-flip.is-rear {
+            background: linear-gradient(180deg, #C79CFF 0%, #8A52E0 100%) !important;
+            color: #fff !important;
+        }
+        @media (max-width: 380px) {
+            #dice-video-panel .dice-video-bar button { padding: 5px 7px; font-size: 10px; }
+            .leave-game-btn { padding: 0 8px; font-size: 0.68rem; }
+        }
 
 </style>
 <!--MX-HEAD-BEGIN--><style id="mx-css">
@@ -1983,6 +2065,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <svg class="kt-crown" viewBox="0 0 64 38" aria-hidden="true"><defs><linearGradient id="dcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2A0"/><stop offset=".5" stop-color="#FFC93C"/><stop offset="1" stop-color="#E2700F"/></linearGradient></defs><path d="M6 34 L3 9 L18 20 L32 3 L46 20 L61 9 L58 34 Z" fill="url(#dcg)" stroke="#170A02" stroke-width="3.2" stroke-linejoin="round"/></svg>
                     <span class="title-pill-94">Master 94s</span>
                     <span class="title-main-text" data-text="Dice Game"><span class="kt-fill">Dice Game</span> 🎲</span>
+                    <button type="button" class="leave-game-btn" id="leave-game-btn" data-action="leave-game" title="Leave room and refresh game" aria-label="Leave Game">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>LEAVE</span>
+                    </button>
                 </div>
 
                 <div class="hud-actions">
@@ -4258,7 +4344,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             const LIVE_PEER_PREFIX = 'm94-dice94s-';
             const LIVE_RELAY_BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
             const LIVE_RELAY_PREFIX = 'm94dice94s/room/';
-            const LIVE_HEARTBEAT_MS = 3000;
+            const LIVE_HEARTBEAT_MS = 2500;
             const LIVE_PEER_TIMEOUT_MS = 11000;
             const LIVE_ICE_SERVERS = [
                 { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
@@ -4946,6 +5032,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             let videoMonitorTimer = null;
             let videoCamOn = true;
             let videoMicOn = true;
+            let videoFacingMode = 'user';
+            let videoSwitchingCam = false;
             let videoMsgQueue = Promise.resolve();
             let videoLocalRecoveryCount = 0;
             let videoLocalRecovering = false;
@@ -4980,6 +5068,18 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     cam.textContent = videoCamOn ? 'CAM ON' : 'CAM OFF';
                     cam.classList.toggle('is-off', !videoCamOn);
                 }
+                const flip = videoEl('dice-video-flip');
+                if (flip) {
+                    const isRear = videoFacingMode === 'environment';
+                    flip.textContent = isRear ? 'BACK' : 'FRONT';
+                    flip.classList.toggle('is-rear', isRear);
+                    flip.setAttribute('aria-label', isRear ? 'Switch to Front Camera' : 'Switch to Back Camera');
+                    flip.setAttribute('title', isRear ? 'Using Back Camera — tap for Front' : 'Using Front Camera — tap for Back');
+                }
+                const localWrap = videoEl('dice-video-local-wrap');
+                if (localWrap) localWrap.classList.toggle('is-rear', videoFacingMode === 'environment');
+                const localLbl = videoEl('dice-video-local-label');
+                if (localLbl) localLbl.textContent = videoFacingMode === 'environment' ? 'YOU • BACK' : 'YOU';
             }
 
             function videoPublish(msg) {
@@ -5017,9 +5117,11 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             function videoMarkConnected() {
                 const wrap = videoEl('dice-video-remote-wrap');
                 if (wrap) wrap.classList.add('has-video');
+                const panel = videoEl('dice-video-panel');
+                if (panel) panel.classList.add('is-connected');
                 videoSetRemoteState('live');
                 videoRetryCount = 0;
-                setVideoStatus(videoRemoteAutoMuted ? 'Video connected (tap friend for sound)' : 'Video connected');
+                setVideoStatus(videoRemoteAutoMuted ? 'Live HD • tap friend for sound' : 'Live HD');
             }
 
             function videoWaitForIce(pc, ms) {
@@ -5091,27 +5193,33 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 return Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve('timeout'), ms))]);
             }
 
-            async function videoGetMedia() {
+            async function videoGetMedia(facing) {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+                const mode = facing || videoFacingMode || 'user';
+                const audioCfg = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000 };
                 const first = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 30, max: 30 }, facingMode: 'user' },
-                    audio: { echoCancellation: true, noiseSuppression: true }
-                }).catch(() => null), 12000);
+                    video: { width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 1280 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: mode } },
+                    audio: audioCfg
+                }).catch(() => null), 10000);
                 if (first && first !== 'timeout') return first;
                 if (first === 'timeout') return null;
                 try {
                     return await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: 'user' },
-                        audio: true
+                        video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: mode } },
+                        audio: audioCfg
                     });
                 } catch (_) {
                     try {
-                        return await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                        return await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode }, audio: true });
                     } catch (__) {
                         try {
-                            return await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+                            return await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                         } catch (___) {
-                            return null;
+                            try {
+                                return await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+                            } catch (____) {
+                                return null;
+                            }
                         }
                     }
                 }
@@ -5126,14 +5234,20 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 try {
                     if (!pc || pc.signalingState === 'closed') return;
                     pc.getSenders().forEach((sender) => {
-                        if (!sender.track || sender.track.kind !== 'video' || typeof sender.getParameters !== 'function') return;
+                        if (!sender.track || typeof sender.getParameters !== 'function') return;
                         try {
                             const params = sender.getParameters() || {};
                             if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-                            params.encodings[0].maxBitrate = 1200000;
-                            params.encodings[0].maxFramerate = 30;
-                            params.encodings[0].scaleResolutionDownBy = 1;
-                            params.degradationPreference = 'maintain-framerate';
+                            if (sender.track.kind === 'video') {
+                                params.encodings[0].maxBitrate = 2500000;
+                                params.encodings[0].maxFramerate = 30;
+                                params.encodings[0].scaleResolutionDownBy = 1;
+                                params.encodings[0].networkPriority = 'high';
+                                params.degradationPreference = 'maintain-framerate';
+                            } else if (sender.track.kind === 'audio') {
+                                params.encodings[0].maxBitrate = 64000;
+                                params.encodings[0].networkPriority = 'high';
+                            }
                             const r = sender.setParameters(params);
                             if (r && r.catch) r.catch(() => {});
                         } catch (_) {}
@@ -5239,7 +5353,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 videoCallStartedAt = Date.now();
                 let pc;
                 try {
-                    pc = new RTCPeerConnection({ iceServers: LIVE_ICE_SERVERS });
+                    pc = new RTCPeerConnection({ iceServers: LIVE_ICE_SERVERS, iceCandidatePoolSize: 6, bundlePolicy: 'max-bundle', rtcpMuxPolicy: 'require' });
                 } catch (_) {
                     // Direct video is unavailable here; the relay video fallback still runs
                     videoPc = null;
@@ -5329,7 +5443,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     videoAttachLocalTracks(pc);
                     const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
                     await pc.setLocalDescription(offer);
-                    await videoWaitForIce(pc, 1500);
+                    await videoWaitForIce(pc, 350);
                     if (pc !== videoPc || !videoOn || !pc.localDescription) return;
                     videoPublish({ t: 'offer', to: partnerId, sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
                     videoSetRemoteState('connecting');
@@ -5556,7 +5670,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (videoRelayTimer) clearInterval(videoRelayTimer);
                 videoRelaySince = 0;
                 videoRelaySending = false;
-                videoRelayTimer = setInterval(videoRelayTick, 120);
+                videoRelayTimer = setInterval(videoRelayTick, 100);
             }
 
             function videoRelayStop() {
@@ -5624,6 +5738,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 videoLocalStream = null;
                 videoLocalAttachedAt = 0;
                 videoAttach(videoEl('dice-video-local'), null, true);
+                videoFacingMode = 'user';
+                videoSwitchingCam = false;
+                const pnl = videoEl('dice-video-panel');
+                if (pnl) pnl.classList.remove('is-connected');
                 videoShowPanel(false);
             }
 
@@ -5713,7 +5831,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         const answer = await answeringPc.createAnswer();
                         if (answeringPc !== videoPc || !videoOn) return;
                         await answeringPc.setLocalDescription(answer);
-                        await videoWaitForIce(answeringPc, 1500);
+                        await videoWaitForIce(answeringPc, 350);
                         if (answeringPc !== videoPc || !videoOn || !answeringPc.localDescription) return;
                         videoPublish({ t: 'answer', to: msg.id, sdp: { type: answeringPc.localDescription.type, sdp: answeringPc.localDescription.sdp } });
                         videoNegotiated = true;
@@ -5759,7 +5877,111 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 videoSyncButtons();
             }
 
+            async function switchDiceVideoCamera() {
+                if (!videoOn || videoSwitchingCam || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+                videoSwitchingCam = true;
+                const prevMode = videoFacingMode;
+                const nextMode = prevMode === 'user' ? 'environment' : 'user';
+                const flipBtn = videoEl('dice-video-flip');
+                if (flipBtn) flipBtn.disabled = true;
+                try {
+                    const keptAudio = videoLocalStream ? videoLocalStream.getAudioTracks().filter((t) => t.readyState === 'live') : [];
+                    if (videoLocalStream) {
+                        videoLocalStream.getVideoTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+                    }
+                    let got = null;
+                    try {
+                        got = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
+                            video: { width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 1280 }, frameRate: { ideal: 30, max: 30 }, facingMode: { exact: nextMode } },
+                            audio: false
+                        }), 6000);
+                    } catch (_) { got = null; }
+                    if (!got || got === 'timeout') {
+                        try {
+                            got = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
+                                video: { width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 1280 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: nextMode } },
+                                audio: false
+                            }), 6000);
+                        } catch (_) { got = null; }
+                    }
+                    if (!got || got === 'timeout') {
+                        try {
+                            got = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                        } catch (_) { got = null; }
+                    }
+                    if (!videoOn) {
+                        if (got && got.getTracks) got.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+                        return;
+                    }
+                    if (!got || !got.getVideoTracks || !got.getVideoTracks().length) {
+                        setVideoStatus('Could not switch camera');
+                        return;
+                    }
+                    const newVideoTrack = got.getVideoTracks()[0];
+                    videoFacingMode = nextMode;
+                    videoCamOn = true;
+                    newVideoTrack.enabled = true;
+                    const combined = new MediaStream([newVideoTrack, ...keptAudio]);
+                    keptAudio.forEach((t) => { t.enabled = videoMicOn; });
+                    videoLocalStream = combined;
+                    videoTuneLocalTracks(combined);
+                    videoBindLocalTrackHealth(combined);
+                    videoAttach(videoEl('dice-video-local'), combined, true);
+                    if (videoPc && videoPc.signalingState !== 'closed') {
+                        const sender = videoPc.getSenders().find((s) => s.track && s.track.kind === 'video')
+                            || videoPc.getSenders().find((s) => !s.track);
+                        if (sender && typeof sender.replaceTrack === 'function') {
+                            try { await sender.replaceTrack(newVideoTrack); } catch (_) {}
+                        } else {
+                            try { videoPc.addTrack(newVideoTrack, combined); } catch (_) {}
+                        }
+                        videoTuneSender(videoPc);
+                    }
+                    videoSyncButtons();
+                    triggerHaptic('light');
+                } finally {
+                    videoSwitchingCam = false;
+                    if (flipBtn) flipBtn.disabled = false;
+                }
+            }
+
+            function leaveAndRefreshGame() {
+                try { if (videoOn) stopDiceVideo(); } catch (_) {}
+                try { leaveLiveRoomNotice(); } catch (_) {}
+                try { if (liveHeartbeatTimer) { clearInterval(liveHeartbeatTimer); liveHeartbeatTimer = null; } } catch (_) {}
+                try { if (liveRelayPingTimer) { clearInterval(liveRelayPingTimer); liveRelayPingTimer = null; } } catch (_) {}
+                try { if (liveRelayWs) { liveRelayWs.onclose = null; liveRelayWs.close(); liveRelayWs = null; } } catch (_) {}
+                try { destroyLivePeer(); } catch (_) {}
+                try {
+                    [
+                        STORAGE_KEYS.P1_BANK, STORAGE_KEYS.P1_BEST,
+                        STORAGE_KEYS.P2_BANK, STORAGE_KEYS.P2_BEST,
+                        STORAGE_KEYS.FLOW, STORAGE_KEYS.ROOM_CODE
+                    ].forEach((k) => localStorage.removeItem(k));
+                } catch (_) {}
+                try {
+                    sessionStorage.removeItem('dice94s_live_self_v1');
+                    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                        const k = sessionStorage.key(i);
+                        if (k && k.indexOf('dice94s_') === 0) sessionStorage.removeItem(k);
+                    }
+                } catch (_) {}
+                playClickSound();
+                triggerHaptic('medium');
+                const cleanUrl = window.location.origin + window.location.pathname;
+                if (window.location.href === cleanUrl) {
+                    window.location.reload();
+                } else {
+                    window.location.replace(cleanUrl);
+                }
+            }
+
             function mountDiceVideoUi() {
+                const leaveBtn = document.getElementById('leave-game-btn');
+                if (leaveBtn && !leaveBtn.dataset.bound) {
+                    leaveBtn.dataset.bound = '1';
+                    leaveBtn.addEventListener('click', leaveAndRefreshGame);
+                }
                 if (videoEl('dice-video-btn')) return;
                 const actions = document.querySelector('.hud-actions');
                 if (actions) {
@@ -5767,30 +5989,32 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     btn.type = 'button';
                     btn.className = 'hud-btn dice-video-btn';
                     btn.id = 'dice-video-btn';
-                    btn.title = 'Video chat with your friend in this room';
                     btn.textContent = 'VIDEO';
-                    btn.addEventListener('click', () => { startDiceVideo(); });
-                    const invite = document.getElementById('share-invite-btn');
-                    if (invite && invite.parentNode === actions) actions.insertBefore(btn, invite.nextSibling);
+                    btn.title = 'Live video chat with your friend in this room';
+                    btn.addEventListener('click', () => { if (videoOn) stopDiceVideo(); else startDiceVideo(); });
+                    const audioBtn = document.getElementById('audio-toggle-btn');
+                    if (audioBtn && audioBtn.parentNode === actions) actions.insertBefore(btn, audioBtn);
                     else actions.appendChild(btn);
                 }
                 const panel = document.createElement('div');
                 panel.id = 'dice-video-panel';
-                panel.setAttribute('aria-label', 'Dice video chat');
+                panel.setAttribute('aria-label', 'Live video chat');
                 panel.innerHTML =
                     '<div class="dice-video-tiles">' +
-                      '<div class="dice-video-tile" id="dice-video-remote-wrap" data-state="waiting"><video id="dice-video-remote" playsinline webkit-playsinline autoplay></video><img id="dice-video-relay" alt="Friend video"><span class="dice-video-placeholder"><i></i><b>FRIEND</b><em></em></span><span class="dice-video-label">FRIEND</span></div>' +
-                      '<div class="dice-video-tile local"><video id="dice-video-local" playsinline webkit-playsinline autoplay muted></video><span class="dice-video-label">YOU</span></div>' +
+                      '<div class="dice-video-tile" id="dice-video-remote-wrap" data-state="waiting"><video id="dice-video-remote" playsinline webkit-playsinline autoplay></video><img id="dice-video-relay" alt="Friend video"><div class="dice-video-placeholder"><i></i><b>FRIEND</b><em></em></div><span class="dice-video-label">FRIEND</span></div>' +
+                      '<div class="dice-video-tile local" id="dice-video-local-wrap"><video id="dice-video-local" playsinline webkit-playsinline autoplay muted></video><span class="dice-video-label" id="dice-video-local-label">YOU</span></div>' +
                     '</div>' +
                     '<div class="dice-video-bar"><span id="dice-video-status">Starting...</span>' +
                       '<button type="button" id="dice-video-mic">MIC ON</button>' +
                       '<button type="button" id="dice-video-cam">CAM ON</button>' +
+                      '<button type="button" id="dice-video-flip" title="Switch Front / Back Camera">FRONT</button>' +
                       '<button type="button" id="dice-video-end">END</button></div>';
                 const deck = document.querySelector('.bottom-deck');
                 if (deck && deck.parentNode) deck.parentNode.insertBefore(panel, deck);
                 else document.body.appendChild(panel);
                 videoEl('dice-video-mic').addEventListener('click', toggleDiceVideoMic);
                 videoEl('dice-video-cam').addEventListener('click', toggleDiceVideoCam);
+                videoEl('dice-video-flip').addEventListener('click', switchDiceVideoCamera);
                 videoEl('dice-video-end').addEventListener('click', stopDiceVideo);
                 const remoteTap = videoEl('dice-video-remote');
                 if (remoteTap) remoteTap.addEventListener('click', () => {
