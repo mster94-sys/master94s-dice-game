@@ -2056,7 +2056,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
 
             <div class="rule-box">
                 <h3>ROOM CODE &amp; SHAREABLE TURN LINK</h3>
-                <p>Use a Room Code with your friend on a second device. Generate/copy a state link or code after a roll to pass live game state across devices.</p>
+                <p>Tap <strong>INVITE</strong> and send the link. Your friend opens it and joins this live room automatically, with no code to type. Both devices then see every roll and bank update live. To join by code instead, type the same Room Code here.</p>
                 <div class="sync-field-row">
                     <input type="text" class="sync-input" id="room-code-input" maxlength="16" placeholder="ROOM CODE (e.g. 94A7)">
                     <button type="button" class="mini-action-btn" id="new-room-btn" data-action="new-room">NEW CODE</button>
@@ -2107,7 +2107,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
 
             <div class="rule-box">
                 <h3>TELEGRAM MINI APP &amp; 2-DEVICE SYNC</h3>
-                <p>Tap <strong>INVITE</strong> to share via Telegram or copy a link, and tap <strong>SYNC</strong> to pass turn codes or connect a Firebase Realtime DB room across two devices.</p>
+                <p>Tap <strong>INVITE</strong> to share your live room link via Telegram or copy it. Your friend opens the link and is connected automatically. In a live room, the host rolls PLAYER 1 and the friend rolls PLAYER 2.</p>
             </div>
 
             <div class="sheet-actions">
@@ -2406,7 +2406,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     const search = window.location.search || '';
                     const hashMatch = hash.match(/state=([^&]+)/);
                     const searchParams = new URLSearchParams(search);
-                    const paramRoom = searchParams.get('room');
+                    const paramRoom = searchParams.get('join') || searchParams.get('room');
                     if (paramRoom) {
                         roomCode = paramRoom.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16) || roomCode;
                     }
@@ -2510,6 +2510,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 renderDieFace(rivalDieEl, lastRivalDieValue);
                 savePersistedState();
                 updateHUD();
+                broadcastLiveState();
 
                 if (!silent && syncStatusNote) {
                     syncStatusNote.textContent = `Loaded state for Room ${roomCode} (Round ${totalRoundsPlayed + 1}, ${players[activePlayer].name}'s turn).`;
@@ -2545,7 +2546,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     const baseUrl = `${window.location.origin}${window.location.pathname}`;
                     const cleanBase = baseUrl.startsWith('http') ? baseUrl : 'https://t.me/share/url';
                     if (baseUrl.startsWith('http')) {
-                        return `${baseUrl}?room=${encodeURIComponent(roomCode)}#state=${encodeURIComponent(encoded)}`;
+                        return `${baseUrl}?join=${encodeURIComponent(roomCode)}#state=${encodeURIComponent(encoded)}`;
                     }
                     return `${cleanBase}?url=${encodeURIComponent('https://t.me/Mstersgamebot')}&text=${encodeURIComponent(`Join Master 94s Dice Game 🎲 — Room ${roomCode}`)}`;
                 } catch (_) {
@@ -2645,6 +2646,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     syncStatusNote.textContent = `Connected to Firebase Room ${roomCode}. Syncing turns...`;
                 }
                 pushFirebaseRoomState();
+                broadcastLiveState();
                 firebasePollingId = setInterval(pollFirebaseRoomState, 2200);
                 updateHUD();
             }
@@ -3435,8 +3437,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 }
 
                 if (tgRoomPill) {
-                    tgRoomPill.textContent = firebaseConnected ? `SYNC: ${roomCode}` : `ROOM: ${roomCode}`;
-                    tgRoomPill.classList.toggle('synced', firebaseConnected);
+                    tgRoomPill.textContent = liveLinked ? `LIVE: ${roomCode}` : (firebaseConnected ? `SYNC: ${roomCode}` : `ROOM: ${roomCode}`);
+                    tgRoomPill.classList.toggle('synced', liveLinked || firebaseConnected);
                 }
             }
 
@@ -3488,17 +3490,19 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     rollerDieTag.classList.toggle('p2-mode', activePlayer === 2);
                 }
 
+                const mySeat = liveSeat();
+                const waitingForFriend = Boolean(mySeat) && activePlayer !== mySeat && !isRolling;
                 if (rollCtaBtn) {
-                    rollCtaBtn.disabled = isRolling;
+                    rollCtaBtn.disabled = isRolling || waitingForFriend;
                     rollCtaBtn.classList.toggle('p2-cta', activePlayer === 2);
                     rollCtaBtn.textContent = isRolling
                         ? `${curr.short} ROLLING...`
-                        : `${curr.name}: ROLL DICE`;
+                        : (waitingForFriend ? `WAITING FOR ${curr.name}...` : `${curr.name}: ROLL DICE`);
                 }
 
                 try {
                     if (tgWebApp && tgWebApp.MainButton) {
-                        if (isRolling) {
+                        if (isRolling || waitingForFriend) {
                             tgWebApp.MainButton.disable();
                         } else {
                             tgWebApp.MainButton.enable();
@@ -3514,6 +3518,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 curr.bank += RELOAD_AMOUNT;
                 savePersistedState();
                 pushFirebaseRoomState();
+                broadcastLiveState();
                 playWinSound(false);
                 triggerHaptic('medium');
                 showFloatingBadge(`${curr.short} +$${RELOAD_AMOUNT}`);
@@ -3576,6 +3581,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 } catch (_) {}
                 savePersistedState();
                 pushFirebaseRoomState();
+                broadcastLiveState();
 
                 if (stateCodeInput) stateCodeInput.value = '';
                 if (floatingTimerId) { clearTimeout(floatingTimerId); floatingTimerId = null; }
@@ -3791,6 +3797,15 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             // --- Core 2-Player Roll Execution ---
             function startRoll() {
                 if (isRolling) return;
+                const seat = liveSeat();
+                if (seat && activePlayer !== seat) {
+                    if (statusBanner) {
+                        statusBanner.className = 'status-banner';
+                        statusBanner.textContent = `${players[activePlayer].name}'s turn. You're ${players[seat].name} on this device.`;
+                    }
+                    triggerHaptic('light');
+                    return;
+                }
 
                 clearRollTimers();
                 isRolling = true;
@@ -3865,6 +3880,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     lastSyncedRemoteTs = Date.now();
                     savePersistedState();
                     pushFirebaseRoomState();
+                broadcastLiveState();
 
                     if (stateCodeInput && activeDrawer === 'sync') {
                         stateCodeInput.value = encodeTurnState();
@@ -3955,19 +3971,16 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     shareOrInviteFriend();
                 } else if (actionName === 'new-room') {
                     playClickSound();
-                    roomCode = generateRoomCode();
-                    if (roomCodeInput) roomCodeInput.value = roomCode;
-                    savePersistedState();
-                    updateHUD();
+                    const freshRoom = generateRoomCode();
+                    switchLiveRoom(freshRoom);
                     if (syncStatusNote) {
-                        syncStatusNote.textContent = `Generated new Room Code: ${roomCode}`;
+                        syncStatusNote.textContent = `Generated new Room Code: ${roomCode}. Tap INVITE and your friend joins automatically.`;
                     }
                 } else if (actionName === 'copy-link') {
                     playClickSound();
                     if (roomCodeInput && roomCodeInput.value.trim()) {
-                        roomCode = roomCodeInput.value.trim().toUpperCase().slice(0, 16);
-                        savePersistedState();
-                        updateHUD();
+                        switchLiveRoom(normalizeRoomInput(roomCodeInput.value));
+                        roomCodeInput.value = roomCode;
                     }
                     const link = buildShareUrl();
                     copyTextFallback(link, (ok) => {
@@ -4096,9 +4109,627 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
 
             window.addEventListener('resize', resizeParticleCanvas);
 
+
+            // --- Live 2-Device Room Sync (no database URL needed) ---
+            // Two transports carry the same small JSON messages for a room:
+            //  1) PeerJS WebRTC data channel (direct device-to-device). The first device in a room
+            //     holds the room's host id; the second connects to it.
+            //  2) A public MQTT relay over a secure WebSocket, so live play also works on
+            //     networks where a direct WebRTC connection cannot be made.
+            // Seat rule: the device that opened the invite link is PLAYER 2; the other device is
+            // PLAYER 1. While nobody else is connected, the game plays exactly as before (pass & play).
+            const LIVE_PEER_PREFIX = 'm94-dice94s-';
+            const LIVE_RELAY_BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+            const LIVE_RELAY_PREFIX = 'm94dice94s/room/';
+            const LIVE_HEARTBEAT_MS = 3000;
+            const LIVE_PEER_TIMEOUT_MS = 11000;
+            const LIVE_ICE_SERVERS = [
+                { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+                { urls: 'stun:stun.cloudflare.com:3478' },
+                {
+                    urls: [
+                        'turn:eu-0.turn.peerjs.com:3478',
+                        'turn:us-0.turn.peerjs.com:3478',
+                        'turn:eu-0.turn.peerjs.com:3478?transport=tcp',
+                        'turn:us-0.turn.peerjs.com:3478?transport=tcp'
+                    ],
+                    username: 'peerjs',
+                    credential: 'peerjsp'
+                }
+            ];
+            const liveSelfId = (() => {
+                try {
+                    const a = new Uint32Array(2);
+                    crypto.getRandomValues(a);
+                    return a[0].toString(36) + a[1].toString(36);
+                } catch (_) {
+                    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+                }
+            })();
+            let liveJoinedViaLink = false;
+            let liveApplyingRemote = false;
+            let liveSeq = 0;
+            let liveLinked = false;
+            let liveLinkedBefore = false;
+            let liveMySeat = 0;              // 1 | 2 | 3 (spectator) | 0 (alone)
+            const liveMembers = new Map();   // id -> { seat, viaLink, seen, rtc }
+            let liveClock = 0;               // logical clock for seat claims
+            let liveMyClaim = 0;
+
+            // PeerJS transport
+            let livePeer = null;
+            let liveConn = null;
+            let liveRole = null;
+            let liveRtcLinked = false;
+            let liveGeneration = 0;
+            let liveRetryTimer = null;
+            let liveRetryDelay = 1500;
+            let livePeerLoadPromise = null;
+
+            // Relay transport
+            let liveRelayWs = null;
+            let liveRelayPingTimer = null;
+            let liveRelayBrokerIdx = 0;
+            let liveRelayPacketId = 0;
+            let liveRelayOpen = false;
+            let liveRelayRetryTimer = null;
+            let liveHeartbeatTimer = null;
+            let liveRelayRoom = '';
+
+            function liveSeat() {
+                if (!liveLinked) return 0;
+                return liveMySeat || 1;
+            }
+
+            function liveNow() {
+                liveClock += 1;
+                return liveClock;
+            }
+
+            // ---------- status text ----------
+            function setLiveNote(text) {
+                if (syncStatusNote) syncStatusNote.textContent = text;
+            }
+
+            function refreshLiveStatus() {
+                const seat = liveSeat();
+                if (liveLinked && seat === 3) {
+                    setLiveNote('Room ' + roomCode + ' already has two players. You are watching.');
+                } else if (liveLinked) {
+                    setLiveNote('Live with your friend in Room ' + roomCode + '. You roll ' + players[seat].name + '; rolls and banks update on both devices.');
+                } else if (liveLinkedBefore) {
+                    setLiveNote('Room ' + roomCode + ': your friend disconnected. Waiting for them to come back...');
+                } else if (liveRole === 'host' || liveRelayOpen) {
+                    setLiveNote('Room ' + roomCode + ' is ready. Tap INVITE and your friend joins automatically.');
+                }
+                if (tgRoomPill) {
+                    tgRoomPill.textContent = liveLinked ? ('LIVE: ' + roomCode) : (firebaseConnected ? ('SYNC: ' + roomCode) : ('ROOM: ' + roomCode));
+                    tgRoomPill.classList.toggle('synced', liveLinked || firebaseConnected);
+                }
+            }
+
+            // ---------- state snapshots ----------
+            function liveSnapshot() {
+                const snap = buildSnapshotPayload();
+                snap.seq = liveSeq;
+                return snap;
+            }
+
+            function broadcastLiveState() {
+                if (liveApplyingRemote) return;
+                liveSeq = Math.max(liveSeq + 1, Date.now());
+                liveSendAll({ t: 'state', s: liveSnapshot() });
+            }
+
+            function applyLiveState(snap) {
+                if (!snap || typeof snap !== 'object') return;
+                liveApplyingRemote = true;
+                try {
+                    const keepRoom = roomCode;
+                    applySnapshotPayload(snap, true);
+                    // The room is defined by the connection, never by a remote payload
+                    if (roomCode !== keepRoom) {
+                        roomCode = keepRoom;
+                        if (roomCodeInput) roomCodeInput.value = roomCode;
+                        savePersistedState();
+                    }
+                    if (typeof snap.seq === 'number') liveSeq = Math.max(liveSeq, snap.seq);
+                    if (stateCodeInput && activeDrawer === 'sync') stateCodeInput.value = encodeTurnState();
+                } finally {
+                    liveApplyingRemote = false;
+                }
+                refreshLiveStatus();
+            }
+
+            // ---------- seats ----------
+            function liveSeatsTakenByOthers() {
+                const taken = new Set();
+                liveMembers.forEach((m) => { if (m.seat === 1 || m.seat === 2) taken.add(m.seat); });
+                return taken;
+            }
+
+            function recomputeLiveMembership() {
+                const wasLinked = liveLinked;
+                const prevSeat = liveMySeat;
+                const others = Array.from(liveMembers.entries());
+                if (!others.length) {
+                    liveLinked = false;
+                    liveMySeat = 0;
+                } else {
+                    liveLinked = true;
+                    liveLinkedBefore = true;
+                    const taken = liveSeatsTakenByOthers();
+                    let seat = liveMySeat;
+                    if (liveJoinedViaLink) {
+                        seat = taken.has(2) && !taken.has(1) ? 1 : 2;
+                        if (taken.has(1) && taken.has(2)) seat = 3;
+                    } else {
+                        // Not an invite-link visitor: take PLAYER 1 unless another non-link device claimed it earlier
+                        const rivalHost = others.some(([, m]) => !m.viaLink && m.seat === 1 && m.claim && liveMyClaim && m.claim < liveMyClaim);
+                        if (rivalHost && !taken.has(2)) seat = 2;
+                        else if (taken.has(1) && !rivalHost && others.some(([, m]) => m.seat === 1 && m.viaLink)) seat = 2;
+                        else seat = 1;
+                        if (seat === 1 && rivalHost) seat = 2;
+                        if (taken.has(1) && taken.has(2) && !(liveMySeat === 1 || liveMySeat === 2)) seat = 3;
+                    }
+                    liveMySeat = seat;
+                }
+                if (liveLinked !== wasLinked || liveMySeat !== prevSeat) {
+                    refreshLiveStatus();
+                    updateHUD();
+                    if (liveLinked && !wasLinked && statusBanner && !isRolling) {
+                        statusBanner.className = 'status-banner win-glow';
+                        statusBanner.textContent = liveMySeat === 3
+                            ? ('Room ' + roomCode + ' already has two players. You are watching.')
+                            : ('Connected! You are ' + players[liveMySeat].name + ' in Room ' + roomCode + '. ' + players[activePlayer].name + ' rolls now.');
+                    }
+                }
+            }
+
+            function livePresenceMsg(type) {
+                return { t: type, id: liveSelfId, seat: liveMySeat, viaLink: liveJoinedViaLink, claim: liveMyClaim, seq: liveSeq };
+            }
+
+            function handleLiveMsg(msg, via) {
+                if (!msg || typeof msg !== 'object' || !msg.id || msg.id === liveSelfId) return;
+                if (typeof msg.claim === 'number') liveClock = Math.max(liveClock, msg.claim);
+                if (msg.t === 'bye') {
+                    if (liveMembers.delete(msg.id)) recomputeLiveMembership();
+                    return;
+                }
+                let m = liveMembers.get(msg.id);
+                const isNew = !m;
+                if (!m) { m = { seat: 0, viaLink: false, claim: 0, seen: 0, rtc: false }; liveMembers.set(msg.id, m); }
+                m.seen = Date.now();
+                if (via === 'rtc') m.rtc = true;
+                if (msg.seat === 1 || msg.seat === 2 || msg.seat === 3) m.seat = msg.seat;
+                m.viaLink = Boolean(msg.viaLink);
+                if (typeof msg.claim === 'number') m.claim = msg.claim;
+
+                const beforeSeat = liveMySeat;
+                recomputeLiveMembership();
+
+                if (msg.t === 'state') {
+                    if (msg.s && typeof msg.s === 'object') {
+                        const rseq = typeof msg.s.seq === 'number' ? msg.s.seq : 0;
+                        if (rseq > liveSeq || (rseq === liveSeq && isNew && liveJoinedViaLink)) applyLiveState(msg.s);
+                    }
+                    return;
+                }
+                if (msg.t === 'hello') {
+                    // Answer with our presence and, if our game is the newer one, our state
+                    liveSendAll(livePresenceMsg('present'));
+                    if (liveSeq >= (Number(msg.seq) || 0)) liveSendAll({ t: 'state', s: liveSnapshot() });
+                    return;
+                }
+                if (msg.t === 'present') {
+                    if (isNew || beforeSeat !== liveMySeat) {
+                        // our seat may have changed; tell the room
+                        liveSendAll(livePresenceMsg('present'));
+                    }
+                }
+            }
+
+            function expireLiveMembers() {
+                const now = Date.now();
+                let changed = false;
+                liveMembers.forEach((m, id) => {
+                    if (m.rtc && liveRtcLinked) { m.seen = now; return; }
+                    if (now - m.seen > LIVE_PEER_TIMEOUT_MS) { liveMembers.delete(id); changed = true; }
+                });
+                if (changed) recomputeLiveMembership();
+            }
+
+            // ---------- sending ----------
+            function liveSendAll(msg) {
+                msg.id = liveSelfId;
+                if (msg.seat === undefined) msg.seat = liveMySeat;
+                try { if (liveConn && liveConn.open) liveConn.send(msg); } catch (_) {}
+                liveRelayPublish(msg);
+            }
+
+            // ---------- relay (public MQTT broker over secure WebSocket) ----------
+            function liveRelayTopic(room) {
+                return LIVE_RELAY_PREFIX + String(room).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+            }
+
+            function mqttRemainingLength(n) {
+                const out = [];
+                do {
+                    let d = n % 128;
+                    n = Math.floor(n / 128);
+                    if (n > 0) d |= 128;
+                    out.push(d);
+                } while (n > 0);
+                return out;
+            }
+
+            function mqttString(s) {
+                const b = new TextEncoder().encode(s);
+                return [b.length >> 8, b.length & 255, ...b];
+            }
+
+            function mqttPacket(type, body) {
+                return new Uint8Array([type, ...mqttRemainingLength(body.length), ...body]);
+            }
+
+            function liveRelayPublish(msg) {
+                const ws = liveRelayWs;
+                if (!ws || !liveRelayOpen || ws.readyState !== 1 || !liveRelayRoom) return;
+                try {
+                    ws.send(mqttPacket(0x30, [...mqttString(liveRelayTopic(liveRelayRoom)), ...new TextEncoder().encode(JSON.stringify(msg))]));
+                } catch (_) {}
+            }
+
+            function stopLiveRelay() {
+                if (liveRelayRetryTimer) { clearTimeout(liveRelayRetryTimer); liveRelayRetryTimer = null; }
+                if (liveHeartbeatTimer) { clearInterval(liveHeartbeatTimer); liveHeartbeatTimer = null; }
+                if (liveRelayPingTimer) { clearInterval(liveRelayPingTimer); liveRelayPingTimer = null; }
+                const ws = liveRelayWs;
+                liveRelayWs = null;
+                try { if (ws) ws.close(); } catch (_) {}
+                liveRelayOpen = false;
+                liveRelayRoom = '';
+            }
+
+            function scheduleLiveRelayReconnect(room) {
+                if (liveRelayRetryTimer) return;
+                liveRelayRetryTimer = setTimeout(() => {
+                    liveRelayRetryTimer = null;
+                    if (room === roomCode) startLiveRelay(room);
+                }, 3000);
+            }
+
+            function startLiveRelay(room) {
+                stopLiveRelay();
+                if (!room || typeof WebSocket !== 'function' || !/^https?:$/.test(window.location.protocol)) return;
+                liveRelayRoom = room;
+                const url = LIVE_RELAY_BROKERS[liveRelayBrokerIdx % LIVE_RELAY_BROKERS.length];
+                let ws;
+                try {
+                    ws = new WebSocket(url, 'mqtt');
+                } catch (_) {
+                    liveRelayBrokerIdx += 1;
+                    scheduleLiveRelayReconnect(room);
+                    return;
+                }
+                ws.binaryType = 'arraybuffer';
+                liveRelayWs = ws;
+                let rx = new Uint8Array(0);
+                const connectTimeout = setTimeout(() => {
+                    if (ws === liveRelayWs && !liveRelayOpen) { try { ws.close(); } catch (_) {} }
+                }, 8000);
+                ws.onopen = () => {
+                    if (ws !== liveRelayWs) return;
+                    const clientId = 'm94d-' + liveSelfId.slice(0, 16) + Math.random().toString(36).slice(2, 6);
+                    ws.send(mqttPacket(0x10, [...mqttString('MQTT'), 4, 0x02, 0, 30, ...mqttString(clientId)]));
+                };
+                ws.onmessage = (ev) => {
+                    if (ws !== liveRelayWs) return;
+                    const chunk = new Uint8Array(ev.data);
+                    const merged = new Uint8Array(rx.length + chunk.length);
+                    merged.set(rx, 0); merged.set(chunk, rx.length);
+                    rx = merged;
+                    // Parse as many complete MQTT packets as are buffered
+                    while (rx.length >= 2) {
+                        let i = 1, mult = 1, len = 0, b;
+                        do {
+                            if (i >= rx.length) return;
+                            b = rx[i++];
+                            len += (b & 127) * mult;
+                            mult *= 128;
+                        } while ((b & 128) !== 0 && i < 5);
+                        if (rx.length < i + len) return;
+                        const type = rx[0] >> 4;
+                        const body = rx.slice(i, i + len);
+                        rx = rx.slice(i + len);
+                        if (type === 2) {
+                            if (body[1] === 0) {
+                                liveRelayPacketId = (liveRelayPacketId % 60000) + 1;
+                                ws.send(mqttPacket(0x82, [liveRelayPacketId >> 8, liveRelayPacketId & 255, ...mqttString(liveRelayTopic(room)), 0]));
+                            } else {
+                                try { ws.close(); } catch (_) {}
+                            }
+                        } else if (type === 9) {
+                            clearTimeout(connectTimeout);
+                            liveRelayOpen = true;
+                            liveSendAll(livePresenceMsg('hello'));
+                            refreshLiveStatus();
+                            liveRelayPingTimer = setInterval(() => {
+                                if (ws === liveRelayWs && ws.readyState === 1) { try { ws.send(new Uint8Array([0xC0, 0])); } catch (_) {} }
+                            }, 15000);
+                        } else if (type === 3) {
+                            const tl = (body[0] << 8) | body[1];
+                            let off = 2 + tl;
+                            try {
+                                handleLiveMsg(JSON.parse(new TextDecoder().decode(body.slice(off))), 'relay');
+                            } catch (_) {}
+                        }
+                    }
+                };
+                ws.onclose = () => {
+                    clearTimeout(connectTimeout);
+                    if (ws !== liveRelayWs) return;
+                    const wasOpen = liveRelayOpen;
+                    liveRelayOpen = false;
+                    liveRelayWs = null;
+                    if (!wasOpen) liveRelayBrokerIdx += 1;
+                    if (room === roomCode) scheduleLiveRelayReconnect(room);
+                };
+                ws.onerror = () => {};
+                if (liveHeartbeatTimer) clearInterval(liveHeartbeatTimer);
+                liveHeartbeatTimer = setInterval(() => {
+                    if (room !== roomCode) return;
+                    if (liveRelayOpen) liveSendAll(livePresenceMsg('hb'));
+                    expireLiveMembers();
+                }, LIVE_HEARTBEAT_MS);
+            }
+
+            // ---------- PeerJS (direct WebRTC) ----------
+            function livePeerJsUrl() {
+                try {
+                    const s = document.querySelector('script[src*="live-comms.js"]');
+                    if (s && s.src) return new URL('peerjs.min.js', s.src).href;
+                } catch (_) {}
+                return 'comms/peerjs.min.js';
+            }
+
+            function loadLivePeerJs() {
+                if (window.Peer) return Promise.resolve(window.Peer);
+                if (livePeerLoadPromise) return livePeerLoadPromise;
+                livePeerLoadPromise = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = livePeerJsUrl();
+                    s.async = true;
+                    s.onload = () => window.Peer ? resolve(window.Peer) : reject(new Error('PeerJS missing'));
+                    s.onerror = () => { livePeerLoadPromise = null; reject(new Error('PeerJS load failed')); };
+                    document.head.appendChild(s);
+                });
+                return livePeerLoadPromise;
+            }
+
+            function liveHostId(room) {
+                return LIVE_PEER_PREFIX + String(room).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+            }
+
+            function destroyLivePeer() {
+                liveGeneration += 1;
+                if (liveRetryTimer) { clearTimeout(liveRetryTimer); liveRetryTimer = null; }
+                try { if (liveConn) liveConn.close(); } catch (_) {}
+                try { if (livePeer) livePeer.destroy(); } catch (_) {}
+                liveConn = null;
+                livePeer = null;
+                liveRole = null;
+                if (liveRtcLinked) {
+                    liveRtcLinked = false;
+                    liveMembers.forEach((m, id) => { if (m.rtc) liveMembers.delete(id); });
+                    recomputeLiveMembership();
+                }
+            }
+
+            function scheduleLiveRetry(room, gen) {
+                if (liveRetryTimer) clearTimeout(liveRetryTimer);
+                liveRetryTimer = setTimeout(() => {
+                    liveRetryTimer = null;
+                    if (gen !== liveGeneration || room !== roomCode) return;
+                    startLivePeer(room);
+                }, liveRetryDelay);
+                liveRetryDelay = Math.min(liveRetryDelay * 1.6, 12000);
+            }
+
+            function onLiveConnOpen(conn) {
+                liveConn = conn;
+                liveRtcLinked = true;
+                liveRetryDelay = 1500;
+                try { conn.send(Object.assign(livePresenceMsg('hello'), { id: liveSelfId })); } catch (_) {}
+            }
+
+            function onLiveConnClosed(conn) {
+                if (conn !== liveConn) return;
+                liveConn = null;
+                if (liveRtcLinked) {
+                    liveRtcLinked = false;
+                    liveMembers.forEach((m, id) => { if (m.rtc) liveMembers.delete(id); });
+                    recomputeLiveMembership();
+                }
+                const gen = liveGeneration;
+                const room = roomCode;
+                setTimeout(() => { if (gen === liveGeneration && room === roomCode && !liveRtcLinked) startLivePeer(room); }, 1200);
+            }
+
+            function wireLiveConn(conn, role) {
+                conn.on('open', () => onLiveConnOpen(conn));
+                conn.on('data', (msg) => handleLiveMsg(msg, 'rtc'));
+                conn.on('close', () => onLiveConnClosed(conn));
+                conn.on('error', () => onLiveConnClosed(conn));
+            }
+
+            function connectAsGuest(PeerCtor, room, gen) {
+                try { if (livePeer) livePeer.destroy(); } catch (_) {}
+                livePeer = null;
+                const peer = new PeerCtor(undefined, { debug: 0, config: { iceServers: LIVE_ICE_SERVERS, sdpSemantics: 'unified-plan' } });
+                livePeer = peer;
+                liveRole = 'guest';
+                peer.on('open', () => {
+                    if (gen !== liveGeneration || peer !== livePeer) return;
+                    const conn = peer.connect(liveHostId(room), { reliable: true });
+                    if (!conn) { scheduleLiveRetry(room, gen); return; }
+                    wireLiveConn(conn, 'guest');
+                    setTimeout(() => {
+                        if (gen === liveGeneration && peer === livePeer && !liveRtcLinked) scheduleLiveRetry(room, gen);
+                    }, 9000);
+                });
+                peer.on('error', (err) => {
+                    if (gen !== liveGeneration || peer !== livePeer) return;
+                    const type = err && err.type;
+                    if (type === 'peer-unavailable') { startLivePeer(room); return; }
+                    if (type === 'unavailable-id' || type === 'browser-incompatible' || type === 'invalid-id' || type === 'invalid-key') return;
+                    scheduleLiveRetry(room, gen);
+                });
+                peer.on('disconnected', () => {
+                    if (gen !== liveGeneration || peer !== livePeer) return;
+                    try { peer.reconnect(); } catch (_) { scheduleLiveRetry(room, gen); }
+                });
+            }
+
+            function becomeHost(PeerCtor, room, gen) {
+                try { if (livePeer) livePeer.destroy(); } catch (_) {}
+                livePeer = null;
+                const peer = new PeerCtor(liveHostId(room), { debug: 0, config: { iceServers: LIVE_ICE_SERVERS, sdpSemantics: 'unified-plan' } });
+                livePeer = peer;
+                peer.on('open', () => {
+                    if (gen !== liveGeneration || peer !== livePeer) return;
+                    liveRole = 'host';
+                    liveRetryDelay = 1500;
+                    refreshLiveStatus();
+                });
+                peer.on('connection', (conn) => {
+                    if (gen !== liveGeneration || peer !== livePeer) return;
+                    if (liveConn && liveConn.open && liveRtcLinked) {
+                        conn.on('open', () => { try { conn.close(); } catch (_) {} });
+                        return;
+                    }
+                    wireLiveConn(conn, 'host');
+                });
+                peer.on('error', (err) => {
+                    if (gen !== liveGeneration || peer !== livePeer) return;
+                    const type = err && err.type;
+                    if (type === 'unavailable-id') { connectAsGuest(PeerCtor, room, gen); return; }
+                    if (type === 'browser-incompatible' || type === 'invalid-id' || type === 'invalid-key') return;
+                    scheduleLiveRetry(room, gen);
+                });
+                peer.on('disconnected', () => {
+                    if (gen !== liveGeneration || peer !== livePeer) return;
+                    try { peer.reconnect(); } catch (_) { scheduleLiveRetry(room, gen); }
+                });
+            }
+
+            function startLivePeer(room) {
+                destroyLivePeer();
+                const gen = liveGeneration;
+                if (!room || !/^https?:$/.test(window.location.protocol)) return;
+                loadLivePeerJs().then((PeerCtor) => {
+                    if (gen !== liveGeneration || room !== roomCode) return;
+                    becomeHost(PeerCtor, room, gen);
+                }).catch(() => {
+                    if (gen !== liveGeneration) return;
+                    scheduleLiveRetry(room, gen);
+                });
+            }
+
+            function startLiveRoom() {
+                const room = roomCode;
+                liveMembers.clear();
+                liveLinkedBefore = false;
+                liveLinked = false;
+                liveMySeat = 0;
+                if (!liveMyClaim) liveMyClaim = Date.now();
+                startLivePeer(room);
+                startLiveRelay(room);
+                refreshLiveStatus();
+            }
+
+            function leaveLiveRoomNotice() {
+                try { liveSendAll({ t: 'bye', id: liveSelfId }); } catch (_) {}
+            }
+
+            function switchLiveRoom(newRoom) {
+                if (!newRoom || newRoom === roomCode) return false;
+                leaveLiveRoomNotice();
+                roomCode = newRoom;
+                liveJoinedViaLink = false;
+                liveMyClaim = Date.now();
+                if (roomCodeInput) roomCodeInput.value = roomCode;
+                savePersistedState();
+                updateHUD();
+                startLiveRoom();
+                return true;
+            }
+
+            function normalizeRoomInput(v) {
+                return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16);
+            }
+
+            // Telegram Mini App invite links carry the room as start_param (t.me/<bot>/<app>?startapp=CODE)
+            function telegramStartRoom() {
+                try {
+                    const unsafe = tgWebApp && tgWebApp.initDataUnsafe;
+                    const sp = unsafe && typeof unsafe.start_param === 'string' ? unsafe.start_param : '';
+                    const m = sp.match(/^(?:room[_-]?)?([A-Za-z0-9_-]{2,16})$/);
+                    return m ? normalizeRoomInput(m[1]) : '';
+                } catch (_) {
+                    return '';
+                }
+            }
+
+            function readStoredSeat(room) {
+                try {
+                    const v = JSON.parse(sessionStorage.getItem('dice94s_live_seat_v1') || 'null');
+                    if (v && v.room === room) return v;
+                } catch (_) {}
+                return null;
+            }
+
+            function storeSeat() {
+                try { sessionStorage.setItem('dice94s_live_seat_v1', JSON.stringify({ room: roomCode, viaLink: liveJoinedViaLink, claim: liveMyClaim })); } catch (_) {}
+            }
+
+            function initLiveRoom() {
+                let urlRoom = '';
+                try {
+                    const sp = new URLSearchParams(window.location.search);
+                    const linkRoom = sp.get('join') || sp.get('room');
+                    urlRoom = linkRoom ? normalizeRoomInput(linkRoom) : telegramStartRoom();
+                } catch (_) {}
+                const stored = readStoredSeat(roomCode);
+                if (urlRoom && urlRoom === roomCode) {
+                    // Reload of an invite link keeps the seat this tab already had
+                    liveJoinedViaLink = stored ? Boolean(stored.viaLink) : true;
+                } else if (stored) {
+                    liveJoinedViaLink = Boolean(stored.viaLink);
+                }
+                if (stored && stored.claim) liveMyClaim = stored.claim;
+                if (!liveMyClaim) liveMyClaim = Date.now();
+                storeSeat();
+                if (roomCodeInput) {
+                    roomCodeInput.addEventListener('change', () => {
+                        const typed = normalizeRoomInput(roomCodeInput.value);
+                        if (typed) switchLiveRoom(typed);
+                        roomCodeInput.value = roomCode;
+                        storeSeat();
+                    });
+                }
+                window.addEventListener('pagehide', () => {
+                    leaveLiveRoomNotice();
+                    try { if (livePeer) livePeer.destroy(); } catch (_) {}
+                });
+                startLiveRoom();
+            }
+
             // --- Initial Boot ---
             initTelegramWebApp();
             loadPersistedState();
+            initLiveRoom();
             renderDieFace(playerDieEl, lastPlayerDieValue);
             renderDieFace(rivalDieEl, lastRivalDieValue);
             syncAudioButton();
