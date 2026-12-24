@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#24103F">
+    <meta name="color-scheme" content="dark">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Master 94s Dice Game 🎲</title>
@@ -1232,6 +1233,7 @@
            gold 3D title with a thick dark outline, black brush-stroke banners.
            ========================================================================= */
         :root {
+            color-scheme: dark;
             --ink: #170A02;
             --bg: #1B0F3A;
             --panel: #4A2380;
@@ -2432,54 +2434,89 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 return code;
             }
 
+            let lastBannerText = '';
+            let lastBannerClass = 'status-banner';
+
             function loadPersistedState() {
-                players[1].bank = readSafeInt(STORAGE_KEYS.P1_BANK, DEFAULT_BANK);
-                players[1].best = Math.max(readSafeInt(STORAGE_KEYS.P1_BEST, DEFAULT_BANK), players[1].bank);
-
-                players[2].bank = readSafeInt(STORAGE_KEYS.P2_BANK, DEFAULT_BANK);
-                players[2].best = Math.max(readSafeInt(STORAGE_KEYS.P2_BEST, DEFAULT_BANK), players[2].bank);
-
                 muted = readSafeString(STORAGE_KEYS.MUTED, 'false') === 'true';
-                roomCode = readSafeString(STORAGE_KEYS.ROOM_CODE, '') || generateRoomCode();
+                const savedRoom = readSafeString(STORAGE_KEYS.ROOM_CODE, '');
+                roomCode = savedRoom || generateRoomCode();
                 firebaseRootUrl = readSafeString(STORAGE_KEYS.FIREBASE_URL, '');
 
-                // Restore turn order, last rolls, ME die and round so a reload mid-game keeps multiplier history
-                try {
-                    const flow = JSON.parse(readSafeString(STORAGE_KEYS.FLOW, '') || 'null');
-                    if (flow && typeof flow === 'object') {
-                        const face = (v) => (v >= 1 && v <= 6 ? v : null);
-                        activePlayer = flow.activePlayer === 2 ? 2 : 1;
-                        meLastRoll = face(flow.meLastRoll);
-                        totalRoundsPlayed = Math.max(0, Number(flow.totalRoundsPlayed) || 0);
-                        lastPlayerDieValue = face(flow.lastPlayerDieValue) || 1;
-                        lastRivalDieValue = face(flow.lastRivalDieValue) || 6;
-                        players[1].lastRoll = face(flow.l1);
-                        players[2].lastRoll = face(flow.l2);
-                        players[1].multLabel = typeof flow.m1 === 'string' ? flow.m1 : '1x';
-                        players[2].multLabel = typeof flow.m2 === 'string' ? flow.m2 : '1x';
-                    }
-                } catch (_) {}
-
-                // Check URL hash or query param for incoming shared turn state
+                // Check URL room first so joining a new room via invite never loads stale banks/turns from an old room
+                let incomingRoom = '';
+                let incomingState = '';
                 try {
                     const hash = window.location.hash || '';
                     const search = window.location.search || '';
                     const hashMatch = hash.match(/state=([^&]+)/);
+                    if (hashMatch && hashMatch[1]) incomingState = decodeURIComponent(hashMatch[1]);
                     const searchParams = new URLSearchParams(search);
                     const paramRoom = searchParams.get('join') || searchParams.get('room');
                     if (paramRoom) {
-                        roomCode = paramRoom.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16) || roomCode;
+                        incomingRoom = paramRoom.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16);
                     } else {
-                        // Telegram Mini App direct links (t.me/<bot>/<app>?startapp=CODE) deliver the room as start_param
                         const tgRoom = telegramStartRoomEarly();
-                        if (tgRoom) roomCode = tgRoom;
-                    }
-                    if (hashMatch && hashMatch[1]) {
-                        applyEncodedState(decodeURIComponent(hashMatch[1]), true);
-                        // Consume the share-link state so a later reload doesn't overwrite newer progress
-                        try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+                        if (tgRoom) incomingRoom = tgRoom;
                     }
                 } catch (_) {}
+
+                const switchingToDifferentRoom = Boolean(incomingRoom && savedRoom && incomingRoom !== savedRoom);
+                if (incomingRoom) roomCode = incomingRoom;
+
+                if (!switchingToDifferentRoom) {
+                    players[1].bank = readSafeInt(STORAGE_KEYS.P1_BANK, DEFAULT_BANK);
+                    players[1].best = Math.max(readSafeInt(STORAGE_KEYS.P1_BEST, DEFAULT_BANK), players[1].bank);
+
+                    players[2].bank = readSafeInt(STORAGE_KEYS.P2_BANK, DEFAULT_BANK);
+                    players[2].best = Math.max(readSafeInt(STORAGE_KEYS.P2_BEST, DEFAULT_BANK), players[2].bank);
+
+                    // Restore turn order, last rolls, ME die, round and live sequence so a reload mid-game stays in sync
+                    try {
+                        const flow = JSON.parse(readSafeString(STORAGE_KEYS.FLOW, '') || 'null');
+                        if (flow && typeof flow === 'object' && (!flow.room || flow.room === roomCode)) {
+                            const face = (v) => (v >= 1 && v <= 6 ? v : null);
+                            activePlayer = flow.activePlayer === 2 ? 2 : 1;
+                            meLastRoll = face(flow.meLastRoll);
+                            totalRoundsPlayed = Math.max(0, Number(flow.totalRoundsPlayed) || 0);
+                            lastPlayerDieValue = face(flow.lastPlayerDieValue) || 1;
+                            lastRivalDieValue = face(flow.lastRivalDieValue) || 6;
+                            players[1].lastRoll = face(flow.l1);
+                            players[2].lastRoll = face(flow.l2);
+                            players[1].multLabel = typeof flow.m1 === 'string' ? flow.m1 : '1x';
+                            players[2].multLabel = typeof flow.m2 === 'string' ? flow.m2 : '1x';
+                            if (typeof flow.seq === 'number' && flow.seq > 0) {
+                                liveSeq = flow.seq;
+                                liveMaxSeenSeq = Math.max(liveMaxSeenSeq, flow.seq);
+                            }
+                            if (typeof flow.bannerText === 'string') lastBannerText = flow.bannerText;
+                            if (typeof flow.bannerClass === 'string') lastBannerClass = flow.bannerClass;
+                        }
+                    } catch (_) {}
+                } else {
+                    // Fresh room via invite link: start clean at $0 / Player 1 until the live room sends state
+                    [1, 2].forEach((id) => {
+                        players[id].bank = DEFAULT_BANK;
+                        players[id].best = DEFAULT_BANK;
+                        players[id].lastRoll = null;
+                        players[id].multLabel = '1x';
+                    });
+                    activePlayer = 1;
+                    meLastRoll = null;
+                    totalRoundsPlayed = 0;
+                    lastPlayerDieValue = 1;
+                    lastRivalDieValue = 6;
+                    lastBannerText = '';
+                    lastBannerClass = 'status-banner';
+                }
+
+                if (incomingState) {
+                    try {
+                        applyEncodedState(incomingState, true);
+                        // Consume the share-link state so a later reload doesn't overwrite newer progress
+                        try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+                    } catch (_) {}
+                }
 
                 if (roomCodeInput) roomCodeInput.value = roomCode;
                 if (firebaseUrlInput) firebaseUrlInput.value = firebaseRootUrl;
@@ -2497,6 +2534,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     localStorage.setItem(STORAGE_KEYS.ROOM_CODE, roomCode);
                     localStorage.setItem(STORAGE_KEYS.FIREBASE_URL, firebaseRootUrl);
                     localStorage.setItem(STORAGE_KEYS.FLOW, JSON.stringify({
+                        room: roomCode,
+                        seq: liveSeq,
                         activePlayer,
                         meLastRoll,
                         totalRoundsPlayed,
@@ -2505,7 +2544,9 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         l1: players[1].lastRoll,
                         m1: players[1].multLabel,
                         l2: players[2].lastRoll,
-                        m2: players[2].multLabel
+                        m2: players[2].multLabel,
+                        bannerText: lastBannerText,
+                        bannerClass: lastBannerClass
                     }));
                 } catch (_) {}
             }
@@ -2532,6 +2573,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         lastRoll: players[2].lastRoll,
                         multLabel: players[2].multLabel
                     },
+                    bannerText: lastBannerText,
+                    bannerClass: lastBannerClass,
                     ts: Date.now()
                 };
             }
@@ -2570,6 +2613,22 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     if (roomCodeInput) roomCodeInput.value = roomCode;
                 }
 
+                if (typeof payload.bannerText === 'string' && payload.bannerText) {
+                    lastBannerText = payload.bannerText;
+                    lastBannerClass = (typeof payload.bannerClass === 'string' && payload.bannerClass) ? payload.bannerClass : 'status-banner';
+                    if (statusBanner && !isRolling) {
+                        statusBanner.className = lastBannerClass;
+                        statusBanner.textContent = lastBannerText;
+                    }
+                } else if (totalRoundsPlayed > 0 && statusBanner && !isRolling) {
+                    const prevRollerId = activePlayer === 1 ? 2 : 1;
+                    const prevRoll = players[prevRollerId].lastRoll;
+                    if (prevRoll) {
+                        statusBanner.className = 'status-banner';
+                        statusBanner.textContent = `${players[prevRollerId].name} rolled ${prevRoll} (+$${PIP_PAYOUTS[prevRoll] || prevRoll}) • ME (${lastRivalDieValue}) • Next: ${players[activePlayer].name}`;
+                    }
+                }
+                if (totalRoundsPlayed > 0 && lastPlayerDieValue) highlightPipStrip(lastPlayerDieValue);
                 renderDieFace(playerDieEl, lastPlayerDieValue);
                 renderDieFace(rivalDieEl, lastRivalDieValue);
                 savePersistedState();
@@ -3555,13 +3614,16 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 }
 
                 const mySeat = liveSeat();
+                if (p1BadgeLabel) p1BadgeLabel.textContent = (liveLinked && mySeat === 1) ? 'PLAYER 1 (YOU)' : 'PLAYER 1';
+                if (p2BadgeLabel) p2BadgeLabel.textContent = (liveLinked && mySeat === 2) ? 'PLAYER 2 (YOU)' : 'PLAYER 2';
+                const isSpectator = mySeat === 3;
                 const waitingForFriend = Boolean(mySeat) && activePlayer !== mySeat && !isRolling;
                 if (rollCtaBtn) {
                     rollCtaBtn.disabled = isRolling || waitingForFriend;
                     rollCtaBtn.classList.toggle('p2-cta', activePlayer === 2);
                     rollCtaBtn.textContent = isRolling
                         ? `${curr.short} ROLLING...`
-                        : (waitingForFriend ? `WAITING FOR ${curr.name}...` : `${curr.name}: ROLL DICE`);
+                        : (isSpectator ? 'ROOM FULL (WATCHING)' : (waitingForFriend ? `WAITING FOR ${curr.name}...` : `${curr.name}: ROLL DICE`));
                 }
 
                 try {
@@ -3940,11 +4002,22 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     totalRoundsPlayed += 1;
 
                     const nextPlayerId = rollerId === 1 ? 2 : 1;
+                    const nextNamePreview = players[nextPlayerId].name;
+                    if (multiplier >= 6) {
+                        lastBannerClass = 'status-banner mega-glow';
+                        lastBannerText = `${roller.name} MEGA 6x! Rolled ${rolledValue} ($${basePay}) × 6 = +$${totalPayout}! Next: ${nextNamePreview}`;
+                    } else if (multiplier > 1) {
+                        lastBannerClass = 'status-banner win-glow';
+                        lastBannerText = `${roller.name} ${bonusParts.join(' + ')}! Rolled ${rolledValue} ($${basePay}) × ${multiplier} = +$${totalPayout}! Next: ${nextNamePreview}`;
+                    } else {
+                        lastBannerClass = 'status-banner';
+                        lastBannerText = `${roller.name} rolled ${rolledValue} (+$${basePay}) • ME rolled ${rivalValue} • +$${totalPayout} added! Next: ${nextNamePreview}`;
+                    }
                     activePlayer = nextPlayerId;
                     lastSyncedRemoteTs = Date.now();
                     savePersistedState();
                     pushFirebaseRoomState();
-                broadcastLiveState();
+                    broadcastLiveState();
 
                     if (stateCodeInput && activeDrawer === 'sync') {
                         stateCodeInput.value = encodeTurnState();
@@ -3998,7 +4071,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         spawnCelebrationParticles(14);
                         if (statusBanner) {
                             statusBanner.className = 'status-banner';
-                            statusBanner.textContent = `${roller.name} rolled ${rolledValue} (+$${basePay}) vs ME (${rivalValue}) • +$${totalPayout} added! Next: ${nextName}`;
+                            statusBanner.textContent = lastBannerText;
                         }
                     }
 
@@ -4436,16 +4509,20 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (msg.t === 'state') {
                     if (msg.s && typeof msg.s === 'object') {
                         const rseq = typeof msg.s.seq === 'number' ? msg.s.seq : 0;
-                        if (rseq > liveSeq) applyLiveState(msg.s);
+                        const rRounds = Number(msg.s.totalRoundsPlayed) || 0;
+                        const freshJoin = liveJoinedViaLink && !liveIsReload && !liveSeenOtherRolls && totalRoundsPlayed === 0;
+                        if (rseq > liveSeq || (rseq === liveSeq && (rRounds > totalRoundsPlayed || (freshJoin && rRounds >= totalRoundsPlayed && (msg.s.p1 && msg.s.p1.bank > players[1].bank || msg.s.p2 && msg.s.p2.bank > players[2].bank || msg.s.activePlayer !== activePlayer))))) {
+                            applyLiveState(msg.s);
+                        }
                     }
                 } else if (msg.t === 'hello') {
                     liveSendAll(livePresenceMsg('present'));
                     const theirs = Number(msg.seq) || 0;
                     const freshJoin = liveJoinedViaLink && !liveIsReload && !liveSeenOtherRolls;
-                    // A fresh invite-link visitor adopts the room's game; otherwise the newer game answers.
-                    if (freshJoin ? theirs >= liveSeq : liveSeq >= theirs) {
+                    // A fresh invite-link visitor adopts the room's game; otherwise the newer game (or host with active rounds) answers.
+                    if (!freshJoin && (liveSeq >= theirs || totalRoundsPlayed > 0)) {
                         liveSendAll({ t: 'state', s: liveSnapshot() });
-                    } else if (theirs > liveSeq) {
+                    } else if (theirs > liveSeq || (freshJoin && totalRoundsPlayed === 0)) {
                         // The other device has a newer game (for example a roll we missed): ask for it
                         liveSendAll({ t: 'want', to: msg.id });
                     }
@@ -5017,7 +5094,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             async function videoGetMedia() {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
                 const first = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 720 }, height: { ideal: 960 }, frameRate: { ideal: 30, max: 30 }, facingMode: 'user' },
+                    video: { width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 30, max: 30 }, facingMode: 'user' },
                     audio: { echoCancellation: true, noiseSuppression: true }
                 }).catch(() => null), 12000);
                 if (first && first !== 'timeout') return first;
@@ -5041,8 +5118,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             }
 
             function videoTuneLocalTracks(stream) {
-                // Keep detail (faces) over frame rate when bandwidth is tight
-                try { if (stream) stream.getVideoTracks().forEach((t) => { try { t.contentHint = 'detail'; } catch (_) {} }); } catch (_) {}
+                // Favor smooth frame rate for live face video on mobile networks
+                try { if (stream) stream.getVideoTracks().forEach((t) => { try { t.contentHint = 'motion'; } catch (_) {} }); } catch (_) {}
             }
 
             function videoTuneSender(pc) {
@@ -5053,9 +5130,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         try {
                             const params = sender.getParameters() || {};
                             if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-                            params.encodings[0].maxBitrate = 2500000;
+                            params.encodings[0].maxBitrate = 1200000;
+                            params.encodings[0].maxFramerate = 30;
                             params.encodings[0].scaleResolutionDownBy = 1;
-                            params.degradationPreference = 'maintain-resolution';
+                            params.degradationPreference = 'maintain-framerate';
                             const r = sender.setParameters(params);
                             if (r && r.catch) r.catch(() => {});
                         } catch (_) {}
@@ -5401,7 +5479,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 const v = videoEl('dice-video-local');
                 if (!v || !videoCamOn || !v.videoWidth || v.readyState < 2) return '';
                 if (!videoRelayCanvas) videoRelayCanvas = document.createElement('canvas');
-                const targetH = 240;
+                const targetH = 180;
                 const scale = Math.min(1, targetH / v.videoHeight);
                 const w = Math.max(2, Math.round(v.videoWidth * scale));
                 const h = Math.max(2, Math.round(v.videoHeight * scale));
@@ -5412,10 +5490,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 const ctx = videoRelayCanvas.getContext('2d');
                 if (!ctx) return '';
                 ctx.drawImage(v, 0, 0, w, h);
-                let q = 0.55;
+                let q = 0.48;
                 let url = videoRelayCanvas.toDataURL('image/jpeg', q);
-                while (url.length > 26000 && q > 0.3) {
-                    q -= 0.1;
+                while (url.length > 18000 && q > 0.25) {
+                    q -= 0.08;
                     url = videoRelayCanvas.toDataURL('image/jpeg', q);
                 }
                 return url.length > 40000 ? '' : url;
@@ -5440,7 +5518,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (!videoRelaySince) videoRelaySince = Date.now();
                 const waited = Date.now() - videoRelaySince;
                 if (!videoRelaySending && waited >= VIDEO_RELAY_AFTER_MS) videoRelaySending = true;
-                if (videoRelaySending) {
+                if (videoRelaySending && (!liveRelayWs || liveRelayWs.bufferedAmount < 65536)) {
                     try {
                         const img = videoRelayCapture();
                         if (img) {
@@ -5478,7 +5556,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (videoRelayTimer) clearInterval(videoRelayTimer);
                 videoRelaySince = 0;
                 videoRelaySending = false;
-                videoRelayTimer = setInterval(videoRelayTick, 300);
+                videoRelayTimer = setInterval(videoRelayTick, 120);
             }
 
             function videoRelayStop() {
@@ -5755,9 +5833,12 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         storeSeat();
                     });
                 }
-                window.addEventListener('pagehide', () => {
+                const onLeavePage = () => {
+                    leaveLiveRoomNotice();
                     try { if (livePeer) livePeer.destroy(); } catch (_) {}
-                });
+                };
+                window.addEventListener('pagehide', onLeavePage);
+                window.addEventListener('beforeunload', onLeavePage);
                 startLiveRoom();
                 mountDiceVideoUi();
             }
