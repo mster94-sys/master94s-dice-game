@@ -2598,7 +2598,11 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
 
                 if (incomingState) {
                     try {
-                        applyEncodedState(incomingState, true);
+                        // Loading the invite's saved state is local only. Broadcasting here bumped this
+                        // device's sequence number before it joined, which could make the other player's
+                        // next roll look older and get ignored.
+                        liveSuppressBroadcast = true;
+                        try { applyEncodedState(incomingState, true); } finally { liveSuppressBroadcast = false; }
                         // Consume the share-link state so a later reload doesn't overwrite newer progress
                         try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
                     } catch (_) {}
@@ -4432,6 +4436,12 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             let liveRelayRetryTimer = null;
             let liveHeartbeatTimer = null;
             let liveRelayRoom = '';
+            let liveRelayLastRx = 0;
+            // Broker that last carried a working connection. Offline/failed attempts must not move us
+            // to the other broker, or the two players end up on different brokers and never see each other.
+            let liveRelayGoodIdx = 0;
+            let liveRelayOpenedAt = 0;
+            let liveRelayAloneSince = 0;
 
             function liveSeat() {
                 if (!liveLinked) {
@@ -4483,8 +4493,9 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 return snap;
             }
 
+            let liveSuppressBroadcast = false;
             function broadcastLiveState() {
-                if (liveApplyingRemote) return;
+                if (liveApplyingRemote || liveSuppressBroadcast) return;
                 liveSeenOtherRolls = true;
                 // Logical sequence: always above every sequence this device has seen, so ordering
                 // never depends on the two devices' clocks agreeing.
@@ -4724,6 +4735,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 };
                 ws.onmessage = (ev) => {
                     if (ws !== liveRelayWs) return;
+                    liveRelayLastRx = Date.now();
                     const chunk = new Uint8Array(ev.data);
                     const merged = new Uint8Array(rx.length + chunk.length);
                     merged.set(rx, 0); merged.set(chunk, rx.length);
@@ -4754,6 +4766,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                             if (liveRelayOpen) return;
                             clearTimeout(connectTimeout);
                             liveRelayOpen = true;
+                            liveRelayOpenedAt = Date.now();
+                            liveRelayGoodIdx = liveRelayBrokerIdx % LIVE_RELAY_BROKERS.length;
                             liveSendAll(livePresenceMsg('hello'));
                             if (typeof videoOnRelayReady === 'function') videoOnRelayReady();
                             refreshLiveStatus();
@@ -4783,7 +4797,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     const wasOpen = liveRelayOpen;
                     liveRelayOpen = false;
                     liveRelayWs = null;
-                    if (!wasOpen) liveRelayBrokerIdx += 1;
+                    // Only move to the other broker when this one failed while we are online.
+                    if (!wasOpen && navigator.onLine !== false) liveRelayBrokerIdx += 1;
                     if (room === roomCode) scheduleLiveRelayReconnect(room);
                 };
                 ws.onerror = () => {};
@@ -4898,7 +4913,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 });
                 peer.on('disconnected', () => {
                     if (gen !== liveGeneration || peer !== livePeer) return;
-                    try { peer.reconnect(); } catch (_) { scheduleLiveRetry(room, gen); }
+                    // While offline, or when the signaling socket keeps dropping, retrying at once
+                    // loops hundreds of times a second. Wait and retry with the normal backoff.
+                    if (navigator.onLine === false) { scheduleLiveRetry(room, gen); return; }
+                    scheduleLiveRetry(room, gen);
                 });
             }
 
@@ -4930,7 +4948,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 });
                 peer.on('disconnected', () => {
                     if (gen !== liveGeneration || peer !== livePeer) return;
-                    try { peer.reconnect(); } catch (_) { scheduleLiveRetry(room, gen); }
+                    // While offline, or when the signaling socket keeps dropping, retrying at once
+                    // loops hundreds of times a second. Wait and retry with the normal backoff.
+                    if (navigator.onLine === false) { scheduleLiveRetry(room, gen); return; }
+                    scheduleLiveRetry(room, gen);
                 });
             }
 
@@ -6057,12 +6078,70 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         storeSeat();
                     });
                 }
-                const onLeavePage = () => {
+                const onLeavePage = (event) => {
+                    // iPhone/Safari fires pagehide when the app is backgrounded or the screen locks and
+                    // keeps the page in the back/forward cache. That is not leaving the game, so do not
+                    // tell the friend we left and do not tear down the connection.
+                    if (event && event.type === 'pagehide' && event.persisted) return;
                     leaveLiveRoomNotice();
                     try { if (livePeer) livePeer.destroy(); } catch (_) {}
                 };
                 window.addEventListener('pagehide', onLeavePage);
                 window.addEventListener('beforeunload', onLeavePage);
+                const resumeLiveRoom = () => {
+                    if (document.visibilityState === 'hidden') return;
+                    try {
+                        const ws = liveRelayWs;
+                        if (!ws || ws.readyState === 2 || ws.readyState === 3) {
+                            if (liveRelayRetryTimer) { clearTimeout(liveRelayRetryTimer); liveRelayRetryTimer = null; }
+                            liveRelayBrokerIdx = liveRelayGoodIdx;
+                            startLiveRelay(roomCode);
+                        } else if (liveRelayOpen && !liveLinked && liveRelayGoodIdx !== liveRelayBrokerIdx % LIVE_RELAY_BROKERS.length) {
+                            liveRelayBrokerIdx = liveRelayGoodIdx;
+                            startLiveRelay(roomCode);
+                        }
+                    } catch (_) {}
+                    try {
+                        if (!livePeer || livePeer.destroyed || livePeer.disconnected) startLivePeer(roomCode);
+                    } catch (_) {}
+                    try { liveSendAll(livePresenceMsg('hello')); } catch (_) {}
+                    try { liveSendAll({ t: 'want' }); } catch (_) {}
+                    try { refreshLiveStatus(); updateHUD(); } catch (_) {}
+                };
+                window.addEventListener('pageshow', resumeLiveRoom);
+                window.addEventListener('focus', resumeLiveRoom);
+                window.addEventListener('online', resumeLiveRoom);
+                document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resumeLiveRoom(); });
+                // If the relay goes quiet while a friend is expected, the socket may be dead without a close event.
+                setInterval(() => {
+                    if (document.visibilityState === 'hidden') return;
+                    if (!liveLinkedBefore && !liveJoinedViaLink) return;
+                    const ws = liveRelayWs;
+                    const dead = !ws || ws.readyState === 2 || ws.readyState === 3 || (liveRelayOpen && liveRelayLastRx && Date.now() - liveRelayLastRx > 12000);
+                    if (navigator.onLine === false) return;
+                    if (dead) {
+                        try { if (!ws || ws.readyState !== 0) liveRelayBrokerIdx = liveRelayGoodIdx; startLiveRelay(roomCode); } catch (_) {}
+                        return;
+                    }
+                    // Connected to a relay but alone after having a friend: we may be on the other broker.
+                    // Go back to the broker that worked last; if that is where we already are, briefly try the other one.
+                    if (liveRelayOpen && !liveLinked && liveLinkedBefore) {
+                        if (!liveRelayAloneSince) liveRelayAloneSince = Date.now();
+                        const aloneFor = Date.now() - liveRelayAloneSince;
+                        const cur = liveRelayBrokerIdx % LIVE_RELAY_BROKERS.length;
+                        if (cur !== liveRelayGoodIdx && aloneFor > 5000) {
+                            liveRelayAloneSince = 0;
+                            liveRelayBrokerIdx = liveRelayGoodIdx;
+                            try { startLiveRelay(roomCode); } catch (_) {}
+                        } else if (cur === liveRelayGoodIdx && aloneFor > 14000 && Date.now() - liveRelayOpenedAt > 14000) {
+                            liveRelayAloneSince = 0;
+                            liveRelayBrokerIdx = liveRelayGoodIdx + 1;
+                            try { startLiveRelay(roomCode); } catch (_) {}
+                        }
+                    } else {
+                        liveRelayAloneSince = 0;
+                    }
+                }, 4000);
                 startLiveRoom();
                 mountDiceVideoUi();
             }
