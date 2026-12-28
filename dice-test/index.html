@@ -1887,6 +1887,59 @@
             .arcade-shell.dice-video-live .top-hud { padding-top: 2px; }
         }
         @media (max-height: 560px) { #dice-video-panel .dice-video-tile { height: 24dvh; } }
+
+        /* ---- Smooth video: hold the last good frame over camera switches and reconnects ---- */
+        #dice-video-panel .dice-video-tile .dice-video-hold {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            display: block; opacity: 0; pointer-events: none; z-index: 1;
+            transition: opacity 0.22s ease; background: transparent;
+        }
+        #dice-video-panel .dice-video-tile .dice-video-hold.show { opacity: 1; transition: none; }
+        #dice-video-panel .dice-video-tile.local .dice-video-hold { transform: scaleX(-1); }
+        #dice-video-panel .dice-video-tile.local.is-rear .dice-video-hold { transform: none; }
+        #dice-video-panel .dice-video-tile .dice-video-relay-b { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #150b30; }
+        #dice-video-remote-wrap.relay-video #dice-video-relay.relay-hide { display: none; }
+        #dice-video-remote-wrap.relay-video #dice-video-relay-b.relay-show { display: block; }
+        #dice-video-panel .dice-video-tile video { transition: opacity 0.2s ease; }
+        #dice-video-local, #dice-video-remote { opacity: 0; }
+        #dice-video-local.has-frame, #dice-video-remote.has-frame { opacity: 1; }
+
+        /* ---- Cash level-up and multiplier hits, kept inside the player card ---- */
+        .player-card .cash-fx {
+            position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+            pointer-events: none; z-index: 3;
+        }
+        .player-card .cash-fx .cash-sheen {
+            position: absolute; top: -20%; bottom: -20%; left: -60%; width: 46%;
+            background: linear-gradient(105deg, transparent 0%, rgba(255, 243, 176, 0.0) 20%, rgba(255, 236, 170, 0.55) 50%, rgba(255, 243, 176, 0) 80%, transparent 100%);
+            transform: skewX(-18deg); opacity: 0;
+        }
+        .player-card .cash-fx .cash-ring {
+            position: absolute; inset: 0; border-radius: inherit;
+            box-shadow: inset 0 0 0 2px rgba(255, 220, 120, 0.95), inset 0 0 18px rgba(242, 193, 78, 0.45);
+            opacity: 0;
+        }
+        .player-card .cash-fx .cash-label {
+            position: absolute; right: 8px; top: 6px;
+            font: 800 10px/1 system-ui, sans-serif; letter-spacing: 0.12em;
+            color: #2A1A00; background: linear-gradient(180deg, #FFF6C8, #F2C14E 60%, #D9A12E);
+            border: 1px solid rgba(90, 58, 0, 0.55); border-radius: 999px;
+            padding: 4px 7px; opacity: 0; white-space: nowrap;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.45) inset, 0 2px 6px rgba(0,0,0,0.35);
+        }
+        .player-card .cash-fx.mega .cash-label { letter-spacing: 0.08em; }
+        .player-card .cash-spark {
+            position: absolute; width: 5px; height: 5px; border-radius: 50%;
+            background: radial-gradient(circle, #FFF8DC 0%, #F2C14E 55%, rgba(242,193,78,0) 75%);
+            pointer-events: none; opacity: 0;
+        }
+        #dice-video-local-wrap .dice-video-local-wait {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            font: 700 11px/1.2 system-ui, sans-serif; letter-spacing: 0.06em; color: #FFF3B0;
+            background: radial-gradient(120% 90% at 50% 20%, #2a1858 0%, #150b30 70%);
+            pointer-events: none; z-index: 2; transition: opacity 0.2s ease;
+        }
+        #dice-video-local.has-frame ~ .dice-video-local-wait { opacity: 0; }
         #dice-video-relay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #150b30; }
         #dice-video-remote-wrap.relay-video #dice-video-relay { display: block; }
         #dice-video-remote-wrap.relay-video .dice-video-placeholder { display: none; }
@@ -2698,8 +2751,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 return btoa(binStr).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
             }
 
-            function applySnapshotPayload(payload, silent = false) {
+            function applySnapshotPayload(payload, silent = false, fxAllow = false) {
                 if (!payload || typeof payload !== 'object') return false;
+                const cashPrevBanks = { 1: players[1].bank, 2: players[2].bank };
+                const cashPrevRounds = totalRoundsPlayed;
                 if (payload.p1) {
                     players[1].bank = Math.max(0, Number(payload.p1.bank) || 0);
                     players[1].best = Math.max(players[1].bank, Number(payload.p1.best) || 0);
@@ -2742,6 +2797,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 renderDieFace(rivalDieEl, lastRivalDieValue);
                 savePersistedState();
                 updateHUD();
+                cashFxForRoll(cashPrevBanks, cashPrevRounds, fxAllow);
                 broadcastLiveState();
 
                 if (!silent && syncStatusNote) {
@@ -2838,7 +2894,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     const remote = await res.json();
                     if (remote && typeof remote.ts === 'number' && remote.ts > lastSyncedRemoteTs) {
                         lastSyncedRemoteTs = remote.ts;
-                        applySnapshotPayload(remote, true);
+                        applySnapshotPayload(remote, true, true);
                         if (syncStatusNote) {
                             syncStatusNote.textContent = `Synced live update from Room ${roomCode}.`;
                         }
@@ -3674,6 +3730,103 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 }
             }
 
+
+            // ---- Cash level-ups: shown on the roller's card on both phones for the same roll ----
+            const CASH_LEVELS = [10, 25, 50, 100];
+            let cashFxReady = false;
+            setTimeout(() => { cashFxReady = true; }, 2500);
+
+            function cashLevelCrossed(before, after) {
+                let hit = 0;
+                for (const t of CASH_LEVELS) if (before < t && after >= t) hit = t;
+                return hit;
+            }
+
+            function cashFxPlay(playerId, kind, level) {
+                const card = document.getElementById(playerId === 2 ? 'p2-card' : 'p1-card');
+                if (!card) return;
+                const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                card.querySelectorAll('.cash-fx').forEach((n) => n.remove());
+                const fx = document.createElement('div');
+                fx.className = 'cash-fx' + (kind === 'mega' ? ' mega' : '');
+                fx.setAttribute('aria-hidden', 'true');
+                fx.dataset.kind = kind;
+                fx.dataset.level = String(level || 0);
+                fx.dataset.player = String(playerId);
+                const ring = document.createElement('i'); ring.className = 'cash-ring';
+                const sheen = document.createElement('i'); sheen.className = 'cash-sheen';
+                const label = document.createElement('b'); label.className = 'cash-label';
+                if (kind === 'level') label.textContent = 'LEVEL $' + level;
+                else if (kind === 'mega') label.textContent = 'MEGA 6x';
+                else label.textContent = '3x HIT';
+                fx.appendChild(ring); fx.appendChild(sheen); fx.appendChild(label);
+                const sparks = [];
+                const sparkCount = reduce ? 0 : (kind === 'level' ? 8 : kind === 'mega' ? 12 : 10);
+                for (let i = 0; i < sparkCount; i++) {
+                    const sp = document.createElement('i');
+                    sp.className = 'cash-spark';
+                    fx.appendChild(sp);
+                    sparks.push(sp);
+                }
+                card.appendChild(fx);
+                const dur = kind === 'level' ? 1250 : 1400;
+                const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+                try {
+                    ring.animate([
+                        { opacity: 0 },
+                        { opacity: 1, offset: 0.18 },
+                        { opacity: 0.85, offset: 0.62 },
+                        { opacity: 0 }
+                    ], { duration: dur, easing: 'ease-out' });
+                    if (!reduce) {
+                        sheen.animate([
+                            { transform: 'translateX(0) skewX(-18deg)', opacity: 0 },
+                            { opacity: 0.9, offset: 0.2 },
+                            { transform: 'translateX(340%) skewX(-18deg)', opacity: 0 }
+                        ], { duration: Math.min(900, dur), easing: ease });
+                    }
+                    label.animate([
+                        { opacity: 0, transform: 'translateY(6px) scale(0.96)' },
+                        { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.22 },
+                        { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.72 },
+                        { opacity: 0, transform: 'translateY(-4px) scale(1)' }
+                    ], { duration: dur, easing: ease });
+                    const w = card.clientWidth || 140, h = card.clientHeight || 70;
+                    sparks.forEach((sp, i) => {
+                        const ang = (Math.PI * 2 * i) / sparks.length - Math.PI / 2;
+                        const dist = (kind === 'level' ? 26 : 34) + (i % 3) * 6;
+                        sp.style.left = (w * 0.72) + 'px';
+                        sp.style.top = (h * 0.55) + 'px';
+                        sp.animate([
+                            { opacity: 0, transform: 'translate(0,0) scale(0.4)' },
+                            { opacity: 1, transform: 'translate(' + (Math.cos(ang) * dist * 0.45) + 'px,' + (Math.sin(ang) * dist * 0.45) + 'px) scale(1)', offset: 0.25 },
+                            { opacity: 0, transform: 'translate(' + (Math.cos(ang) * dist) + 'px,' + (Math.sin(ang) * dist) + 'px) scale(0.3)' }
+                        ], { duration: Math.min(800, dur - 150), easing: 'ease-out' });
+                    });
+                    if (!reduce) {
+                        card.animate([
+                            { transform: 'translateY(0)' },
+                            { transform: 'translateY(-2px)', offset: 0.3 },
+                            { transform: 'translateY(0)' }
+                        ], { duration: 420, easing: ease });
+                    }
+                } catch (_) {}
+                setTimeout(() => { if (fx.parentNode) fx.remove(); }, dur + 80);
+            }
+
+            function cashFxForRoll(prevBanks, prevRounds, allow) {
+                if (!allow || !cashFxReady) return;
+                if (totalRoundsPlayed !== prevRounds + 1) return;
+                const rollerId = activePlayer === 1 ? 2 : 1;
+                const before = prevBanks[rollerId] || 0;
+                const after = players[rollerId].bank;
+                const level = cashLevelCrossed(before, after);
+                const mult = parseInt(String(players[rollerId].multLabel || '1'), 10) || 1;
+                if (level) cashFxPlay(rollerId, 'level', level);
+                else if (mult === 6) cashFxPlay(rollerId, 'mega', 0);
+                else if (mult === 3) cashFxPlay(rollerId, 'hit', 0);
+            }
+
             function updateHUD() {
                 const p1 = players[1];
                 const p2 = players[2];
@@ -4074,6 +4227,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
 
                 const rolledValue = Math.floor(Math.random() * 6) + 1;
                 const rivalValue = Math.floor(Math.random() * 6) + 1;
+                const cashPrevBanks = { 1: players[1].bank, 2: players[2].bank };
+                const cashPrevRounds = totalRoundsPlayed;
 
                 // Safety timer guarantees isRolling can never stay stuck true
                 safetyTimerId = setTimeout(() => {
@@ -4188,6 +4343,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
 
                     isRolling = false;
                     updateHUD();
+                    cashFxForRoll(cashPrevBanks, cashPrevRounds, true);
                 }, ROLL_DURATION_MS);
             }
 
@@ -4546,7 +4702,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 liveApplyingRemote = true;
                 try {
                     const keepRoom = roomCode;
-                    applySnapshotPayload(snap, true);
+                    applySnapshotPayload(snap, true, true);
                     // The room is defined by the connection, never by a remote payload
                     if (roomCode !== keepRoom) {
                         roomCode = keepRoom;
@@ -5106,6 +5262,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             let videoLastResetSentAt = 0;
             let videoLastResetHandledAt = 0;
             let videoRemoteAutoMuted = false;
+            let videoKeepRemoteFrame = false;
             const videoLeftIds = new Set();        // friends who tapped END; don't call them until they tap VIDEO again
 
             function videoTopic(room) {
@@ -5236,6 +5393,72 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 } catch (_) {}
             }
 
+
+            // Keep the last good picture on a tile while the camera or the connection changes,
+            // so a switch or a reconnect never flashes black.
+            function videoHoldCanvas(wrapId) {
+                const wrap = videoEl(wrapId);
+                if (!wrap) return null;
+                let c = wrap.querySelector('canvas.dice-video-hold');
+                if (!c) {
+                    c = document.createElement('canvas');
+                    c.className = 'dice-video-hold';
+                    c.setAttribute('aria-hidden', 'true');
+                    wrap.appendChild(c);
+                }
+                return c;
+            }
+
+            function videoHoldFrame(wrapId, source) {
+                try {
+                    const c = videoHoldCanvas(wrapId);
+                    if (!c || !source) return false;
+                    const sw = source.videoWidth || source.naturalWidth || 0;
+                    const sh = source.videoHeight || source.naturalHeight || 0;
+                    if (!sw || !sh) return false;
+                    const scale = Math.min(1, 480 / Math.max(sw, sh));
+                    c.width = Math.max(2, Math.round(sw * scale));
+                    c.height = Math.max(2, Math.round(sh * scale));
+                    const ctx = c.getContext('2d');
+                    if (!ctx) return false;
+                    ctx.drawImage(source, 0, 0, c.width, c.height);
+                    c.classList.add('show');
+                    return true;
+                } catch (_) { return false; }
+            }
+
+            function videoReleaseHold(wrapId, delay) {
+                const wrap = videoEl(wrapId);
+                const c = wrap && wrap.querySelector('canvas.dice-video-hold');
+                if (!c || !c.classList.contains('show')) return;
+                setTimeout(() => { c.classList.remove('show'); }, delay || 0);
+            }
+
+            function videoHoldShowing(wrapId) {
+                const wrap = videoEl(wrapId);
+                const c = wrap && wrap.querySelector('canvas.dice-video-hold');
+                return Boolean(c && c.classList.contains('show'));
+            }
+
+            function videoMarkFrame(el) {
+                if (!el || el.__frameWatch) return;
+                el.__frameWatch = true;
+                const wrapId = el.id === 'dice-video-local' ? 'dice-video-local-wrap' : 'dice-video-remote-wrap';
+                const ready = () => {
+                    if (!el.srcObject || el.videoWidth <= 0 || el.readyState < 2) return;
+                    el.classList.add('has-frame');
+                    videoReleaseHold(wrapId, el.id === 'dice-video-remote' ? 120 : 60);
+                };
+                if (el.requestVideoFrameCallback) {
+                    const cb = () => { ready(); el.requestVideoFrameCallback(cb); };
+                    el.requestVideoFrameCallback(cb);
+                }
+                ['loadeddata', 'playing', 'timeupdate', 'resize'].forEach((ev) => el.addEventListener(ev, ready));
+                el.addEventListener('emptied', () => {
+                    if (!videoHoldShowing(wrapId)) el.classList.remove('has-frame');
+                });
+            }
+
             function videoAttach(el, stream, muted) {
                 if (!el) return;
                 try {
@@ -5243,6 +5466,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     el.setAttribute('playsinline', '');
                     el.setAttribute('webkit-playsinline', '');
                     el.muted = Boolean(muted);
+                    videoMarkFrame(el);
                     if (el.srcObject !== (stream || null)) {
                         el.srcObject = stream || null;
                     }
@@ -5263,7 +5487,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 const mode = facing || videoFacingMode || 'user';
                 const audioCfg = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000 };
                 const first = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 1280 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: mode } },
+                    video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: mode } },
                     audio: audioCfg
                 }).catch(() => null), 10000);
                 if (first && first !== 'timeout') return first;
@@ -5304,7 +5528,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                             const params = sender.getParameters() || {};
                             if (!params.encodings || !params.encodings.length) params.encodings = [{}];
                             if (sender.track.kind === 'video') {
-                                params.encodings[0].maxBitrate = 2500000;
+                                params.encodings[0].maxBitrate = 4500000;
                                 params.encodings[0].maxFramerate = 30;
                                 params.encodings[0].scaleResolutionDownBy = 1;
                                 params.encodings[0].networkPriority = 'high';
@@ -5390,9 +5614,22 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 videoNegotiated = false;
                 videoAnsweredAt = 0;
                 videoRemoteAutoMuted = false;
-                videoAttach(videoEl('dice-video-remote'), null, false);
+                const remoteEl = videoEl('dice-video-remote');
                 const remoteBox = videoEl('dice-video-remote-wrap');
-                if (remoteBox) remoteBox.classList.remove('has-video');
+                const relayWasShowing = Boolean(remoteBox && remoteBox.classList.contains('relay-video'));
+                // During a reconnect keep the last picture on screen instead of going black.
+                let held = false;
+                if (videoOn && videoKeepRemoteFrame && !relayWasShowing && remoteEl && remoteEl.videoWidth > 0) {
+                    held = videoHoldFrame('dice-video-remote-wrap', remoteEl);
+                }
+                if (!held && !(videoOn && videoKeepRemoteFrame && relayWasShowing)) {
+                    videoAttach(remoteEl, null, false);
+                    if (remoteEl) remoteEl.classList.remove('has-frame');
+                    if (remoteBox) remoteBox.classList.remove('has-video');
+                    videoReleaseHold('dice-video-remote-wrap', 0);
+                } else if (held && remoteBox) {
+                    remoteBox.classList.add('has-video');
+                }
                 videoSetRemoteState(videoOn ? 'waiting' : 'off');
             }
 
@@ -5413,7 +5650,9 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             }
 
             function videoCreatePeer(partnerId, keepIce) {
+                videoKeepRemoteFrame = true;
                 videoClosePeer(keepIce ? partnerId : '');
+                videoKeepRemoteFrame = false;
                 videoPeerId = partnerId;
                 videoCallStartedAt = Date.now();
                 let pc;
@@ -5627,13 +5866,19 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             // over the same secure relay connection the room already uses for live play.
             let videoRelayTimer = null;
             let videoRelaySending = false;
+            let videoRelayCaptureBusy = false;
             let videoRelayLastRx = 0;
             let videoRelayCanvas = null;
             let videoRelaySeq = 0;
             let videoRelayLastSentSeq = 0;
             let videoRelaySince = 0;          // when this video session first had a partner; retries do not reset it
-            const VIDEO_RELAY_AFTER_MS = 7000;
+            const VIDEO_RELAY_AFTER_MS = 4000;
             const VIDEO_RELAY_STALE_MS = 5000;
+            const VIDEO_RELAY_TICK_MS = 42;
+            let videoRelayFrontIsB = false;
+            let videoRelayDecodeBusy = false;
+            let videoRelayPending = '';
+            let videoRelayDirectSince = 0;
 
             function videoRelayImg() { return videoEl('dice-video-relay'); }
 
@@ -5650,15 +5895,18 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 const wrap = videoEl('dice-video-remote-wrap');
                 if (wrap) wrap.classList.remove('relay-video');
                 const img = videoRelayImg();
-                if (img) img.removeAttribute('src');
+                if (img) { img.removeAttribute('src'); img.classList.remove('relay-hide'); }
+                const imgB = videoEl('dice-video-relay-b');
+                if (imgB) { imgB.removeAttribute('src'); imgB.classList.remove('relay-show'); }
                 videoRelayLastRx = 0;
+                videoRelayPending = '';
             }
 
             function videoRelayCapture() {
                 const v = videoEl('dice-video-local');
-                if (!v || !videoCamOn || !v.videoWidth || v.readyState < 2) return '';
+                if (!v || !videoCamOn || !v.videoWidth || v.readyState < 2) return Promise.resolve('');
                 if (!videoRelayCanvas) videoRelayCanvas = document.createElement('canvas');
-                const targetH = 180;
+                const targetH = 360;
                 const scale = Math.min(1, targetH / v.videoHeight);
                 const w = Math.max(2, Math.round(v.videoWidth * scale));
                 const h = Math.max(2, Math.round(v.videoHeight * scale));
@@ -5667,25 +5915,47 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     videoRelayCanvas.height = h;
                 }
                 const ctx = videoRelayCanvas.getContext('2d');
-                if (!ctx) return '';
-                ctx.drawImage(v, 0, 0, w, h);
-                let q = 0.48;
-                let url = videoRelayCanvas.toDataURL('image/jpeg', q);
-                while (url.length > 18000 && q > 0.25) {
-                    q -= 0.08;
-                    url = videoRelayCanvas.toDataURL('image/jpeg', q);
+                if (!ctx) return Promise.resolve('');
+                try { ctx.drawImage(v, 0, 0, w, h); } catch (_) { return Promise.resolve(''); }
+                const shrink = (url) => (url && url.length <= 120000 ? url : '');
+                if (videoRelayCanvas.toBlob) {
+                    return new Promise((resolve) => {
+                        try {
+                            videoRelayCanvas.toBlob((blob) => {
+                                if (!blob) { resolve(''); return; }
+                                const reader = new FileReader();
+                                reader.onload = () => resolve(shrink(String(reader.result || '')));
+                                reader.onerror = () => resolve('');
+                                reader.readAsDataURL(blob);
+                            }, 'image/jpeg', 0.72);
+                        } catch (_) { resolve(''); }
+                    });
                 }
-                return url.length > 40000 ? '' : url;
+                try {
+                    let q = 0.48;
+                    let url = videoRelayCanvas.toDataURL('image/jpeg', q);
+                    while (url.length > 18000 && q > 0.25) {
+                        q -= 0.08;
+                        url = videoRelayCanvas.toDataURL('image/jpeg', q);
+                    }
+                    return Promise.resolve(shrink(url));
+                } catch (_) { return Promise.resolve(''); }
             }
 
             function videoRelayTick() {
                 if (!videoOn || !videoMediaReady) return;
                 if (videoDirectLive()) {
                     if (videoRelaySending) videoRelaySending = false;
+                    if (!videoRelayDirectSince) videoRelayDirectSince = Date.now();
                     const wrap = videoEl('dice-video-remote-wrap');
-                    if (wrap && wrap.classList.contains('relay-video')) videoRelayClear();
+                    if (wrap && wrap.classList.contains('relay-video') && Date.now() - videoRelayDirectSince > 700) {
+                        const remote = videoEl('dice-video-remote');
+                        if (remote) remote.classList.add('has-frame');
+                        videoRelayClear();
+                    }
                     return;
                 }
+                videoRelayDirectSince = 0;
                 const partner = videoPartnerId();
                 if (!partner || videoLeftIds.has(partner)) {
                     if (videoRelayShowing() === false && videoRelayLastRx && Date.now() - videoRelayLastRx >= VIDEO_RELAY_STALE_MS) videoRelayClear();
@@ -5697,20 +5967,46 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (!videoRelaySince) videoRelaySince = Date.now();
                 const waited = Date.now() - videoRelaySince;
                 if (!videoRelaySending && waited >= VIDEO_RELAY_AFTER_MS) videoRelaySending = true;
-                if (videoRelaySending && (!liveRelayWs || liveRelayWs.bufferedAmount < 65536)) {
-                    try {
-                        const img = videoRelayCapture();
-                        if (img) {
-                            videoRelaySeq += 1;
-                            videoPublish({ t: 'vf', to: partner, d: img, n: videoRelaySeq });
-                        } else {
-                            videoPublish({ t: 'vf', to: partner, d: '', n: ++videoRelaySeq });
-                        }
-                    } catch (_) {}
+                if (videoRelaySending && !videoRelayCaptureBusy && (!liveRelayWs || liveRelayWs.bufferedAmount < 65536)) {
+                    videoRelayCaptureBusy = true;
+                    Promise.resolve().then(() => videoRelayCapture()).then((img) => {
+                        if (!videoOn || videoDirectLive()) return;
+                        const to = videoPartnerId();
+                        if (!to) return;
+                        videoRelaySeq += 1;
+                        videoPublish({ t: 'vf', to, d: img || '', n: videoRelaySeq });
+                    }).catch(() => {}).then(() => { videoRelayCaptureBusy = false; });
                 }
                 if (videoRelayLastRx && Date.now() - videoRelayLastRx >= VIDEO_RELAY_STALE_MS) {
                     videoRelayClear();
                 }
+            }
+
+            function videoRelayShowDecoded(url) {
+                const wrap = videoEl('dice-video-remote-wrap');
+                const a = videoRelayImg();
+                const b = videoEl('dice-video-relay-b');
+                if (!wrap || !a) return;
+                if (!b) {
+                    a.src = url;
+                } else if (videoRelayFrontIsB) {
+                    a.src = url;
+                    b.classList.remove('relay-show');
+                    a.classList.remove('relay-hide');
+                    videoRelayFrontIsB = false;
+                } else {
+                    b.src = url;
+                    b.classList.add('relay-show');
+                    a.classList.add('relay-hide');
+                    videoRelayFrontIsB = true;
+                }
+                videoRelayLastRx = Date.now();
+                wrap.classList.add('relay-video');
+                videoReleaseHold('dice-video-remote-wrap', 80);
+                videoSetRemoteState('live');
+                videoRetryCount = 0;
+                setVideoStatus('Video connected');
+                if (!videoRelaySending) videoRelaySending = true;
             }
 
             function videoRelayReceive(msg) {
@@ -5718,24 +6014,32 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (videoDirectLive()) return;
                 if (!msg.d) return;
                 if (msg.d.slice(0, 23) !== 'data:image/jpeg;base64,') return;
-                const img = videoRelayImg();
-                const wrap = videoEl('dice-video-remote-wrap');
-                if (!img || !wrap) return;
-                img.src = msg.d;
-                videoRelayLastRx = Date.now();
-                wrap.classList.add('relay-video');
-                videoSetRemoteState('live');
-                videoRetryCount = 0;
-                setVideoStatus(videoRemoteAutoMuted ? 'Video connected' : 'Video connected');
-                // Seeing the friend over the relay: send our own frames back right away
-                if (!videoRelaySending) videoRelaySending = true;
+                const url = msg.d;
+                if (videoRelayDecodeBusy) { videoRelayPending = url; return; }
+                videoRelayDecodeBusy = true;
+                const pre = new Image();
+                let settled = false;
+                const done = () => {
+                    if (settled) return;
+                    settled = true;
+                    videoRelayDecodeBusy = false;
+                    if (!videoOn || videoDirectLive()) { videoRelayPending = ''; return; }
+                    videoRelayShowDecoded(url);
+                    const next = videoRelayPending;
+                    videoRelayPending = '';
+                    if (next) videoRelayReceive({ d: next });
+                };
+                pre.onload = done;
+                pre.onerror = () => { settled = true; videoRelayDecodeBusy = false; };
+                pre.src = url;
+                if (pre.decode) pre.decode().then(done, () => {});
             }
 
             function videoRelayStart() {
                 if (videoRelayTimer) clearInterval(videoRelayTimer);
                 videoRelaySince = 0;
                 videoRelaySending = false;
-                videoRelayTimer = setInterval(videoRelayTick, 100);
+                videoRelayTimer = setInterval(videoRelayTick, VIDEO_RELAY_TICK_MS);
             }
 
             function videoRelayStop() {
@@ -5951,20 +6255,19 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (flipBtn) flipBtn.disabled = true;
                 try {
                     const keptAudio = videoLocalStream ? videoLocalStream.getAudioTracks().filter((t) => t.readyState === 'live') : [];
-                    if (videoLocalStream) {
-                        videoLocalStream.getVideoTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
-                    }
+                    const oldVideoTracks = videoLocalStream ? videoLocalStream.getVideoTracks().slice() : [];
+                    videoHoldFrame('dice-video-local-wrap', videoEl('dice-video-local'));
                     let got = null;
                     try {
                         got = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
-                            video: { width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 1280 }, frameRate: { ideal: 30, max: 30 }, facingMode: { exact: nextMode } },
+                            video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 }, facingMode: { exact: nextMode } },
                             audio: false
                         }), 6000);
                     } catch (_) { got = null; }
                     if (!got || got === 'timeout') {
                         try {
                             got = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
-                                video: { width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 1280 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: nextMode } },
+                                video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: nextMode } },
                                 audio: false
                             }), 6000);
                         } catch (_) { got = null; }
@@ -5978,8 +6281,33 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         if (got && got.getTracks) got.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
                         return;
                     }
-                    if (!got || !got.getVideoTracks || !got.getVideoTracks().length) {
+                    if (!got || got === 'timeout' || !got.getVideoTracks || !got.getVideoTracks().length) {
+                        oldVideoTracks.forEach((t) => { try { t.stop(); } catch (_) {} });
+                        try {
+                            got = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
+                                video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: nextMode } },
+                                audio: false
+                            }), 6000);
+                        } catch (_) { got = null; }
+                    }
+                    if (!got || got === 'timeout' || !got.getVideoTracks || !got.getVideoTracks().length) {
                         setVideoStatus('Could not switch camera');
+                        try {
+                            const back = await videoGetMedia(prevMode);
+                            if (back && back.getVideoTracks().length && videoOn) {
+                                back.getAudioTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+                                const restored = new MediaStream([...back.getVideoTracks(), ...keptAudio]);
+                                videoLocalStream = restored;
+                                videoTuneLocalTracks(restored);
+                                videoBindLocalTrackHealth(restored);
+                                videoAttach(videoEl('dice-video-local'), restored, true);
+                                if (videoPc && videoPc.signalingState !== 'closed') {
+                                    const sender = videoPc.getSenders().find((s) => s.track && s.track.kind === 'video');
+                                    if (sender) { try { await sender.replaceTrack(back.getVideoTracks()[0]); } catch (_) {} }
+                                }
+                            }
+                        } catch (_) {}
+                        videoReleaseHold('dice-video-local-wrap', 200);
                         return;
                     }
                     const newVideoTrack = got.getVideoTracks()[0];
@@ -5992,6 +6320,13 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     videoTuneLocalTracks(combined);
                     videoBindLocalTrackHealth(combined);
                     videoAttach(videoEl('dice-video-local'), combined, true);
+                    oldVideoTracks.forEach((t) => { if (t !== newVideoTrack) { try { t.stop(); } catch (_) {} } });
+                    const localAfter = videoEl('dice-video-local');
+                    if (localAfter) {
+                        const drop = () => videoReleaseHold('dice-video-local-wrap', 40);
+                        if (localAfter.requestVideoFrameCallback) localAfter.requestVideoFrameCallback(() => drop());
+                        setTimeout(drop, 900);
+                    }
                     if (videoPc && videoPc.signalingState !== 'closed') {
                         const sender = videoPc.getSenders().find((s) => s.track && s.track.kind === 'video')
                             || videoPc.getSenders().find((s) => !s.track);
@@ -6073,8 +6408,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 panel.setAttribute('aria-label', 'Live video chat');
                 panel.innerHTML =
                     '<div class="dice-video-tiles">' +
-                      '<div class="dice-video-tile" id="dice-video-remote-wrap" data-state="waiting"><video id="dice-video-remote" playsinline webkit-playsinline autoplay></video><img id="dice-video-relay" alt="Friend video"><div class="dice-video-placeholder"><i></i><b>FRIEND</b><em></em></div><span class="dice-video-label">FRIEND</span></div>' +
-                      '<div class="dice-video-tile local" id="dice-video-local-wrap"><video id="dice-video-local" playsinline webkit-playsinline autoplay muted></video><span class="dice-video-label" id="dice-video-local-label">YOU</span></div>' +
+                      '<div class="dice-video-tile" id="dice-video-remote-wrap" data-state="waiting"><video id="dice-video-remote" playsinline webkit-playsinline autoplay></video><img id="dice-video-relay" alt="Friend video"><img id="dice-video-relay-b" class="dice-video-relay-b" alt="" aria-hidden="true"><div class="dice-video-placeholder"><i></i><b>FRIEND</b><em></em></div><span class="dice-video-label">FRIEND</span></div>' +
+                      '<div class="dice-video-tile local" id="dice-video-local-wrap"><video id="dice-video-local" playsinline webkit-playsinline autoplay muted></video><div class="dice-video-local-wait" aria-hidden="true">Starting camera...</div><span class="dice-video-label" id="dice-video-local-label">YOU</span></div>' +
                     '</div>' +
                     '<div class="dice-video-bar"><span id="dice-video-status">Starting...</span>' +
                       '<button type="button" id="dice-video-mic">MIC ON</button>' +
