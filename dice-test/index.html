@@ -2255,7 +2255,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
 
             <div class="rule-box">
                 <h3>TELEGRAM MINI APP &amp; 2-DEVICE SYNC</h3>
-                <p>Tap <strong>INVITE</strong> to share your live room link via Telegram or copy it. Your friend opens the link and is connected automatically. In a live room, the host rolls PLAYER 1 and the friend rolls PLAYER 2.</p>
+                <p>Tap <strong>INVITE</strong> to share your live room link via Telegram or copy it. Your friend opens the link and is connected automatically. In a live room, the first person in the room is PLAYER 1 and the next person to join is PLAYER 2.</p>
             </div>
 
             <div class="sheet-actions">
@@ -2288,6 +2288,24 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             <div class="pk-body" id="pk-body"><div class="king-art"></div></div>
             <div class="king-bubble pk-bubble" id="pk-bubble"><span class="kb-txt">SEND IT TO ME.</span></div>
         </div>
+
+        <!-- LEAVE CONFIRMATION SHEET -->
+        <aside class="drawer-sheet" id="leave-sheet" role="dialog" aria-modal="true" aria-labelledby="leave-sheet-heading" aria-label="Confirm Leave">
+            <div class="sheet-handle"></div>
+            <div class="reset-confirm-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+            </div>
+            <h2 class="sheet-heading" id="leave-sheet-heading">Are you sure?</h2>
+            <p class="reset-confirm-text">Leaving ends this game on this device and opens a new lobby. Your current roll, banks and turn here will be cleared.</p>
+            <div class="sheet-actions">
+                <button type="button" class="sheet-btn cancel" id="leave-cancel-btn" data-action="leave-cancel">STAY</button>
+                <button type="button" class="sheet-btn danger" id="leave-confirm-btn" data-action="leave-confirm">LEAVE GAME</button>
+            </div>
+        </aside>
 
         <!-- RESET CONFIRMATION SHEET -->
         <aside class="drawer-sheet" id="reset-sheet" role="dialog" aria-modal="true" aria-labelledby="reset-sheet-heading" aria-label="Confirm Reset">
@@ -2449,6 +2467,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             const rulesCloseBtn = document.getElementById('rules-close-btn');
             const resetGameBtn = document.getElementById('reset-game-btn');
             const resetSheet = document.getElementById('reset-sheet');
+            const leaveSheet = document.getElementById('leave-sheet');
             const paySheet = document.getElementById('pay-sheet');
             const payTributeBtn = document.getElementById('pay-tribute-btn');
             const resetCancelBtn = document.getElementById('reset-cancel-btn');
@@ -3972,6 +3991,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (rulesSheet) rulesSheet.classList.toggle('open', drawerName === 'rules');
                 if (syncSheet) syncSheet.classList.toggle('open', drawerName === 'sync');
                 if (resetSheet) resetSheet.classList.toggle('open', drawerName === 'reset');
+                if (leaveSheet) leaveSheet.classList.toggle('open', drawerName === 'leave');
                 if (paySheet) paySheet.classList.toggle('open', drawerName === 'pay');
                 if (drawerName === 'sync' && stateCodeInput) {
                     stateCodeInput.value = encodeTurnState();
@@ -3986,6 +4006,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (rulesSheet) rulesSheet.classList.remove('open');
                 if (syncSheet) syncSheet.classList.remove('open');
                 if (resetSheet) resetSheet.classList.remove('open');
+                if (leaveSheet) leaveSheet.classList.remove('open');
                 if (paySheet) paySheet.classList.remove('open');
             }
 
@@ -4190,6 +4211,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     closeAllDrawers();
                 } else if (actionName === 'reset-confirm') {
                     resetGame();
+                } else if (actionName === 'leave-cancel') {
+                    closeAllDrawers();
+                } else if (actionName === 'leave-confirm') {
+                    leaveAndRefreshGame();
                 } else if (actionName === 'pay-open') {
                     openPaySheet();
                 } else if (actionName === 'pay-close') {
@@ -4372,10 +4397,23 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             const liveSelfId = (() => {
                 try {
                     const saved = sessionStorage.getItem('dice94s_live_self_v1');
-                    if (saved && /^[a-z0-9]{4,32}$/i.test(saved)) return saved;
+                    if (saved && /^[a-z0-9]{4,32}$/i.test(saved)) {
+                        try { localStorage.setItem('dice94s_live_self_v1', saved); } catch (_) {}
+                        return saved;
+                    }
+                } catch (_) {}
+                // Reopening the invite in a new tab starts a new session. Keep the same id so the
+                // room does not see this phone as a second, extra player next to its old self.
+                try {
+                    const savedLocal = localStorage.getItem('dice94s_live_self_v1');
+                    if (savedLocal && /^[a-z0-9]{4,32}$/i.test(savedLocal)) {
+                        try { sessionStorage.setItem('dice94s_live_self_v1', savedLocal); } catch (_) {}
+                        return savedLocal;
+                    }
                 } catch (_) {}
                 const fresh = makeLiveSelfId();
                 try { sessionStorage.setItem('dice94s_live_self_v1', fresh); } catch (_) {}
+                try { localStorage.setItem('dice94s_live_self_v1', fresh); } catch (_) {}
                 return fresh;
             })();
             function makeLiveSelfId() {
@@ -4452,7 +4490,6 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     // device had, or treat a fresh invite-link visitor as PLAYER 2, for a short time.
                     if (Date.now() < liveSeatHoldUntil) {
                         if (liveHeldSeat === 1 || liveHeldSeat === 2) return liveHeldSeat;
-                        if (liveJoinedViaLink) return 2;
                     }
                     return 0;
                 }
@@ -4536,15 +4573,14 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             }
 
             // Seat rule (same result on every device, independent of message order):
-            //  - a device that opened the invite link is PLAYER 2, unless every device here opened a link;
-            //  - otherwise the device that has been in the room longest (earliest claim) is PLAYER 1;
+            //  - the first person in the room (earliest join claim) is PLAYER 1;
+            //  - the next person to join is PLAYER 2;
             //  - anyone after the first two is a spectator.
+            // Opening the invite link does not decide the seat.
             function computeLiveSeats() {
                 const all = [liveSeatInfo()];
                 liveMembers.forEach((m, id) => all.push({ id, viaLink: Boolean(m.viaLink), claim: Number(m.claim) || 0 }));
-                const anyHost = all.some((x) => !x.viaLink);
-                const rank = (x) => (anyHost && x.viaLink ? 1 : 0);
-                all.sort((x, y) => (rank(x) - rank(y)) || ((x.claim || Infinity) - (y.claim || Infinity)) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+                all.sort((x, y) => ((x.claim || Infinity) - (y.claim || Infinity)) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
                 const seats = new Map();
                 all.forEach((x, i) => seats.set(x.id, i === 0 ? 1 : i === 1 ? 2 : 3));
                 return seats;
@@ -4596,7 +4632,9 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (!m) { m = { seat: 0, viaLink: false, claim: 0, seen: 0, rtc: false }; liveMembers.set(msg.id, m); }
                 m.seen = Date.now();
                 if (via === 'rtc') m.rtc = true;
-                m.viaLink = Boolean(msg.viaLink);
+                // Roll/state and want messages do not carry viaLink. Treating those as "not via link"
+                // made both invite players look like Player 2 until the next heartbeat.
+                if (typeof msg.viaLink === 'boolean') m.viaLink = msg.viaLink;
                 if (typeof msg.claim === 'number' && msg.claim) m.claim = msg.claim;
                 if (typeof msg.seq === 'number') liveNoteSeq(msg.seq);
                 if (msg.t === 'state' && msg.s && typeof msg.s.seq === 'number') liveNoteSeq(msg.s.seq);
@@ -5030,11 +5068,17 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     const v = JSON.parse(sessionStorage.getItem('dice94s_live_seat_v1') || 'null');
                     if (v && v.room === room) return v;
                 } catch (_) {}
+                try {
+                    const v = JSON.parse(localStorage.getItem('dice94s_live_seat_v1') || 'null');
+                    if (v && v.room === room) return v;
+                } catch (_) {}
                 return null;
             }
 
             function storeSeat() {
-                try { sessionStorage.setItem('dice94s_live_seat_v1', JSON.stringify({ room: roomCode, viaLink: liveJoinedViaLink, claim: liveMyClaim, seat: liveHeldSeat })); } catch (_) {}
+                const data = JSON.stringify({ room: roomCode, viaLink: liveJoinedViaLink, claim: liveMyClaim, seat: liveHeldSeat });
+                try { sessionStorage.setItem('dice94s_live_seat_v1', data); } catch (_) {}
+                try { localStorage.setItem('dice94s_live_seat_v1', data); } catch (_) {}
             }
 
 
@@ -5966,7 +6010,14 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 }
             }
 
+            function requestLeaveGame() {
+                playClickSound();
+                triggerHaptic('light');
+                openDrawer('leave');
+            }
+
             function leaveAndRefreshGame() {
+                try { localStorage.removeItem('dice94s_live_self_v1'); localStorage.removeItem('dice94s_live_seat_v1'); } catch (_) {}
                 try { if (videoOn) stopDiceVideo(); } catch (_) {}
                 try { leaveLiveRoomNotice(); } catch (_) {}
                 try { if (liveHeartbeatTimer) { clearInterval(liveHeartbeatTimer); liveHeartbeatTimer = null; } } catch (_) {}
@@ -6001,7 +6052,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 const leaveBtn = document.getElementById('leave-game-btn');
                 if (leaveBtn && !leaveBtn.dataset.bound) {
                     leaveBtn.dataset.bound = '1';
-                    leaveBtn.addEventListener('click', leaveAndRefreshGame);
+                    leaveBtn.addEventListener('click', requestLeaveGame);
                 }
                 if (videoEl('dice-video-btn')) return;
                 const actions = document.querySelector('.hud-actions');
