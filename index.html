@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#24103F">
+    <meta name="color-scheme" content="dark">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Master 94s Dice Game 🎲</title>
@@ -1232,6 +1233,7 @@
            gold 3D title with a thick dark outline, black brush-stroke banners.
            ========================================================================= */
         :root {
+            color-scheme: dark;
             --ink: #170A02;
             --bg: #1B0F3A;
             --panel: #4A2380;
@@ -1838,7 +1840,202 @@
         }
         .die-slot::before { left: 0; right: 0; width: auto; margin-left: 0; }
 
-        </style>
+        
+        /* Dice video chat (one VIDEO button, same dice room, no code) */
+        #m94-comms-root, #m94-comms-root .m94c-pill { display: none !important; pointer-events: none !important; }
+        .hud-btn.dice-video-btn { min-width: 52px; }
+        .hud-btn.dice-video-btn.is-on { box-shadow: inset 0 0 0 2px #3FE0D0, 0 0 10px rgba(63, 224, 208, 0.55); }
+        .hud-btn.dice-video-btn.friend-waiting { animation: diceVideoPulse 1.2s ease-in-out infinite; }
+        @keyframes diceVideoPulse { 0%, 100% { filter: none; } 50% { filter: brightness(1.45); } }
+        /* Video strip sits in the page flow between the dice arena and the roll buttons,
+           so the dice, banks and both video tiles stay visible together on a phone. */
+        #dice-video-panel {
+            position: relative; flex: 0 0 auto; display: none;
+            width: 100%; z-index: 26; padding: 7px 10px 7px;
+            background: linear-gradient(180deg, #120a26 0%, #0b0b0d 100%);
+            border-top: 2px solid rgba(242, 193, 78, 0.55);
+            box-shadow: 0 -6px 18px rgba(0,0,0,0.35);
+        }
+        #dice-video-panel.open { display: block; }
+        .arcade-shell.dice-video-live .dice-stage { min-height: 96px; }
+        .arcade-shell.dice-video-live .status-banner { display: none; }
+        #dice-video-panel .dice-video-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        #dice-video-panel .dice-video-tiles { max-width: 520px; margin: 0 auto; }
+        #dice-video-panel .dice-video-tile { position: relative; width: 100%; height: clamp(104px, 19dvh, 176px); border-radius: 14px; overflow: hidden; background: radial-gradient(120% 90% at 50% 20%, #2a1858 0%, #150b30 70%); }
+        #dice-video-panel .dice-video-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 10px; pointer-events: none; }
+        #dice-video-panel .dice-video-placeholder i { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(180deg, #3a2570, #241548); box-shadow: inset 0 0 0 2px rgba(242,193,78,0.55); position: relative; }
+        #dice-video-panel .dice-video-placeholder i::before { content: ""; position: absolute; left: 50%; top: 13px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #F2C14E; opacity: 0.85; }
+        #dice-video-panel .dice-video-placeholder i::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 30px; height: 15px; margin-left: -15px; border-radius: 15px 15px 4px 4px; background: #F2C14E; opacity: 0.85; }
+        #dice-video-panel .dice-video-placeholder b { font: 800 12px/1 system-ui, sans-serif; letter-spacing: 0.1em; color: #FFF3B0; }
+        #dice-video-panel .dice-video-placeholder em { font: 600 11px/1.25 system-ui, sans-serif; font-style: normal; color: #cbb8ff; }
+        #dice-video-panel .dice-video-placeholder em::before { content: "Waiting for your friend"; }
+        #dice-video-remote-wrap[data-state="connecting"] .dice-video-placeholder em::before { content: "Connecting..."; }
+        #dice-video-remote-wrap[data-state="connecting"] .dice-video-placeholder i { animation: diceVideoPulse 1.4s ease-in-out infinite; }
+        #dice-video-remote-wrap.has-video .dice-video-placeholder { display: none; }
+        #dice-video-remote-wrap .dice-video-label { display: none; }
+        #dice-video-remote-wrap.has-video .dice-video-label { display: block; }
+        @media (max-height: 700px) {
+            #dice-video-panel { padding: 5px 10px 5px; }
+            #dice-video-panel .dice-video-tile { height: clamp(60px, 10.5dvh, 76px); }
+            #dice-video-panel .dice-video-bar button { min-height: 26px; padding: 4px 10px; }
+            .arcade-shell.dice-video-live .game-arena { padding-top: 8px; padding-bottom: 6px; }
+            .arcade-shell.dice-video-live .die-slot { gap: 3px; padding-bottom: 2px; }
+            .arcade-shell.dice-video-live .die-tag { font-size: 0.58rem; padding: 0 10px; }
+            .arcade-shell.dice-video-live .stage-hint { display: none; }
+            .arcade-shell.dice-video-live .dice-stage { gap: 2px; }
+            #dice-video-panel .dice-video-bar { margin-top: 5px; }
+            .arcade-shell.dice-video-live .top-hud { padding-top: 2px; }
+        }
+        @media (max-height: 560px) { #dice-video-panel .dice-video-tile { height: 24dvh; } }
+
+        /* ---- Smooth video: hold the last good frame over camera switches and reconnects ---- */
+        #dice-video-panel .dice-video-tile .dice-video-hold {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            display: block; opacity: 0; pointer-events: none; z-index: 1;
+            transition: opacity 0.22s ease; background: transparent;
+        }
+        #dice-video-panel .dice-video-tile .dice-video-hold.show { opacity: 1; transition: none; }
+        #dice-video-panel .dice-video-tile.local .dice-video-hold { transform: scaleX(-1); }
+        #dice-video-panel .dice-video-tile.local.is-rear .dice-video-hold { transform: none; }
+        #dice-video-panel .dice-video-tile .dice-video-relay-b { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #150b30; }
+        #dice-video-remote-wrap.relay-video #dice-video-relay.relay-hide { display: none; }
+        #dice-video-remote-wrap.relay-video #dice-video-relay-b.relay-show { display: block; }
+        #dice-video-panel .dice-video-tile video { transition: opacity 0.2s ease; }
+        #dice-video-local, #dice-video-remote { opacity: 0; }
+        #dice-video-local.has-frame, #dice-video-remote.has-frame { opacity: 1; }
+
+        /* ---- Cash level-up and multiplier hits, kept inside the player card ---- */
+        .player-card .cash-fx {
+            position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+            pointer-events: none; z-index: 3;
+        }
+        .player-card .cash-fx .cash-sheen {
+            position: absolute; top: -20%; bottom: -20%; left: -60%; width: 46%;
+            background: linear-gradient(105deg, transparent 0%, rgba(255, 243, 176, 0.0) 20%, rgba(255, 236, 170, 0.55) 50%, rgba(255, 243, 176, 0) 80%, transparent 100%);
+            transform: skewX(-18deg); opacity: 0;
+        }
+        .player-card .cash-fx .cash-ring {
+            position: absolute; inset: 0; border-radius: inherit;
+            box-shadow: inset 0 0 0 2px rgba(255, 220, 120, 0.95), inset 0 0 18px rgba(242, 193, 78, 0.45);
+            opacity: 0;
+        }
+        .player-card .cash-fx .cash-label {
+            position: absolute; right: 8px; top: 6px;
+            font: 800 10px/1 system-ui, sans-serif; letter-spacing: 0.12em;
+            color: #2A1A00; background: linear-gradient(180deg, #FFF6C8, #F2C14E 60%, #D9A12E);
+            border: 1px solid rgba(90, 58, 0, 0.55); border-radius: 999px;
+            padding: 4px 7px; opacity: 0; white-space: nowrap;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.45) inset, 0 2px 6px rgba(0,0,0,0.35);
+        }
+        .player-card .cash-fx.mega .cash-label { letter-spacing: 0.08em; }
+        .player-card .cash-spark {
+            position: absolute; width: 5px; height: 5px; border-radius: 50%;
+            background: radial-gradient(circle, #FFF8DC 0%, #F2C14E 55%, rgba(242,193,78,0) 75%);
+            pointer-events: none; opacity: 0;
+        }
+        #dice-video-local-wrap .dice-video-local-wait {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            font: 700 11px/1.2 system-ui, sans-serif; letter-spacing: 0.06em; color: #FFF3B0;
+            background: radial-gradient(120% 90% at 50% 20%, #2a1858 0%, #150b30 70%);
+            pointer-events: none; z-index: 2; transition: opacity 0.2s ease;
+        }
+        #dice-video-local.has-frame ~ .dice-video-local-wait { opacity: 0; }
+        #dice-video-relay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #150b30; }
+        #dice-video-remote-wrap.relay-video #dice-video-relay { display: block; }
+        #dice-video-remote-wrap.relay-video .dice-video-placeholder { display: none; }
+        #dice-video-remote-wrap.relay-video .dice-video-label { display: block; }
+        #dice-video-panel .dice-video-tile video { width: 100%; height: 100%; object-fit: cover; display: block; background: #150b30; }
+        #dice-video-panel .dice-video-tile.local video { transform: scaleX(-1); }
+        #dice-video-panel .dice-video-label { position: absolute; left: 8px; bottom: 7px; font: 800 11px/1 system-ui, sans-serif; letter-spacing: 0.08em; color: #FFF3B0; background: rgba(0,0,0,0.58); padding: 4px 8px; border-radius: 999px; }
+        #dice-video-panel .dice-video-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+        #dice-video-status { flex: 1 1 auto; min-width: 0; font: 700 11px/1.2 system-ui, sans-serif; color: #F2C14E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #dice-video-panel .dice-video-bar button { border: 0; border-radius: 999px; min-height: 30px; padding: 6px 11px; font: 800 11px/1 system-ui, sans-serif; white-space: nowrap; flex-shrink: 0; cursor: pointer; color: #24103F; background: linear-gradient(180deg, #FFF3B0, #F2C14E); }
+        #dice-video-panel .dice-video-bar button.is-off { background: linear-gradient(180deg, #4b3869, #2b1d42); color: #d8c8f0; box-shadow: inset 0 0 0 1px rgba(242,193,78,0.4); }
+        #dice-video-end { background: linear-gradient(180deg, #FF8A80, #D32F2F) !important; color: #fff !important; }
+
+        /* ---- HD Polish, Leave Game Button, Camera Flip & Clearer Turn State ---- */
+        .leave-game-btn {
+            margin-left: auto;
+            display: inline-flex; align-items: center; gap: 5px;
+            flex-shrink: 0; height: 30px; padding: 0 11px;
+            border-radius: 999px; border: 2px solid var(--ink, #12091E);
+            background: linear-gradient(180deg, #522048 0%, #2D1032 100%);
+            color: #FFD6D6; font-family: 'Lilita One', system-ui, sans-serif;
+            font-size: 0.72rem; letter-spacing: 0.06em; line-height: 1;
+            box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(255, 118, 118, 0.55), 0 3px 0 #14071B;
+            cursor: pointer; white-space: nowrap;
+            transition: transform 0.1s ease, filter 0.12s ease;
+        }
+        .leave-game-btn:hover { filter: brightness(1.14); }
+        .leave-game-btn:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(255,118,118,0.6), 0 1px 0 #14071B; }
+        .leave-game-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+        /* Clearer Turn State Hierarchy */
+        .player-card { transition: opacity 0.18s ease, box-shadow 0.2s ease, transform 0.18s ease; }
+        .player-card:not(.active) { opacity: 0.74; }
+        .player-card.active {
+            opacity: 1;
+            box-shadow: 0 0 0 2px #F2C14E, 0 0 18px rgba(242, 193, 78, 0.36), inset 0 1px 0 rgba(255, 243, 176, 0.35) !important;
+        }
+        .player-card.active .turn-pill {
+            animation: turnPillGlow 1.6s ease-in-out infinite;
+        }
+        @keyframes turnPillGlow {
+            0%, 100% { filter: brightness(1); transform: scale(1); }
+            50% { filter: brightness(1.18); transform: scale(1.04); }
+        }
+        .cartoon-die { will-change: transform; }
+
+        /* HD Video Panel Polish */
+        #dice-video-panel {
+            background: linear-gradient(180deg, rgba(24, 12, 48, 0.98) 0%, rgba(12, 7, 24, 0.99) 100%);
+            border-top: 2px solid rgba(242, 193, 78, 0.62);
+            box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.45);
+        }
+        #dice-video-panel .dice-video-tile {
+            border: 1.5px solid rgba(242, 193, 78, 0.38);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
+        #dice-video-remote-wrap.has-video,
+        #dice-video-remote-wrap.relay-video {
+            border-color: rgba(63, 224, 208, 0.68);
+        }
+        #dice-video-panel .dice-video-tile video {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        #dice-video-panel .dice-video-tile.local video { transform: scaleX(-1) translateZ(0); }
+        #dice-video-panel .dice-video-tile.local.is-rear video { transform: scaleX(1) translateZ(0); }
+        #dice-video-panel .dice-video-label {
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(242, 193, 78, 0.28);
+            font-size: 10px; padding: 3px 8px;
+        }
+        #dice-video-panel .dice-video-bar { gap: 5px; margin-top: 7px; max-width: 520px; margin-left: auto; margin-right: auto; }
+        #dice-video-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; }
+        #dice-video-panel.is-connected #dice-video-status::before {
+            content: ""; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+            background: #3FE0D0; box-shadow: 0 0 8px rgba(63, 224, 208, 0.85);
+        }
+        #dice-video-panel .dice-video-bar button {
+            min-height: 29px; padding: 5px 9px; font-size: 10.5px; letter-spacing: 0.03em;
+            transition: transform 0.08s ease, filter 0.12s ease;
+        }
+        #dice-video-panel .dice-video-bar button:active { transform: scale(0.95); }
+        #dice-video-flip {
+            background: linear-gradient(180deg, #6CECE0 0%, #2CB5A8 100%) !important;
+            color: #062825 !important;
+        }
+        #dice-video-flip.is-rear {
+            background: linear-gradient(180deg, #C79CFF 0%, #8A52E0 100%) !important;
+            color: #fff !important;
+        }
+        @media (max-width: 380px) {
+            #dice-video-panel .dice-video-bar button { padding: 5px 7px; font-size: 10px; }
+            .leave-game-btn { padding: 0 8px; font-size: 0.68rem; }
+        }
+
+</style>
 <!--MX-HEAD-BEGIN--><style id="mx-css">
 /* ===== MX motion language v1 (shared) — transform/opacity only, reduced-motion aware ===== */
 :root { --mx-gold: #E9C46A; --mx-gold-hi: #FFF1B8; --mx-gold-lo: #8E6A1E; --mx-out: cubic-bezier(0.22, 1, 0.36, 1); --mx-spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -1921,6 +2118,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     <svg class="kt-crown" viewBox="0 0 64 38" aria-hidden="true"><defs><linearGradient id="dcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2A0"/><stop offset=".5" stop-color="#FFC93C"/><stop offset="1" stop-color="#E2700F"/></linearGradient></defs><path d="M6 34 L3 9 L18 20 L32 3 L46 20 L61 9 L58 34 Z" fill="url(#dcg)" stroke="#170A02" stroke-width="3.2" stroke-linejoin="round"/></svg>
                     <span class="title-pill-94">Master 94s</span>
                     <span class="title-main-text" data-text="Dice Game"><span class="kt-fill">Dice Game</span> 🎲</span>
+                    <button type="button" class="leave-game-btn" id="leave-game-btn" data-action="leave-game" title="Leave room and refresh game" aria-label="Leave Game">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>LEAVE</span>
+                    </button>
                 </div>
 
                 <div class="hud-actions">
@@ -2107,7 +2308,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
 
             <div class="rule-box">
                 <h3>TELEGRAM MINI APP &amp; 2-DEVICE SYNC</h3>
-                <p>Tap <strong>INVITE</strong> to share your live room link via Telegram or copy it. Your friend opens the link and is connected automatically. In a live room, the host rolls PLAYER 1 and the friend rolls PLAYER 2.</p>
+                <p>Tap <strong>INVITE</strong> to share your live room link via Telegram or copy it. Your friend opens the link and is connected automatically. In a live room, the first person in the room is PLAYER 1 and the next person to join is PLAYER 2.</p>
             </div>
 
             <div class="sheet-actions">
@@ -2140,6 +2341,24 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             <div class="pk-body" id="pk-body"><div class="king-art"></div></div>
             <div class="king-bubble pk-bubble" id="pk-bubble"><span class="kb-txt">SEND IT TO ME.</span></div>
         </div>
+
+        <!-- LEAVE CONFIRMATION SHEET -->
+        <aside class="drawer-sheet" id="leave-sheet" role="dialog" aria-modal="true" aria-labelledby="leave-sheet-heading" aria-label="Confirm Leave">
+            <div class="sheet-handle"></div>
+            <div class="reset-confirm-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+            </div>
+            <h2 class="sheet-heading" id="leave-sheet-heading">Are you sure?</h2>
+            <p class="reset-confirm-text">Leaving ends this game on this device and opens a new lobby. Your current roll, banks and turn here will be cleared.</p>
+            <div class="sheet-actions">
+                <button type="button" class="sheet-btn cancel" id="leave-cancel-btn" data-action="leave-cancel">STAY</button>
+                <button type="button" class="sheet-btn danger" id="leave-confirm-btn" data-action="leave-confirm">LEAVE GAME</button>
+            </div>
+        </aside>
 
         <!-- RESET CONFIRMATION SHEET -->
         <aside class="drawer-sheet" id="reset-sheet" role="dialog" aria-modal="true" aria-labelledby="reset-sheet-heading" aria-label="Confirm Reset">
@@ -2301,6 +2520,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             const rulesCloseBtn = document.getElementById('rules-close-btn');
             const resetGameBtn = document.getElementById('reset-game-btn');
             const resetSheet = document.getElementById('reset-sheet');
+            const leaveSheet = document.getElementById('leave-sheet');
             const paySheet = document.getElementById('pay-sheet');
             const payTributeBtn = document.getElementById('pay-tribute-btn');
             const resetCancelBtn = document.getElementById('reset-cancel-btn');
@@ -2372,50 +2592,93 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 return code;
             }
 
+            let lastBannerText = '';
+            let lastBannerClass = 'status-banner';
+
             function loadPersistedState() {
-                players[1].bank = readSafeInt(STORAGE_KEYS.P1_BANK, DEFAULT_BANK);
-                players[1].best = Math.max(readSafeInt(STORAGE_KEYS.P1_BEST, DEFAULT_BANK), players[1].bank);
-
-                players[2].bank = readSafeInt(STORAGE_KEYS.P2_BANK, DEFAULT_BANK);
-                players[2].best = Math.max(readSafeInt(STORAGE_KEYS.P2_BEST, DEFAULT_BANK), players[2].bank);
-
                 muted = readSafeString(STORAGE_KEYS.MUTED, 'false') === 'true';
-                roomCode = readSafeString(STORAGE_KEYS.ROOM_CODE, '') || generateRoomCode();
+                const savedRoom = readSafeString(STORAGE_KEYS.ROOM_CODE, '');
+                roomCode = savedRoom || generateRoomCode();
                 firebaseRootUrl = readSafeString(STORAGE_KEYS.FIREBASE_URL, '');
 
-                // Restore turn order, last rolls, ME die and round so a reload mid-game keeps multiplier history
-                try {
-                    const flow = JSON.parse(readSafeString(STORAGE_KEYS.FLOW, '') || 'null');
-                    if (flow && typeof flow === 'object') {
-                        const face = (v) => (v >= 1 && v <= 6 ? v : null);
-                        activePlayer = flow.activePlayer === 2 ? 2 : 1;
-                        meLastRoll = face(flow.meLastRoll);
-                        totalRoundsPlayed = Math.max(0, Number(flow.totalRoundsPlayed) || 0);
-                        lastPlayerDieValue = face(flow.lastPlayerDieValue) || 1;
-                        lastRivalDieValue = face(flow.lastRivalDieValue) || 6;
-                        players[1].lastRoll = face(flow.l1);
-                        players[2].lastRoll = face(flow.l2);
-                        players[1].multLabel = typeof flow.m1 === 'string' ? flow.m1 : '1x';
-                        players[2].multLabel = typeof flow.m2 === 'string' ? flow.m2 : '1x';
-                    }
-                } catch (_) {}
-
-                // Check URL hash or query param for incoming shared turn state
+                // Check URL room first so joining a new room via invite never loads stale banks/turns from an old room
+                let incomingRoom = '';
+                let incomingState = '';
                 try {
                     const hash = window.location.hash || '';
                     const search = window.location.search || '';
                     const hashMatch = hash.match(/state=([^&]+)/);
+                    if (hashMatch && hashMatch[1]) incomingState = decodeURIComponent(hashMatch[1]);
                     const searchParams = new URLSearchParams(search);
                     const paramRoom = searchParams.get('join') || searchParams.get('room');
                     if (paramRoom) {
-                        roomCode = paramRoom.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16) || roomCode;
-                    }
-                    if (hashMatch && hashMatch[1]) {
-                        applyEncodedState(decodeURIComponent(hashMatch[1]), true);
-                        // Consume the share-link state so a later reload doesn't overwrite newer progress
-                        try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+                        incomingRoom = paramRoom.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16);
+                    } else {
+                        const tgRoom = telegramStartRoomEarly();
+                        if (tgRoom) incomingRoom = tgRoom;
                     }
                 } catch (_) {}
+
+                const switchingToDifferentRoom = Boolean(incomingRoom && savedRoom && incomingRoom !== savedRoom);
+                if (incomingRoom) roomCode = incomingRoom;
+
+                if (!switchingToDifferentRoom) {
+                    players[1].bank = readSafeInt(STORAGE_KEYS.P1_BANK, DEFAULT_BANK);
+                    players[1].best = Math.max(readSafeInt(STORAGE_KEYS.P1_BEST, DEFAULT_BANK), players[1].bank);
+
+                    players[2].bank = readSafeInt(STORAGE_KEYS.P2_BANK, DEFAULT_BANK);
+                    players[2].best = Math.max(readSafeInt(STORAGE_KEYS.P2_BEST, DEFAULT_BANK), players[2].bank);
+
+                    // Restore turn order, last rolls, ME die, round and live sequence so a reload mid-game stays in sync
+                    try {
+                        const flow = JSON.parse(readSafeString(STORAGE_KEYS.FLOW, '') || 'null');
+                        if (flow && typeof flow === 'object' && (!flow.room || flow.room === roomCode)) {
+                            const face = (v) => (v >= 1 && v <= 6 ? v : null);
+                            activePlayer = flow.activePlayer === 2 ? 2 : 1;
+                            meLastRoll = face(flow.meLastRoll);
+                            totalRoundsPlayed = Math.max(0, Number(flow.totalRoundsPlayed) || 0);
+                            lastPlayerDieValue = face(flow.lastPlayerDieValue) || 1;
+                            lastRivalDieValue = face(flow.lastRivalDieValue) || 6;
+                            players[1].lastRoll = face(flow.l1);
+                            players[2].lastRoll = face(flow.l2);
+                            players[1].multLabel = typeof flow.m1 === 'string' ? flow.m1 : '1x';
+                            players[2].multLabel = typeof flow.m2 === 'string' ? flow.m2 : '1x';
+                            if (typeof flow.seq === 'number' && flow.seq > 0) {
+                                liveSeq = flow.seq;
+                                liveMaxSeenSeq = Math.max(liveMaxSeenSeq, flow.seq);
+                            }
+                            if (typeof flow.bannerText === 'string') lastBannerText = flow.bannerText;
+                            if (typeof flow.bannerClass === 'string') lastBannerClass = flow.bannerClass;
+                        }
+                    } catch (_) {}
+                } else {
+                    // Fresh room via invite link: start clean at $0 / Player 1 until the live room sends state
+                    [1, 2].forEach((id) => {
+                        players[id].bank = DEFAULT_BANK;
+                        players[id].best = DEFAULT_BANK;
+                        players[id].lastRoll = null;
+                        players[id].multLabel = '1x';
+                    });
+                    activePlayer = 1;
+                    meLastRoll = null;
+                    totalRoundsPlayed = 0;
+                    lastPlayerDieValue = 1;
+                    lastRivalDieValue = 6;
+                    lastBannerText = '';
+                    lastBannerClass = 'status-banner';
+                }
+
+                if (incomingState) {
+                    try {
+                        // Loading the invite's saved state is local only. Broadcasting here bumped this
+                        // device's sequence number before it joined, which could make the other player's
+                        // next roll look older and get ignored.
+                        liveSuppressBroadcast = true;
+                        try { applyEncodedState(incomingState, true); } finally { liveSuppressBroadcast = false; }
+                        // Consume the share-link state so a later reload doesn't overwrite newer progress
+                        try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+                    } catch (_) {}
+                }
 
                 if (roomCodeInput) roomCodeInput.value = roomCode;
                 if (firebaseUrlInput) firebaseUrlInput.value = firebaseRootUrl;
@@ -2433,6 +2696,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     localStorage.setItem(STORAGE_KEYS.ROOM_CODE, roomCode);
                     localStorage.setItem(STORAGE_KEYS.FIREBASE_URL, firebaseRootUrl);
                     localStorage.setItem(STORAGE_KEYS.FLOW, JSON.stringify({
+                        room: roomCode,
+                        seq: liveSeq,
                         activePlayer,
                         meLastRoll,
                         totalRoundsPlayed,
@@ -2441,7 +2706,9 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         l1: players[1].lastRoll,
                         m1: players[1].multLabel,
                         l2: players[2].lastRoll,
-                        m2: players[2].multLabel
+                        m2: players[2].multLabel,
+                        bannerText: lastBannerText,
+                        bannerClass: lastBannerClass
                     }));
                 } catch (_) {}
             }
@@ -2468,6 +2735,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         lastRoll: players[2].lastRoll,
                         multLabel: players[2].multLabel
                     },
+                    bannerText: lastBannerText,
+                    bannerClass: lastBannerClass,
                     ts: Date.now()
                 };
             }
@@ -2482,8 +2751,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 return btoa(binStr).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
             }
 
-            function applySnapshotPayload(payload, silent = false) {
+            function applySnapshotPayload(payload, silent = false, fxAllow = false) {
                 if (!payload || typeof payload !== 'object') return false;
+                const cashPrevBanks = { 1: players[1].bank, 2: players[2].bank };
+                const cashPrevRounds = totalRoundsPlayed;
                 if (payload.p1) {
                     players[1].bank = Math.max(0, Number(payload.p1.bank) || 0);
                     players[1].best = Math.max(players[1].bank, Number(payload.p1.best) || 0);
@@ -2506,10 +2777,27 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     if (roomCodeInput) roomCodeInput.value = roomCode;
                 }
 
+                if (typeof payload.bannerText === 'string' && payload.bannerText) {
+                    lastBannerText = payload.bannerText;
+                    lastBannerClass = (typeof payload.bannerClass === 'string' && payload.bannerClass) ? payload.bannerClass : 'status-banner';
+                    if (statusBanner && !isRolling) {
+                        statusBanner.className = lastBannerClass;
+                        statusBanner.textContent = lastBannerText;
+                    }
+                } else if (totalRoundsPlayed > 0 && statusBanner && !isRolling) {
+                    const prevRollerId = activePlayer === 1 ? 2 : 1;
+                    const prevRoll = players[prevRollerId].lastRoll;
+                    if (prevRoll) {
+                        statusBanner.className = 'status-banner';
+                        statusBanner.textContent = `${players[prevRollerId].name} rolled ${prevRoll} (+$${PIP_PAYOUTS[prevRoll] || prevRoll}) • ME (${lastRivalDieValue}) • Next: ${players[activePlayer].name}`;
+                    }
+                }
+                if (totalRoundsPlayed > 0 && lastPlayerDieValue) highlightPipStrip(lastPlayerDieValue);
                 renderDieFace(playerDieEl, lastPlayerDieValue);
                 renderDieFace(rivalDieEl, lastRivalDieValue);
                 savePersistedState();
                 updateHUD();
+                cashFxForRoll(cashPrevBanks, cashPrevRounds, fxAllow);
                 broadcastLiveState();
 
                 if (!silent && syncStatusNote) {
@@ -2606,7 +2894,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     const remote = await res.json();
                     if (remote && typeof remote.ts === 'number' && remote.ts > lastSyncedRemoteTs) {
                         lastSyncedRemoteTs = remote.ts;
-                        applySnapshotPayload(remote, true);
+                        applySnapshotPayload(remote, true, true);
                         if (syncStatusNote) {
                             syncStatusNote.textContent = `Synced live update from Room ${roomCode}.`;
                         }
@@ -3442,6 +3730,103 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 }
             }
 
+
+            // ---- Cash level-ups: shown on the roller's card on both phones for the same roll ----
+            const CASH_LEVELS = [10, 25, 50, 100];
+            let cashFxReady = false;
+            setTimeout(() => { cashFxReady = true; }, 2500);
+
+            function cashLevelCrossed(before, after) {
+                let hit = 0;
+                for (const t of CASH_LEVELS) if (before < t && after >= t) hit = t;
+                return hit;
+            }
+
+            function cashFxPlay(playerId, kind, level) {
+                const card = document.getElementById(playerId === 2 ? 'p2-card' : 'p1-card');
+                if (!card) return;
+                const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                card.querySelectorAll('.cash-fx').forEach((n) => n.remove());
+                const fx = document.createElement('div');
+                fx.className = 'cash-fx' + (kind === 'mega' ? ' mega' : '');
+                fx.setAttribute('aria-hidden', 'true');
+                fx.dataset.kind = kind;
+                fx.dataset.level = String(level || 0);
+                fx.dataset.player = String(playerId);
+                const ring = document.createElement('i'); ring.className = 'cash-ring';
+                const sheen = document.createElement('i'); sheen.className = 'cash-sheen';
+                const label = document.createElement('b'); label.className = 'cash-label';
+                if (kind === 'level') label.textContent = 'LEVEL $' + level;
+                else if (kind === 'mega') label.textContent = 'MEGA 6x';
+                else label.textContent = '3x HIT';
+                fx.appendChild(ring); fx.appendChild(sheen); fx.appendChild(label);
+                const sparks = [];
+                const sparkCount = reduce ? 0 : (kind === 'level' ? 8 : kind === 'mega' ? 12 : 10);
+                for (let i = 0; i < sparkCount; i++) {
+                    const sp = document.createElement('i');
+                    sp.className = 'cash-spark';
+                    fx.appendChild(sp);
+                    sparks.push(sp);
+                }
+                card.appendChild(fx);
+                const dur = kind === 'level' ? 1250 : 1400;
+                const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+                try {
+                    ring.animate([
+                        { opacity: 0 },
+                        { opacity: 1, offset: 0.18 },
+                        { opacity: 0.85, offset: 0.62 },
+                        { opacity: 0 }
+                    ], { duration: dur, easing: 'ease-out' });
+                    if (!reduce) {
+                        sheen.animate([
+                            { transform: 'translateX(0) skewX(-18deg)', opacity: 0 },
+                            { opacity: 0.9, offset: 0.2 },
+                            { transform: 'translateX(340%) skewX(-18deg)', opacity: 0 }
+                        ], { duration: Math.min(900, dur), easing: ease });
+                    }
+                    label.animate([
+                        { opacity: 0, transform: 'translateY(6px) scale(0.96)' },
+                        { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.22 },
+                        { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.72 },
+                        { opacity: 0, transform: 'translateY(-4px) scale(1)' }
+                    ], { duration: dur, easing: ease });
+                    const w = card.clientWidth || 140, h = card.clientHeight || 70;
+                    sparks.forEach((sp, i) => {
+                        const ang = (Math.PI * 2 * i) / sparks.length - Math.PI / 2;
+                        const dist = (kind === 'level' ? 26 : 34) + (i % 3) * 6;
+                        sp.style.left = (w * 0.72) + 'px';
+                        sp.style.top = (h * 0.55) + 'px';
+                        sp.animate([
+                            { opacity: 0, transform: 'translate(0,0) scale(0.4)' },
+                            { opacity: 1, transform: 'translate(' + (Math.cos(ang) * dist * 0.45) + 'px,' + (Math.sin(ang) * dist * 0.45) + 'px) scale(1)', offset: 0.25 },
+                            { opacity: 0, transform: 'translate(' + (Math.cos(ang) * dist) + 'px,' + (Math.sin(ang) * dist) + 'px) scale(0.3)' }
+                        ], { duration: Math.min(800, dur - 150), easing: 'ease-out' });
+                    });
+                    if (!reduce) {
+                        card.animate([
+                            { transform: 'translateY(0)' },
+                            { transform: 'translateY(-2px)', offset: 0.3 },
+                            { transform: 'translateY(0)' }
+                        ], { duration: 420, easing: ease });
+                    }
+                } catch (_) {}
+                setTimeout(() => { if (fx.parentNode) fx.remove(); }, dur + 80);
+            }
+
+            function cashFxForRoll(prevBanks, prevRounds, allow) {
+                if (!allow || !cashFxReady) return;
+                if (totalRoundsPlayed !== prevRounds + 1) return;
+                const rollerId = activePlayer === 1 ? 2 : 1;
+                const before = prevBanks[rollerId] || 0;
+                const after = players[rollerId].bank;
+                const level = cashLevelCrossed(before, after);
+                const mult = parseInt(String(players[rollerId].multLabel || '1'), 10) || 1;
+                if (level) cashFxPlay(rollerId, 'level', level);
+                else if (mult === 6) cashFxPlay(rollerId, 'mega', 0);
+                else if (mult === 3) cashFxPlay(rollerId, 'hit', 0);
+            }
+
             function updateHUD() {
                 const p1 = players[1];
                 const p2 = players[2];
@@ -3491,13 +3876,16 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 }
 
                 const mySeat = liveSeat();
+                if (p1BadgeLabel) p1BadgeLabel.textContent = (liveLinked && mySeat === 1) ? 'PLAYER 1 (YOU)' : 'PLAYER 1';
+                if (p2BadgeLabel) p2BadgeLabel.textContent = (liveLinked && mySeat === 2) ? 'PLAYER 2 (YOU)' : 'PLAYER 2';
+                const isSpectator = mySeat === 3;
                 const waitingForFriend = Boolean(mySeat) && activePlayer !== mySeat && !isRolling;
                 if (rollCtaBtn) {
                     rollCtaBtn.disabled = isRolling || waitingForFriend;
                     rollCtaBtn.classList.toggle('p2-cta', activePlayer === 2);
                     rollCtaBtn.textContent = isRolling
                         ? `${curr.short} ROLLING...`
-                        : (waitingForFriend ? `WAITING FOR ${curr.name}...` : `${curr.name}: ROLL DICE`);
+                        : (isSpectator ? 'ROOM FULL (WATCHING)' : (waitingForFriend ? `WAITING FOR ${curr.name}...` : `${curr.name}: ROLL DICE`));
                 }
 
                 try {
@@ -3756,6 +4144,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (rulesSheet) rulesSheet.classList.toggle('open', drawerName === 'rules');
                 if (syncSheet) syncSheet.classList.toggle('open', drawerName === 'sync');
                 if (resetSheet) resetSheet.classList.toggle('open', drawerName === 'reset');
+                if (leaveSheet) leaveSheet.classList.toggle('open', drawerName === 'leave');
                 if (paySheet) paySheet.classList.toggle('open', drawerName === 'pay');
                 if (drawerName === 'sync' && stateCodeInput) {
                     stateCodeInput.value = encodeTurnState();
@@ -3770,6 +4159,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (rulesSheet) rulesSheet.classList.remove('open');
                 if (syncSheet) syncSheet.classList.remove('open');
                 if (resetSheet) resetSheet.classList.remove('open');
+                if (leaveSheet) leaveSheet.classList.remove('open');
                 if (paySheet) paySheet.classList.remove('open');
             }
 
@@ -3837,6 +4227,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
 
                 const rolledValue = Math.floor(Math.random() * 6) + 1;
                 const rivalValue = Math.floor(Math.random() * 6) + 1;
+                const cashPrevBanks = { 1: players[1].bank, 2: players[2].bank };
+                const cashPrevRounds = totalRoundsPlayed;
 
                 // Safety timer guarantees isRolling can never stay stuck true
                 safetyTimerId = setTimeout(() => {
@@ -3876,11 +4268,22 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     totalRoundsPlayed += 1;
 
                     const nextPlayerId = rollerId === 1 ? 2 : 1;
+                    const nextNamePreview = players[nextPlayerId].name;
+                    if (multiplier >= 6) {
+                        lastBannerClass = 'status-banner mega-glow';
+                        lastBannerText = `${roller.name} MEGA 6x! Rolled ${rolledValue} ($${basePay}) × 6 = +$${totalPayout}! Next: ${nextNamePreview}`;
+                    } else if (multiplier > 1) {
+                        lastBannerClass = 'status-banner win-glow';
+                        lastBannerText = `${roller.name} ${bonusParts.join(' + ')}! Rolled ${rolledValue} ($${basePay}) × ${multiplier} = +$${totalPayout}! Next: ${nextNamePreview}`;
+                    } else {
+                        lastBannerClass = 'status-banner';
+                        lastBannerText = `${roller.name} rolled ${rolledValue} (+$${basePay}) • ME rolled ${rivalValue} • +$${totalPayout} added! Next: ${nextNamePreview}`;
+                    }
                     activePlayer = nextPlayerId;
                     lastSyncedRemoteTs = Date.now();
                     savePersistedState();
                     pushFirebaseRoomState();
-                broadcastLiveState();
+                    broadcastLiveState();
 
                     if (stateCodeInput && activeDrawer === 'sync') {
                         stateCodeInput.value = encodeTurnState();
@@ -3934,12 +4337,13 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         spawnCelebrationParticles(14);
                         if (statusBanner) {
                             statusBanner.className = 'status-banner';
-                            statusBanner.textContent = `${roller.name} rolled ${rolledValue} (+$${basePay}) vs ME (${rivalValue}) • +$${totalPayout} added! Next: ${nextName}`;
+                            statusBanner.textContent = lastBannerText;
                         }
                     }
 
                     isRolling = false;
                     updateHUD();
+                    cashFxForRoll(cashPrevBanks, cashPrevRounds, true);
                 }, ROLL_DURATION_MS);
             }
 
@@ -3963,6 +4367,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     closeAllDrawers();
                 } else if (actionName === 'reset-confirm') {
                     resetGame();
+                } else if (actionName === 'leave-cancel') {
+                    closeAllDrawers();
+                } else if (actionName === 'leave-confirm') {
+                    leaveAndRefreshGame();
                 } else if (actionName === 'pay-open') {
                     openPaySheet();
                 } else if (actionName === 'pay-close') {
@@ -4121,7 +4529,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             const LIVE_PEER_PREFIX = 'm94-dice94s-';
             const LIVE_RELAY_BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
             const LIVE_RELAY_PREFIX = 'm94dice94s/room/';
-            const LIVE_HEARTBEAT_MS = 3000;
+            const LIVE_HEARTBEAT_MS = 2500;
             const LIVE_PEER_TIMEOUT_MS = 11000;
             const LIVE_ICE_SERVERS = [
                 { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
@@ -4135,9 +4543,36 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     ],
                     username: 'peerjs',
                     credential: 'peerjsp'
+                },
+                {
+                    urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'],
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
                 }
             ];
             const liveSelfId = (() => {
+                try {
+                    const saved = sessionStorage.getItem('dice94s_live_self_v1');
+                    if (saved && /^[a-z0-9]{4,32}$/i.test(saved)) {
+                        try { localStorage.setItem('dice94s_live_self_v1', saved); } catch (_) {}
+                        return saved;
+                    }
+                } catch (_) {}
+                // Reopening the invite in a new tab starts a new session. Keep the same id so the
+                // room does not see this phone as a second, extra player next to its old self.
+                try {
+                    const savedLocal = localStorage.getItem('dice94s_live_self_v1');
+                    if (savedLocal && /^[a-z0-9]{4,32}$/i.test(savedLocal)) {
+                        try { sessionStorage.setItem('dice94s_live_self_v1', savedLocal); } catch (_) {}
+                        return savedLocal;
+                    }
+                } catch (_) {}
+                const fresh = makeLiveSelfId();
+                try { sessionStorage.setItem('dice94s_live_self_v1', fresh); } catch (_) {}
+                try { localStorage.setItem('dice94s_live_self_v1', fresh); } catch (_) {}
+                return fresh;
+            })();
+            function makeLiveSelfId() {
                 try {
                     const a = new Uint32Array(2);
                     crypto.getRandomValues(a);
@@ -4145,13 +4580,33 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 } catch (_) {
                     return Math.random().toString(36).slice(2) + Date.now().toString(36);
                 }
-            })();
+            }
             let liveJoinedViaLink = false;
+            let liveIsReload = false;
+            let liveSeenOtherRolls = false;
+            try {
+                const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+                liveIsReload = Boolean(nav && nav.type === 'reload');
+            } catch (_) {}
             let liveApplyingRemote = false;
             let liveSeq = 0;
+            let liveMaxSeenSeq = 0;          // highest sequence seen from anyone (state, hello, present, hb)
+            let liveLastStateSentAt = 0;
+            function liveNoteSeq(v) {
+                const n = Number(v) || 0;
+                if (n > liveMaxSeenSeq) liveMaxSeenSeq = n;
+            }
+            function liveSendStateThrottled() {
+                const now = Date.now();
+                if (now - liveLastStateSentAt < 1500) return;
+                liveLastStateSentAt = now;
+                liveSendAll({ t: 'state', s: liveSnapshot() });
+            }
             let liveLinked = false;
             let liveLinkedBefore = false;
             let liveMySeat = 0;              // 1 | 2 | 3 (spectator) | 0 (alone)
+            let liveHeldSeat = 0;            // last seat confirmed while live; shown while (re)connecting so the button doesn't flash
+            let liveSeatHoldUntil = 0;       // hold expires so a friend who really left doesn't lock the game
             const liveMembers = new Map();   // id -> { seat, viaLink, seen, rtc }
             let liveClock = 0;               // logical clock for seat claims
             let liveMyClaim = 0;
@@ -4175,9 +4630,25 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
             let liveRelayRetryTimer = null;
             let liveHeartbeatTimer = null;
             let liveRelayRoom = '';
+            let liveRelayLastRx = 0;
+            // Broker that last carried a working connection. Offline/failed attempts must not move us
+            // to the other broker, or the two players end up on different brokers and never see each other.
+            let liveRelayGoodIdx = 0;
+            let liveRelayOpenedAt = 0;
+            let liveRelayAloneSince = 0;
 
             function liveSeat() {
-                if (!liveLinked) return 0;
+                if (!liveLinked) {
+                    // Was in a live game and the friend dropped: keep that seat, so this device is never
+                    // offered the friend's turn (and a rejoining friend keeps its own seat meanwhile).
+                    if (liveLinkedBefore && (liveHeldSeat === 1 || liveHeldSeat === 2 || liveHeldSeat === 3)) return liveHeldSeat;
+                    // Not linked yet (page just loaded or reloaded, or a brief drop): keep the seat this
+                    // device had, or treat a fresh invite-link visitor as PLAYER 2, for a short time.
+                    if (Date.now() < liveSeatHoldUntil) {
+                        if (liveHeldSeat === 1 || liveHeldSeat === 2) return liveHeldSeat;
+                    }
+                    return 0;
+                }
                 return liveMySeat || 1;
             }
 
@@ -4215,9 +4686,14 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 return snap;
             }
 
+            let liveSuppressBroadcast = false;
             function broadcastLiveState() {
-                if (liveApplyingRemote) return;
-                liveSeq = Math.max(liveSeq + 1, Date.now());
+                if (liveApplyingRemote || liveSuppressBroadcast) return;
+                liveSeenOtherRolls = true;
+                // Logical sequence: always above every sequence this device has seen, so ordering
+                // never depends on the two devices' clocks agreeing.
+                liveSeq = Math.max(liveSeq, liveMaxSeenSeq) + 1;
+                liveMaxSeenSeq = Math.max(liveMaxSeenSeq, liveSeq);
                 liveSendAll({ t: 'state', s: liveSnapshot() });
             }
 
@@ -4226,14 +4702,14 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 liveApplyingRemote = true;
                 try {
                     const keepRoom = roomCode;
-                    applySnapshotPayload(snap, true);
+                    applySnapshotPayload(snap, true, true);
                     // The room is defined by the connection, never by a remote payload
                     if (roomCode !== keepRoom) {
                         roomCode = keepRoom;
                         if (roomCodeInput) roomCodeInput.value = roomCode;
                         savePersistedState();
                     }
-                    if (typeof snap.seq === 'number') liveSeq = Math.max(liveSeq, snap.seq);
+                    if (typeof snap.seq === 'number') { liveSeq = Math.max(liveSeq, snap.seq); liveNoteSeq(snap.seq); }
                     if (stateCodeInput && activeDrawer === 'sync') stateCodeInput.value = encodeTurnState();
                 } finally {
                     liveApplyingRemote = false;
@@ -4248,31 +4724,41 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 return taken;
             }
 
+            function liveSeatInfo() {
+                return { id: liveSelfId, viaLink: Boolean(liveJoinedViaLink), claim: Number(liveMyClaim) || 0 };
+            }
+
+            // Seat rule (same result on every device, independent of message order):
+            //  - the first person in the room (earliest join claim) is PLAYER 1;
+            //  - the next person to join is PLAYER 2;
+            //  - anyone after the first two is a spectator.
+            // Opening the invite link does not decide the seat.
+            function computeLiveSeats() {
+                const all = [liveSeatInfo()];
+                liveMembers.forEach((m, id) => all.push({ id, viaLink: Boolean(m.viaLink), claim: Number(m.claim) || 0 }));
+                all.sort((x, y) => ((x.claim || Infinity) - (y.claim || Infinity)) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+                const seats = new Map();
+                all.forEach((x, i) => seats.set(x.id, i === 0 ? 1 : i === 1 ? 2 : 3));
+                return seats;
+            }
+
             function recomputeLiveMembership() {
                 const wasLinked = liveLinked;
                 const prevSeat = liveMySeat;
-                const others = Array.from(liveMembers.entries());
-                if (!others.length) {
+                if (!liveMembers.size) {
+                    if (liveLinked && (liveMySeat === 1 || liveMySeat === 2)) {
+                        liveHeldSeat = liveMySeat;
+                        liveSeatHoldUntil = Date.now() + 15000;
+                        setTimeout(() => { if (!liveLinked && Date.now() >= liveSeatHoldUntil) updateHUD(); }, 15200);
+                    }
                     liveLinked = false;
                     liveMySeat = 0;
                 } else {
                     liveLinked = true;
                     liveLinkedBefore = true;
-                    const taken = liveSeatsTakenByOthers();
-                    let seat = liveMySeat;
-                    if (liveJoinedViaLink) {
-                        seat = taken.has(2) && !taken.has(1) ? 1 : 2;
-                        if (taken.has(1) && taken.has(2)) seat = 3;
-                    } else {
-                        // Not an invite-link visitor: take PLAYER 1 unless another non-link device claimed it earlier
-                        const rivalHost = others.some(([, m]) => !m.viaLink && m.seat === 1 && m.claim && liveMyClaim && m.claim < liveMyClaim);
-                        if (rivalHost && !taken.has(2)) seat = 2;
-                        else if (taken.has(1) && !rivalHost && others.some(([, m]) => m.seat === 1 && m.viaLink)) seat = 2;
-                        else seat = 1;
-                        if (seat === 1 && rivalHost) seat = 2;
-                        if (taken.has(1) && taken.has(2) && !(liveMySeat === 1 || liveMySeat === 2)) seat = 3;
-                    }
-                    liveMySeat = seat;
+                    liveMySeat = computeLiveSeats().get(liveSelfId) || 2;
+                    if (liveMySeat !== liveHeldSeat) { liveHeldSeat = liveMySeat; storeSeat(); }
+                    liveSeatHoldUntil = 0;
                 }
                 if (liveLinked !== wasLinked || liveMySeat !== prevSeat) {
                     refreshLiveStatus();
@@ -4295,39 +4781,56 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 if (typeof msg.claim === 'number') liveClock = Math.max(liveClock, msg.claim);
                 if (msg.t === 'bye') {
                     if (liveMembers.delete(msg.id)) recomputeLiveMembership();
+                    if (typeof videoOnPeerLeft === 'function') videoOnPeerLeft(msg.id);
                     return;
                 }
                 let m = liveMembers.get(msg.id);
-                const isNew = !m;
                 if (!m) { m = { seat: 0, viaLink: false, claim: 0, seen: 0, rtc: false }; liveMembers.set(msg.id, m); }
                 m.seen = Date.now();
                 if (via === 'rtc') m.rtc = true;
-                if (msg.seat === 1 || msg.seat === 2 || msg.seat === 3) m.seat = msg.seat;
-                m.viaLink = Boolean(msg.viaLink);
-                if (typeof msg.claim === 'number') m.claim = msg.claim;
+                // Roll/state and want messages do not carry viaLink. Treating those as "not via link"
+                // made both invite players look like Player 2 until the next heartbeat.
+                if (typeof msg.viaLink === 'boolean') m.viaLink = msg.viaLink;
+                if (typeof msg.claim === 'number' && msg.claim) m.claim = msg.claim;
+                if (typeof msg.seq === 'number') liveNoteSeq(msg.seq);
+                if (msg.t === 'state' && msg.s && typeof msg.s.seq === 'number') liveNoteSeq(msg.s.seq);
 
-                const beforeSeat = liveMySeat;
                 recomputeLiveMembership();
 
                 if (msg.t === 'state') {
                     if (msg.s && typeof msg.s === 'object') {
                         const rseq = typeof msg.s.seq === 'number' ? msg.s.seq : 0;
-                        if (rseq > liveSeq || (rseq === liveSeq && isNew && liveJoinedViaLink)) applyLiveState(msg.s);
+                        const rRounds = Number(msg.s.totalRoundsPlayed) || 0;
+                        const freshJoin = liveJoinedViaLink && !liveIsReload && !liveSeenOtherRolls && totalRoundsPlayed === 0;
+                        if (rseq > liveSeq || (rseq === liveSeq && (rRounds > totalRoundsPlayed || (freshJoin && rRounds >= totalRoundsPlayed && (msg.s.p1 && msg.s.p1.bank > players[1].bank || msg.s.p2 && msg.s.p2.bank > players[2].bank || msg.s.activePlayer !== activePlayer))))) {
+                            applyLiveState(msg.s);
+                        }
                     }
-                    return;
-                }
-                if (msg.t === 'hello') {
-                    // Answer with our presence and, if our game is the newer one, our state
+                } else if (msg.t === 'hello') {
                     liveSendAll(livePresenceMsg('present'));
-                    if (liveSeq >= (Number(msg.seq) || 0)) liveSendAll({ t: 'state', s: liveSnapshot() });
-                    return;
-                }
-                if (msg.t === 'present') {
-                    if (isNew || beforeSeat !== liveMySeat) {
-                        // our seat may have changed; tell the room
-                        liveSendAll(livePresenceMsg('present'));
+                    const theirs = Number(msg.seq) || 0;
+                    const freshJoin = liveJoinedViaLink && !liveIsReload && !liveSeenOtherRolls;
+                    // A fresh invite-link visitor adopts the room's game; otherwise the newer game (or host with active rounds) answers.
+                    if (!freshJoin && (liveSeq >= theirs || totalRoundsPlayed > 0)) {
+                        liveSendAll({ t: 'state', s: liveSnapshot() });
+                    } else if (theirs > liveSeq || (freshJoin && totalRoundsPlayed === 0)) {
+                        // The other device has a newer game (for example a roll we missed): ask for it
+                        liveSendAll({ t: 'want', to: msg.id });
+                    }
+                } else if (msg.t === 'present' || msg.t === 'hb') {
+                    const theirs = Number(msg.seq) || 0;
+                    if (theirs > liveSeq) {
+                        // Peer is ahead: its state message may have been missed, so ask again
+                        if (!msg.to || msg.to === liveSelfId) liveSendAll({ t: 'want', to: msg.id });
+                    } else if (liveSeq > theirs && msg.t === 'present') {
+                        liveSendStateThrottled();
+                    }
+                } else if (msg.t === 'want') {
+                    if ((!msg.to || msg.to === liveSelfId) && liveSeq >= (Number(msg.seq) || 0)) {
+                        liveSendStateThrottled();
                     }
                 }
+                if (typeof videoOnPresence === 'function') videoOnPresence(msg.id);
             }
 
             function expireLiveMembers() {
@@ -4426,6 +4929,7 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 };
                 ws.onmessage = (ev) => {
                     if (ws !== liveRelayWs) return;
+                    liveRelayLastRx = Date.now();
                     const chunk = new Uint8Array(ev.data);
                     const merged = new Uint8Array(rx.length + chunk.length);
                     merged.set(rx, 0); merged.set(chunk, rx.length);
@@ -4447,22 +4951,36 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                             if (body[1] === 0) {
                                 liveRelayPacketId = (liveRelayPacketId % 60000) + 1;
                                 ws.send(mqttPacket(0x82, [liveRelayPacketId >> 8, liveRelayPacketId & 255, ...mqttString(liveRelayTopic(room)), 0]));
+                                liveRelayPacketId = (liveRelayPacketId % 60000) + 1;
+                                ws.send(mqttPacket(0x82, [liveRelayPacketId >> 8, liveRelayPacketId & 255, ...mqttString(videoTopic(room)), 0]));
                             } else {
                                 try { ws.close(); } catch (_) {}
                             }
                         } else if (type === 9) {
+                            if (liveRelayOpen) return;
                             clearTimeout(connectTimeout);
                             liveRelayOpen = true;
+                            liveRelayOpenedAt = Date.now();
+                            liveRelayGoodIdx = liveRelayBrokerIdx % LIVE_RELAY_BROKERS.length;
                             liveSendAll(livePresenceMsg('hello'));
+                            if (typeof videoOnRelayReady === 'function') videoOnRelayReady();
                             refreshLiveStatus();
+                            try { liveSendAll(livePresenceMsg('hello')); } catch (_) {}
                             liveRelayPingTimer = setInterval(() => {
                                 if (ws === liveRelayWs && ws.readyState === 1) { try { ws.send(new Uint8Array([0xC0, 0])); } catch (_) {} }
                             }, 15000);
                         } else if (type === 3) {
                             const tl = (body[0] << 8) | body[1];
+                            const topic = new TextDecoder().decode(body.slice(2, 2 + tl));
                             let off = 2 + tl;
+                            if (((rx[0] >> 1) & 3) > 0) off += 2;
                             try {
-                                handleLiveMsg(JSON.parse(new TextDecoder().decode(body.slice(off))), 'relay');
+                                const parsed = JSON.parse(new TextDecoder().decode(body.slice(off)));
+                                if (topic === videoTopic(room)) {
+                                    if (typeof handleVideoMsg === 'function') handleVideoMsg(parsed);
+                                } else {
+                                    handleLiveMsg(parsed, 'relay');
+                                }
                             } catch (_) {}
                         }
                     }
@@ -4473,7 +4991,8 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     const wasOpen = liveRelayOpen;
                     liveRelayOpen = false;
                     liveRelayWs = null;
-                    if (!wasOpen) liveRelayBrokerIdx += 1;
+                    // Only move to the other broker when this one failed while we are online.
+                    if (!wasOpen && navigator.onLine !== false) liveRelayBrokerIdx += 1;
                     if (room === roomCode) scheduleLiveRelayReconnect(room);
                 };
                 ws.onerror = () => {};
@@ -4588,7 +5107,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 });
                 peer.on('disconnected', () => {
                     if (gen !== liveGeneration || peer !== livePeer) return;
-                    try { peer.reconnect(); } catch (_) { scheduleLiveRetry(room, gen); }
+                    // While offline, or when the signaling socket keeps dropping, retrying at once
+                    // loops hundreds of times a second. Wait and retry with the normal backoff.
+                    if (navigator.onLine === false) { scheduleLiveRetry(room, gen); return; }
+                    scheduleLiveRetry(room, gen);
                 });
             }
 
@@ -4620,7 +5142,10 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 });
                 peer.on('disconnected', () => {
                     if (gen !== liveGeneration || peer !== livePeer) return;
-                    try { peer.reconnect(); } catch (_) { scheduleLiveRetry(room, gen); }
+                    // While offline, or when the signaling socket keeps dropping, retrying at once
+                    // loops hundreds of times a second. Wait and retry with the normal backoff.
+                    if (navigator.onLine === false) { scheduleLiveRetry(room, gen); return; }
+                    scheduleLiveRetry(room, gen);
                 });
             }
 
@@ -4670,16 +5195,28 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                 return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 16);
             }
 
-            // Telegram Mini App invite links carry the room as start_param (t.me/<bot>/<app>?startapp=CODE)
-            function telegramStartRoom() {
+            function telegramStartRoomEarly() {
+                // Same parsing as telegramStartRoom, usable during load; also reads the launch hash.
                 try {
-                    const unsafe = tgWebApp && tgWebApp.initDataUnsafe;
-                    const sp = unsafe && typeof unsafe.start_param === 'string' ? unsafe.start_param : '';
-                    const m = sp.match(/^(?:room[_-]?)?([A-Za-z0-9_-]{2,16})$/);
+                    const tg = window.Telegram && window.Telegram.WebApp;
+                    let sp = tg && tg.initDataUnsafe && typeof tg.initDataUnsafe.start_param === 'string' ? tg.initDataUnsafe.start_param : '';
+                    if (!sp) {
+                        const h = new URLSearchParams(String(window.location.hash || '').replace(/^#/, ''));
+                        sp = h.get('tgWebAppStartParam') || '';
+                    }
+                    if (!sp) sp = new URLSearchParams(window.location.search).get('tgWebAppStartParam') || '';
+                    const m = String(sp).match(/^(?:room[_-]?|join[_-]?)?([A-Za-z0-9_-]{2,16})$/);
                     return m ? normalizeRoomInput(m[1]) : '';
                 } catch (_) {
                     return '';
                 }
+            }
+
+            // Telegram Mini App invite links carry the room as start_param (t.me/<bot>/<app>?startapp=CODE)
+            function telegramStartRoom() {
+                // Same parsing as the room loader (start_param, launch hash or query, with or without join_/room_ prefix),
+                // so a Telegram invite visitor is recognised as joining by link and becomes PLAYER 2.
+                return telegramStartRoomEarly();
             }
 
             function readStoredSeat(room) {
@@ -4687,11 +5224,1214 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     const v = JSON.parse(sessionStorage.getItem('dice94s_live_seat_v1') || 'null');
                     if (v && v.room === room) return v;
                 } catch (_) {}
+                try {
+                    const v = JSON.parse(localStorage.getItem('dice94s_live_seat_v1') || 'null');
+                    if (v && v.room === room) return v;
+                } catch (_) {}
                 return null;
             }
 
             function storeSeat() {
-                try { sessionStorage.setItem('dice94s_live_seat_v1', JSON.stringify({ room: roomCode, viaLink: liveJoinedViaLink, claim: liveMyClaim })); } catch (_) {}
+                const data = JSON.stringify({ room: roomCode, viaLink: liveJoinedViaLink, claim: liveMyClaim, seat: liveHeldSeat });
+                try { sessionStorage.setItem('dice94s_live_seat_v1', data); } catch (_) {}
+                try { localStorage.setItem('dice94s_live_seat_v1', data); } catch (_) {}
+            }
+
+
+            // ---------- Dice video chat: one VIDEO button, no code ----------
+            // Both players in the same dice room join the same video session automatically.
+            // Signaling (offer/answer/ICE) rides the dice room's relay connection on a separate topic.
+            let videoOn = false;
+            let videoPc = null;
+            let videoLocalStream = null;
+            let videoRemoteStream = null;
+            let videoPeerId = '';
+            let videoMakingOffer = false;
+            let videoCallStartedAt = 0;
+            let videoPendingIce = [];
+            let videoHelloTimer = null;
+            let videoMonitorTimer = null;
+            let videoCamOn = true;
+            let videoMicOn = true;
+            let videoFacingMode = 'user';
+            let videoSwitchingCam = false;
+            let videoMsgQueue = Promise.resolve();
+            let videoLocalRecoveryCount = 0;
+            let videoLocalRecovering = false;
+            let videoLocalAttachedAt = 0;
+            let videoLastResetSentAt = 0;
+            let videoLastResetHandledAt = 0;
+            let videoRemoteAutoMuted = false;
+            let videoKeepRemoteFrame = false;
+            const videoLeftIds = new Set();        // friends who tapped END; don't call them until they tap VIDEO again
+
+            function videoTopic(room) {
+                return 'm94dice94s/video/' + String(room).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+            }
+
+            function videoEl(id) { return document.getElementById(id); }
+
+            function setVideoStatus(text) {
+                const el = videoEl('dice-video-status');
+                if (!el) return;
+                if (text !== 'Video connected' && typeof videoRelayShowing === 'function' && videoRelayShowing() && !videoDirectLive()
+                    && /Connecting|Retrying|Reconnecting|lost|Calling|Still/.test(text)) return;
+                el.textContent = text;
+            }
+
+            function videoSyncButtons() {
+                const mic = videoEl('dice-video-mic');
+                if (mic) {
+                    mic.textContent = videoMicOn ? 'MIC ON' : 'MIC OFF';
+                    mic.classList.toggle('is-off', !videoMicOn);
+                }
+                const cam = videoEl('dice-video-cam');
+                if (cam) {
+                    cam.textContent = videoCamOn ? 'CAM ON' : 'CAM OFF';
+                    cam.classList.toggle('is-off', !videoCamOn);
+                }
+                const flip = videoEl('dice-video-flip');
+                if (flip) {
+                    const isRear = videoFacingMode === 'environment';
+                    flip.textContent = isRear ? 'BACK' : 'FRONT';
+                    flip.classList.toggle('is-rear', isRear);
+                    flip.setAttribute('aria-label', isRear ? 'Switch to Front Camera' : 'Switch to Back Camera');
+                    flip.setAttribute('title', isRear ? 'Using Back Camera — tap for Front' : 'Using Front Camera — tap for Back');
+                }
+                const localWrap = videoEl('dice-video-local-wrap');
+                if (localWrap) localWrap.classList.toggle('is-rear', videoFacingMode === 'environment');
+                const localLbl = videoEl('dice-video-local-label');
+                if (localLbl) localLbl.textContent = videoFacingMode === 'environment' ? 'YOU • BACK' : 'YOU';
+            }
+
+            function videoPublish(msg) {
+                const ws = liveRelayWs;
+                if (!ws || !liveRelayOpen || ws.readyState !== 1 || !liveRelayRoom) return false;
+                msg.id = liveSelfId;
+                try {
+                    ws.send(mqttPacket(0x30, [...mqttString(videoTopic(liveRelayRoom)), ...new TextEncoder().encode(JSON.stringify(msg))]));
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
+
+            let videoNegotiated = false;
+            let videoAnsweredAt = 0;
+            let videoRetryCount = 0;
+            let videoMediaReady = false;
+
+            function videoRemoteHasFrames() {
+                const v = videoEl('dice-video-remote');
+                return Boolean(v && v.srcObject && v.videoWidth > 0 && v.readyState >= 2);
+            }
+
+            function videoLocalHasFrames() {
+                const v = videoEl('dice-video-local');
+                return Boolean(v && v.srcObject && v.videoWidth > 0 && v.readyState >= 2);
+            }
+
+            function videoSetRemoteState(state) {
+                const wrap = videoEl('dice-video-remote-wrap');
+                if (wrap) wrap.setAttribute('data-state', state);
+            }
+
+            function videoMarkConnected() {
+                const wrap = videoEl('dice-video-remote-wrap');
+                if (wrap) wrap.classList.add('has-video');
+                const panel = videoEl('dice-video-panel');
+                if (panel) panel.classList.add('is-connected');
+                videoSetRemoteState('live');
+                videoRetryCount = 0;
+                setVideoStatus(videoRemoteAutoMuted ? 'Live HD • tap friend for sound' : 'Live HD');
+            }
+
+            function videoWaitForIce(pc, ms) {
+                // Wait briefly for initial ICE gathering so candidates ride inside the SDP,
+                // while trickle ICE also delivers any later candidates.
+                if (!pc || pc.iceGatheringState === 'complete') return Promise.resolve();
+                return new Promise((resolve) => {
+                    const done = () => { clearTimeout(timer); pc.removeEventListener('icegatheringstatechange', check); resolve(); };
+                    const check = () => { if (pc.iceGatheringState === 'complete') done(); };
+                    const timer = setTimeout(done, ms);
+                    pc.addEventListener('icegatheringstatechange', check);
+                });
+            }
+
+            function videoPartnerId() {
+                // Prefer the other seated player in this dice room
+                let best = '';
+                liveMembers.forEach((m, id) => { if (!best && m.seat !== 3) best = id; });
+                if (!best) liveMembers.forEach((m, id) => { if (!best) best = id; });
+                return best;
+            }
+
+            function videoShowPanel(show) {
+                const panel = videoEl('dice-video-panel');
+                if (panel) panel.classList.toggle('open', Boolean(show));
+                const shell = document.getElementById('arcade-shell');
+                if (shell) shell.classList.toggle('dice-video-live', Boolean(show));
+                const btn = videoEl('dice-video-btn');
+                if (btn) btn.classList.toggle('is-on', Boolean(show));
+            }
+
+            function videoEnsurePlay(el, isRemote) {
+                if (!el || !el.srcObject) return;
+                try {
+                    const p = el.play && el.play();
+                    if (p && p.catch) {
+                        p.catch(() => {
+                            if (isRemote && !el.muted) {
+                                // Autoplay policy blocked unmuted remote playback; fall back to muted so the video shows immediately
+                                videoRemoteAutoMuted = true;
+                                el.muted = true;
+                                const p2 = el.play && el.play();
+                                if (p2 && p2.catch) p2.catch(() => {});
+                            }
+                        });
+                    }
+                } catch (_) {}
+            }
+
+
+            // Keep the last good picture on a tile while the camera or the connection changes,
+            // so a switch or a reconnect never flashes black.
+            function videoHoldCanvas(wrapId) {
+                const wrap = videoEl(wrapId);
+                if (!wrap) return null;
+                let c = wrap.querySelector('canvas.dice-video-hold');
+                if (!c) {
+                    c = document.createElement('canvas');
+                    c.className = 'dice-video-hold';
+                    c.setAttribute('aria-hidden', 'true');
+                    wrap.appendChild(c);
+                }
+                return c;
+            }
+
+            function videoHoldFrame(wrapId, source) {
+                try {
+                    const c = videoHoldCanvas(wrapId);
+                    if (!c || !source) return false;
+                    const sw = source.videoWidth || source.naturalWidth || 0;
+                    const sh = source.videoHeight || source.naturalHeight || 0;
+                    if (!sw || !sh) return false;
+                    const scale = Math.min(1, 480 / Math.max(sw, sh));
+                    c.width = Math.max(2, Math.round(sw * scale));
+                    c.height = Math.max(2, Math.round(sh * scale));
+                    const ctx = c.getContext('2d');
+                    if (!ctx) return false;
+                    ctx.drawImage(source, 0, 0, c.width, c.height);
+                    c.classList.add('show');
+                    return true;
+                } catch (_) { return false; }
+            }
+
+            function videoReleaseHold(wrapId, delay) {
+                const wrap = videoEl(wrapId);
+                const c = wrap && wrap.querySelector('canvas.dice-video-hold');
+                if (!c || !c.classList.contains('show')) return;
+                setTimeout(() => { c.classList.remove('show'); }, delay || 0);
+            }
+
+            function videoHoldShowing(wrapId) {
+                const wrap = videoEl(wrapId);
+                const c = wrap && wrap.querySelector('canvas.dice-video-hold');
+                return Boolean(c && c.classList.contains('show'));
+            }
+
+            function videoMarkFrame(el) {
+                if (!el || el.__frameWatch) return;
+                el.__frameWatch = true;
+                const wrapId = el.id === 'dice-video-local' ? 'dice-video-local-wrap' : 'dice-video-remote-wrap';
+                const ready = () => {
+                    if (!el.srcObject || el.videoWidth <= 0 || el.readyState < 2) return;
+                    el.classList.add('has-frame');
+                    videoReleaseHold(wrapId, el.id === 'dice-video-remote' ? 120 : 60);
+                };
+                if (el.requestVideoFrameCallback) {
+                    const cb = () => { ready(); el.requestVideoFrameCallback(cb); };
+                    el.requestVideoFrameCallback(cb);
+                }
+                ['loadeddata', 'playing', 'timeupdate', 'resize'].forEach((ev) => el.addEventListener(ev, ready));
+                el.addEventListener('emptied', () => {
+                    if (!videoHoldShowing(wrapId)) el.classList.remove('has-frame');
+                });
+            }
+
+            function videoAttach(el, stream, muted) {
+                if (!el) return;
+                try {
+                    el.playsInline = true;
+                    el.setAttribute('playsinline', '');
+                    el.setAttribute('webkit-playsinline', '');
+                    el.muted = Boolean(muted);
+                    videoMarkFrame(el);
+                    if (el.srcObject !== (stream || null)) {
+                        el.srcObject = stream || null;
+                    }
+                    if (stream) {
+                        if (muted) videoLocalAttachedAt = Date.now();
+                        else videoRemoteAutoMuted = false;
+                        videoEnsurePlay(el, !muted);
+                    }
+                } catch (_) {}
+            }
+
+            function videoWithTimeout(promise, ms) {
+                return Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve('timeout'), ms))]);
+            }
+
+            async function videoGetMedia(facing) {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+                const mode = facing || videoFacingMode || 'user';
+                const audioCfg = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000 };
+                const first = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: mode } },
+                    audio: audioCfg
+                }).catch(() => null), 10000);
+                if (first && first !== 'timeout') return first;
+                if (first === 'timeout') return null;
+                try {
+                    return await navigator.mediaDevices.getUserMedia({
+                        video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: mode } },
+                        audio: audioCfg
+                    });
+                } catch (_) {
+                    try {
+                        return await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode }, audio: true });
+                    } catch (__) {
+                        try {
+                            return await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                        } catch (___) {
+                            try {
+                                return await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+                            } catch (____) {
+                                return null;
+                            }
+                        }
+                    }
+                }
+            }
+
+            function videoTuneLocalTracks(stream) {
+                // Favor smooth frame rate for live face video on mobile networks
+                try { if (stream) stream.getVideoTracks().forEach((t) => { try { t.contentHint = 'motion'; } catch (_) {} }); } catch (_) {}
+            }
+
+            function videoTuneSender(pc) {
+                try {
+                    if (!pc || pc.signalingState === 'closed') return;
+                    pc.getSenders().forEach((sender) => {
+                        if (!sender.track || typeof sender.getParameters !== 'function') return;
+                        try {
+                            const params = sender.getParameters() || {};
+                            if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+                            if (sender.track.kind === 'video') {
+                                params.encodings[0].maxBitrate = 4500000;
+                                params.encodings[0].maxFramerate = 30;
+                                params.encodings[0].scaleResolutionDownBy = 1;
+                                params.encodings[0].networkPriority = 'high';
+                                params.degradationPreference = 'maintain-framerate';
+                            } else if (sender.track.kind === 'audio') {
+                                params.encodings[0].maxBitrate = 64000;
+                                params.encodings[0].networkPriority = 'high';
+                            }
+                            const r = sender.setParameters(params);
+                            if (r && r.catch) r.catch(() => {});
+                        } catch (_) {}
+                    });
+                } catch (_) {}
+            }
+
+            function videoBindLocalTrackHealth(stream) {
+                if (!stream) return;
+                stream.getVideoTracks().forEach((track) => {
+                    track.addEventListener('ended', () => {
+                        if (videoOn && videoCamOn) videoRecoverLocalCamera();
+                    });
+                });
+            }
+
+            async function videoRecoverLocalCamera() {
+                if (!videoOn || !videoCamOn || videoLocalRecovering || videoLocalRecoveryCount >= 2) return;
+                videoLocalRecovering = true;
+                videoLocalRecoveryCount += 1;
+                try {
+                    const fresh = await videoGetMedia();
+                    if (!videoOn) {
+                        if (fresh) fresh.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+                        return;
+                    }
+                    if (!fresh || !fresh.getVideoTracks().length) {
+                        if (fresh) fresh.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+                        return;
+                    }
+                    const oldStream = videoLocalStream;
+                    videoLocalStream = fresh;
+                    fresh.getAudioTracks().forEach((t) => { t.enabled = videoMicOn; });
+                    fresh.getVideoTracks().forEach((t) => { t.enabled = videoCamOn; });
+                    videoBindLocalTrackHealth(fresh);
+                    videoAttach(videoEl('dice-video-local'), fresh, true);
+                    if (videoPc && videoPc.connectionState !== 'closed') {
+                        const senders = videoPc.getSenders();
+                        let needRenegotiate = false;
+                        for (const kind of ['video', 'audio']) {
+                            const newTrack = fresh.getTracks().find((t) => t.kind === kind);
+                            if (!newTrack) continue;
+                            const sender = senders.find((s) => s.track && s.track.kind === kind) || senders.find((s) => !s.track);
+                            if (sender && typeof sender.replaceTrack === 'function') {
+                                try { await sender.replaceTrack(newTrack); } catch (_) { needRenegotiate = true; }
+                            } else {
+                                videoPc.addTrack(newTrack, fresh);
+                                needRenegotiate = true;
+                            }
+                        }
+                        if (needRenegotiate && videoPeerId) {
+                            if (liveSelfId < videoPeerId) videoCallPartner(videoPeerId, true);
+                            else videoPublish({ t: 'vreset', to: videoPeerId });
+                        }
+                    }
+                    if (oldStream && oldStream !== fresh) {
+                        oldStream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+                    }
+                } catch (_) {
+                } finally {
+                    videoLocalRecovering = false;
+                }
+            }
+
+            function videoClosePeer(keepIceForId) {
+                try { if (videoPc) videoPc.close(); } catch (_) {}
+                videoPc = null;
+                videoPeerId = '';
+                if (keepIceForId) {
+                    videoPendingIce = videoPendingIce.filter((item) => item && item.from === keepIceForId);
+                } else {
+                    videoPendingIce = [];
+                }
+                videoRemoteStream = null;
+                videoNegotiated = false;
+                videoAnsweredAt = 0;
+                videoRemoteAutoMuted = false;
+                const remoteEl = videoEl('dice-video-remote');
+                const remoteBox = videoEl('dice-video-remote-wrap');
+                const relayWasShowing = Boolean(remoteBox && remoteBox.classList.contains('relay-video'));
+                // During a reconnect keep the last picture on screen instead of going black.
+                let held = false;
+                if (videoOn && videoKeepRemoteFrame && !relayWasShowing && remoteEl && remoteEl.videoWidth > 0) {
+                    held = videoHoldFrame('dice-video-remote-wrap', remoteEl);
+                }
+                if (!held && !(videoOn && videoKeepRemoteFrame && relayWasShowing)) {
+                    videoAttach(remoteEl, null, false);
+                    if (remoteEl) remoteEl.classList.remove('has-frame');
+                    if (remoteBox) remoteBox.classList.remove('has-video');
+                    videoReleaseHold('dice-video-remote-wrap', 0);
+                } else if (held && remoteBox) {
+                    remoteBox.classList.add('has-video');
+                }
+                videoSetRemoteState(videoOn ? 'waiting' : 'off');
+            }
+
+            function videoAttachLocalTracks(pc) {
+                if (!pc || !videoLocalStream) return false;
+                const liveTracks = videoLocalStream.getTracks().filter((t) => t.readyState === 'live');
+                const senders = pc.getSenders();
+                const haveTracks = new Set(senders.map((s) => s.track).filter(Boolean));
+                const haveKinds = new Set(senders.map((s) => s.track && s.track.kind).filter(Boolean));
+                let added = false;
+                liveTracks.forEach((t) => {
+                    if (!haveTracks.has(t) && !haveKinds.has(t.kind)) {
+                        pc.addTrack(t, videoLocalStream);
+                        added = true;
+                    }
+                });
+                return added;
+            }
+
+            function videoCreatePeer(partnerId, keepIce) {
+                videoKeepRemoteFrame = true;
+                videoClosePeer(keepIce ? partnerId : '');
+                videoKeepRemoteFrame = false;
+                videoPeerId = partnerId;
+                videoCallStartedAt = Date.now();
+                let pc;
+                try {
+                    pc = new RTCPeerConnection({ iceServers: LIVE_ICE_SERVERS, iceCandidatePoolSize: 6, bundlePolicy: 'max-bundle', rtcpMuxPolicy: 'require' });
+                } catch (_) {
+                    // Direct video is unavailable here; the relay video fallback still runs
+                    videoPc = null;
+                    videoPeerId = partnerId;
+                    if (!videoCallStartedAt) videoCallStartedAt = Date.now();
+                    return null;
+                }
+                videoPc = pc;
+                videoAttachLocalTracks(pc);
+                const pcRemoteStream = new MediaStream();
+                videoRemoteStream = pcRemoteStream;
+                pc.onicecandidate = (ev) => {
+                    if (ev.candidate && pc === videoPc) {
+                        videoPublish({ t: 'ice', to: partnerId, c: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+                    }
+                };
+                pc.ontrack = (ev) => {
+                    if (pc !== videoPc) return;
+                    if (ev.streams && ev.streams[0]) {
+                        ev.streams[0].getTracks().forEach((t) => {
+                            if (!pcRemoteStream.getTracks().some((x) => x.id === t.id)) pcRemoteStream.addTrack(t);
+                        });
+                    }
+                    if (ev.track && !pcRemoteStream.getTracks().some((x) => x.id === ev.track.id)) {
+                        pcRemoteStream.addTrack(ev.track);
+                    }
+                    const remote = videoEl('dice-video-remote');
+                    videoAttach(remote, pcRemoteStream, false);
+                    if (remote && ev.track && ev.track.kind === 'video') {
+                        const check = () => {
+                            if (pc !== videoPc) return;
+                            if (remote.paused && remote.srcObject) videoEnsurePlay(remote, true);
+                            if (videoRemoteHasFrames()) videoMarkConnected();
+                        };
+                        ev.track.addEventListener('unmute', check);
+                        check();
+                    }
+                };
+                pc.oniceconnectionstatechange = () => {
+                    if (pc !== videoPc) return;
+                    const ice = pc.iceConnectionState;
+                    if ((ice === 'connected' || ice === 'completed') && videoRemoteHasFrames()) videoMarkConnected();
+                };
+                pc.onconnectionstatechange = () => {
+                    if (pc !== videoPc) return;
+                    const st = pc.connectionState;
+                    if (st === 'connected') {
+                        videoTuneSender(pc);
+                        const remoteAudioOnly = videoRemoteStream && !videoRemoteStream.getVideoTracks().length && videoRemoteStream.getAudioTracks().length;
+                        if (videoRemoteHasFrames() || remoteAudioOnly) videoMarkConnected();
+                        else setVideoStatus('Connecting video...');
+                    } else if (st === 'connecting') setVideoStatus('Connecting video...');
+                    else if (st === 'failed' || st === 'disconnected') setVideoStatus('Video connection lost. Retrying...');
+                    if (st === 'failed') { try { pc.restartIce && pc.restartIce(); } catch (_) {} }
+                };
+                return pc;
+            }
+
+            async function videoCallPartner(partnerId, force) {
+                if (!videoOn || !videoMediaReady || !partnerId || typeof RTCPeerConnection !== 'function') return;
+                // The device with the smaller id makes the offer, so both sides never offer at once
+                if (liveSelfId > partnerId) {
+                    if (force) {
+                        const now = Date.now();
+                        if (now - videoLastResetSentAt >= 6000) {
+                            videoLastResetSentAt = now;
+                            videoCreatePeer(partnerId, false);
+                            videoSetRemoteState('connecting');
+                            setVideoStatus('Reconnecting video...');
+                            videoPublish({ t: 'vreset', to: partnerId });
+                        }
+                        return;
+                    }
+                    if (!videoPc || videoPeerId !== partnerId) {
+                        videoCreatePeer(partnerId, true);
+                        videoSetRemoteState('connecting');
+                        setVideoStatus('Connecting video...');
+                    }
+                    videoPublish({ t: 'vhello', to: partnerId });
+                    return;
+                }
+                if (!force && videoPc && videoPeerId === partnerId && videoPc.connectionState === 'connected' && videoRemoteHasFrames()) return;
+                if (videoMakingOffer) return;
+                videoMakingOffer = true;
+                try {
+                    const pc = videoCreatePeer(partnerId, false);
+                    videoAttachLocalTracks(pc);
+                    const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+                    await pc.setLocalDescription(offer);
+                    await videoWaitForIce(pc, 350);
+                    if (pc !== videoPc || !videoOn || !pc.localDescription) return;
+                    videoPublish({ t: 'offer', to: partnerId, sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+                    videoSetRemoteState('connecting');
+                    setVideoStatus(videoRetryCount ? 'Reconnecting video...' : 'Calling your friend...');
+                } catch (_) {
+                } finally {
+                    videoMakingOffer = false;
+                }
+            }
+
+            function videoRunHealthCheck() {
+                if (!videoOn || !videoMediaReady) return;
+                const local = videoEl('dice-video-local');
+                if (local && local.srcObject) {
+                    if (local.paused) videoEnsurePlay(local, false);
+                    if (videoCamOn && videoLocalStream) {
+                        const vt = videoLocalStream.getVideoTracks()[0];
+                        const dead = !vt || vt.readyState === 'ended';
+                        const stalled = !dead && videoLocalAttachedAt && (Date.now() - videoLocalAttachedAt > 4000) && !videoLocalHasFrames();
+                        if (dead || stalled) videoRecoverLocalCamera();
+                    }
+                }
+                const remote = videoEl('dice-video-remote');
+                if (remote && remote.srcObject) {
+                    if (remote.paused) videoEnsurePlay(remote, true);
+                    if (videoPc && videoRemoteHasFrames()) {
+                        const wrap = videoEl('dice-video-remote-wrap');
+                        if (wrap && !wrap.classList.contains('has-video')) videoMarkConnected();
+                    }
+                }
+            }
+
+            function videoMaybeConnect() {
+                if (!videoOn || !videoMediaReady) return;
+                const partner = videoPartnerId();
+                if (!partner) {
+                    setVideoStatus(liveRelayOpen ? 'Waiting for your friend to tap VIDEO...' : 'Connecting...');
+                    return;
+                }
+                if (videoLeftIds.has(partner) && !(videoPc && videoPeerId === partner && videoPc.connectionState === 'connected')) {
+                    setVideoStatus('Your friend turned video off.');
+                    return;
+                }
+                if (videoRelayShowing() && !videoDirectLive()) {
+                    const st = videoEl('dice-video-status');
+                    if (st && st.textContent !== 'Video connected') setVideoStatus('Video connected');
+                    return;
+                }
+                if (videoPc && videoPeerId === partner && videoPc.connectionState !== 'closed') {
+                    const pc = videoPc;
+                    if (pc.connectionState === 'connected') {
+                        if (videoRemoteHasFrames()) {
+                            const wrap = videoEl('dice-video-remote-wrap');
+                            if (wrap && !wrap.classList.contains('has-video')) videoMarkConnected();
+                            return;
+                        }
+                        const remoteAudioOnly = videoRemoteStream && !videoRemoteStream.getVideoTracks().length && videoRemoteStream.getAudioTracks().length;
+                        if (remoteAudioOnly) {
+                            videoMarkConnected();
+                            return;
+                        }
+                        const remote = videoEl('dice-video-remote');
+                        if (remote && remote.srcObject && remote.paused) videoEnsurePlay(remote, true);
+                        const sinceLive = Date.now() - (videoAnsweredAt || videoCallStartedAt);
+                        if (sinceLive < 8000) return;
+                        videoRetryCount += 1;
+                        setVideoStatus('Reconnecting video...');
+                        videoCallPartner(partner, true);
+                        return;
+                    } else if (pc.connectionState === 'connecting') {
+                        const sinceConn = Date.now() - (videoAnsweredAt || videoCallStartedAt);
+                        if (sinceConn < 18000) return;
+                        videoRetryCount += 1;
+                        setVideoStatus('Reconnecting video...');
+                        videoCallPartner(partner, true);
+                        return;
+                    }
+                    if (pc.connectionState === 'failed') {
+                        videoRetryCount += 1;
+                        videoCallPartner(partner, true);
+                        return;
+                    } else if (!videoNegotiated) {
+                        // Offer sent, still waiting for the answer: resend the same offer, never rebuild the call
+                        if (Date.now() - videoCallStartedAt < 5000) return;
+                        if (pc.localDescription && pc.signalingState === 'have-local-offer') {
+                            videoCallStartedAt = Date.now();
+                            videoPublish({ t: 'offer', to: partner, sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+                            return;
+                        }
+                        if (liveSelfId > partner) {
+                            videoCallStartedAt = Date.now();
+                            videoPublish({ t: 'vhello', to: partner });
+                            return;
+                        }
+                        return;
+                    } else {
+                        // Offer and answer are exchanged; give the media path time before rebuilding
+                        const since = Date.now() - (videoAnsweredAt || videoCallStartedAt);
+                        if (since < 20000) {
+                            if (since > 10000) setVideoStatus('Still connecting video...');
+                            return;
+                        }
+                        videoRetryCount += 1;
+                        if (videoRetryCount >= 2) setVideoStatus('Video could not connect on this network. Retrying...');
+                        videoCallPartner(partner, true);
+                        return;
+                    }
+                }
+                videoCallPartner(partner, false);
+            }
+
+
+            // ---------- Relay video fallback ----------
+            // WebRTC video needs a direct or TURN media path. When that path cannot be made
+            // (strict NAT, or a network that blocks UDP/TURN), small camera frames are sent
+            // over the same secure relay connection the room already uses for live play.
+            let videoRelayTimer = null;
+            let videoRelaySending = false;
+            let videoRelayCaptureBusy = false;
+            let videoRelayLastRx = 0;
+            let videoRelayCanvas = null;
+            let videoRelaySeq = 0;
+            let videoRelayLastSentSeq = 0;
+            let videoRelaySince = 0;          // when this video session first had a partner; retries do not reset it
+            const VIDEO_RELAY_AFTER_MS = 4000;
+            const VIDEO_RELAY_STALE_MS = 5000;
+            const VIDEO_RELAY_TICK_MS = 42;
+            let videoRelayFrontIsB = false;
+            let videoRelayDecodeBusy = false;
+            let videoRelayPending = '';
+            let videoRelayDirectSince = 0;
+
+            function videoRelayImg() { return videoEl('dice-video-relay'); }
+
+            function videoRelayShowing() {
+                const wrap = videoEl('dice-video-remote-wrap');
+                return Boolean(wrap && wrap.classList.contains('relay-video') && videoRelayLastRx && Date.now() - videoRelayLastRx < VIDEO_RELAY_STALE_MS);
+            }
+
+            function videoDirectLive() {
+                return Boolean(videoPc && videoPc.connectionState === 'connected' && videoRemoteHasFrames());
+            }
+
+            function videoRelayClear() {
+                const wrap = videoEl('dice-video-remote-wrap');
+                if (wrap) wrap.classList.remove('relay-video');
+                const img = videoRelayImg();
+                if (img) { img.removeAttribute('src'); img.classList.remove('relay-hide'); }
+                const imgB = videoEl('dice-video-relay-b');
+                if (imgB) { imgB.removeAttribute('src'); imgB.classList.remove('relay-show'); }
+                videoRelayLastRx = 0;
+                videoRelayPending = '';
+            }
+
+            function videoRelayCapture() {
+                const v = videoEl('dice-video-local');
+                if (!v || !videoCamOn || !v.videoWidth || v.readyState < 2) return Promise.resolve('');
+                if (!videoRelayCanvas) videoRelayCanvas = document.createElement('canvas');
+                const targetH = 360;
+                const scale = Math.min(1, targetH / v.videoHeight);
+                const w = Math.max(2, Math.round(v.videoWidth * scale));
+                const h = Math.max(2, Math.round(v.videoHeight * scale));
+                if (videoRelayCanvas.width !== w || videoRelayCanvas.height !== h) {
+                    videoRelayCanvas.width = w;
+                    videoRelayCanvas.height = h;
+                }
+                const ctx = videoRelayCanvas.getContext('2d');
+                if (!ctx) return Promise.resolve('');
+                try { ctx.drawImage(v, 0, 0, w, h); } catch (_) { return Promise.resolve(''); }
+                const shrink = (url) => (url && url.length <= 120000 ? url : '');
+                if (videoRelayCanvas.toBlob) {
+                    return new Promise((resolve) => {
+                        try {
+                            videoRelayCanvas.toBlob((blob) => {
+                                if (!blob) { resolve(''); return; }
+                                const reader = new FileReader();
+                                reader.onload = () => resolve(shrink(String(reader.result || '')));
+                                reader.onerror = () => resolve('');
+                                reader.readAsDataURL(blob);
+                            }, 'image/jpeg', 0.72);
+                        } catch (_) { resolve(''); }
+                    });
+                }
+                try {
+                    let q = 0.48;
+                    let url = videoRelayCanvas.toDataURL('image/jpeg', q);
+                    while (url.length > 18000 && q > 0.25) {
+                        q -= 0.08;
+                        url = videoRelayCanvas.toDataURL('image/jpeg', q);
+                    }
+                    return Promise.resolve(shrink(url));
+                } catch (_) { return Promise.resolve(''); }
+            }
+
+            function videoRelayTick() {
+                if (!videoOn || !videoMediaReady) return;
+                if (videoDirectLive()) {
+                    if (videoRelaySending) videoRelaySending = false;
+                    if (!videoRelayDirectSince) videoRelayDirectSince = Date.now();
+                    const wrap = videoEl('dice-video-remote-wrap');
+                    if (wrap && wrap.classList.contains('relay-video') && Date.now() - videoRelayDirectSince > 700) {
+                        const remote = videoEl('dice-video-remote');
+                        if (remote) remote.classList.add('has-frame');
+                        videoRelayClear();
+                    }
+                    return;
+                }
+                videoRelayDirectSince = 0;
+                const partner = videoPartnerId();
+                if (!partner || videoLeftIds.has(partner)) {
+                    if (videoRelayShowing() === false && videoRelayLastRx && Date.now() - videoRelayLastRx >= VIDEO_RELAY_STALE_MS) videoRelayClear();
+                    return;
+                }
+                // Count from the first moment a partner was present in this video session. Call retries
+                // rebuild the connection and reset videoCallStartedAt, which used to keep pushing the
+                // fallback back so the backup pictures never started.
+                if (!videoRelaySince) videoRelaySince = Date.now();
+                const waited = Date.now() - videoRelaySince;
+                if (!videoRelaySending && waited >= VIDEO_RELAY_AFTER_MS) videoRelaySending = true;
+                if (videoRelaySending && !videoRelayCaptureBusy && (!liveRelayWs || liveRelayWs.bufferedAmount < 65536)) {
+                    videoRelayCaptureBusy = true;
+                    Promise.resolve().then(() => videoRelayCapture()).then((img) => {
+                        if (!videoOn || videoDirectLive()) return;
+                        const to = videoPartnerId();
+                        if (!to) return;
+                        videoRelaySeq += 1;
+                        videoPublish({ t: 'vf', to, d: img || '', n: videoRelaySeq });
+                    }).catch(() => {}).then(() => { videoRelayCaptureBusy = false; });
+                }
+                if (videoRelayLastRx && Date.now() - videoRelayLastRx >= VIDEO_RELAY_STALE_MS) {
+                    videoRelayClear();
+                }
+            }
+
+            function videoRelayShowDecoded(url) {
+                const wrap = videoEl('dice-video-remote-wrap');
+                const a = videoRelayImg();
+                const b = videoEl('dice-video-relay-b');
+                if (!wrap || !a) return;
+                if (!b) {
+                    a.src = url;
+                } else if (videoRelayFrontIsB) {
+                    a.src = url;
+                    b.classList.remove('relay-show');
+                    a.classList.remove('relay-hide');
+                    videoRelayFrontIsB = false;
+                } else {
+                    b.src = url;
+                    b.classList.add('relay-show');
+                    a.classList.add('relay-hide');
+                    videoRelayFrontIsB = true;
+                }
+                videoRelayLastRx = Date.now();
+                wrap.classList.add('relay-video');
+                videoReleaseHold('dice-video-remote-wrap', 80);
+                videoSetRemoteState('live');
+                videoRetryCount = 0;
+                setVideoStatus('Video connected');
+                if (!videoRelaySending) videoRelaySending = true;
+            }
+
+            function videoRelayReceive(msg) {
+                if (!videoOn || typeof msg.d !== 'string') return;
+                if (videoDirectLive()) return;
+                if (!msg.d) return;
+                if (msg.d.slice(0, 23) !== 'data:image/jpeg;base64,') return;
+                const url = msg.d;
+                if (videoRelayDecodeBusy) { videoRelayPending = url; return; }
+                videoRelayDecodeBusy = true;
+                const pre = new Image();
+                let settled = false;
+                const done = () => {
+                    if (settled) return;
+                    settled = true;
+                    videoRelayDecodeBusy = false;
+                    if (!videoOn || videoDirectLive()) { videoRelayPending = ''; return; }
+                    videoRelayShowDecoded(url);
+                    const next = videoRelayPending;
+                    videoRelayPending = '';
+                    if (next) videoRelayReceive({ d: next });
+                };
+                pre.onload = done;
+                pre.onerror = () => { settled = true; videoRelayDecodeBusy = false; };
+                pre.src = url;
+                if (pre.decode) pre.decode().then(done, () => {});
+            }
+
+            function videoRelayStart() {
+                if (videoRelayTimer) clearInterval(videoRelayTimer);
+                videoRelaySince = 0;
+                videoRelaySending = false;
+                videoRelayTimer = setInterval(videoRelayTick, VIDEO_RELAY_TICK_MS);
+            }
+
+            function videoRelayStop() {
+                if (videoRelayTimer) { clearInterval(videoRelayTimer); videoRelayTimer = null; }
+                videoRelaySince = 0;
+                videoRelaySending = false;
+                videoRelayClear();
+            }
+
+            async function startDiceVideo() {
+                if (videoOn) { stopDiceVideo(); return; }
+                videoOn = true;
+                videoMediaReady = false;
+                videoLocalRecoveryCount = 0;
+                videoLocalRecovering = false;
+                videoRetryCount = 0;
+                videoCamOn = true;
+                videoMicOn = true;
+                videoSyncButtons();
+                videoShowPanel(true);
+                setVideoStatus('Starting camera...');
+                const stream = await videoGetMedia();
+                if (!videoOn) {
+                    if (stream) stream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+                    return;
+                }
+                videoLocalStream = stream;
+                videoMediaReady = true;
+                if (videoLocalStream) {
+                    videoCamOn = videoLocalStream.getVideoTracks().length > 0;
+                    videoMicOn = videoLocalStream.getAudioTracks().length > 0;
+                    videoSyncButtons();
+                    videoBindLocalTrackHealth(videoLocalStream);
+                    videoTuneLocalTracks(videoLocalStream);
+                    videoAttach(videoEl('dice-video-local'), videoLocalStream, true);
+                    if (!videoCamOn) setVideoStatus('Camera unavailable. Audio only.');
+                } else {
+                    videoCamOn = false;
+                    videoMicOn = false;
+                    videoSyncButtons();
+                    setVideoStatus('Camera and microphone permission denied.');
+                }
+                videoPublish({ t: 'vjoin' });
+                videoRelayStart();
+                videoMaybeConnect();
+                if (videoHelloTimer) clearInterval(videoHelloTimer);
+                videoHelloTimer = setInterval(() => {
+                    if (!videoOn) return;
+                    videoPublish({ t: 'vjoin' });
+                    videoMaybeConnect();
+                }, 4000);
+                if (videoMonitorTimer) clearInterval(videoMonitorTimer);
+                videoMonitorTimer = setInterval(videoRunHealthCheck, 500);
+            }
+
+            function stopDiceVideo() {
+                videoOn = false;
+                videoMediaReady = false;
+                if (videoHelloTimer) { clearInterval(videoHelloTimer); videoHelloTimer = null; }
+                if (videoMonitorTimer) { clearInterval(videoMonitorTimer); videoMonitorTimer = null; }
+                videoPublish({ t: 'vleave' });
+                videoRelayStop();
+                videoClosePeer(false);
+                try { if (videoLocalStream) videoLocalStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+                videoLocalStream = null;
+                videoLocalAttachedAt = 0;
+                videoAttach(videoEl('dice-video-local'), null, true);
+                videoFacingMode = 'user';
+                videoSwitchingCam = false;
+                const pnl = videoEl('dice-video-panel');
+                if (pnl) pnl.classList.remove('is-connected');
+                videoShowPanel(false);
+            }
+
+            function videoOnRelayReady() {
+                if (videoOn && videoMediaReady) videoPublish({ t: 'vjoin' });
+            }
+
+            function videoOnPresence() {
+                if (videoOn && videoMediaReady) videoMaybeConnect();
+            }
+
+            function videoOnPeerLeft(id) {
+                if (videoOn && id === videoPeerId) {
+                    videoRelayClear();
+                    videoClosePeer(false);
+                    setVideoStatus('Your friend left video.');
+                }
+            }
+
+            function handleVideoMsg(msg) {
+                videoMsgQueue = videoMsgQueue.then(() => videoProcessMsg(msg)).catch(() => {});
+            }
+
+            async function videoProcessMsg(msg) {
+                if (!msg || typeof msg !== 'object' || !msg.id || msg.id === liveSelfId) return;
+                if (msg.to && msg.to !== liveSelfId) return;
+                if (!videoOn || !videoMediaReady) {
+                    if (msg.t === 'vjoin') {
+                        videoLeftIds.delete(msg.id);
+                        const btn = videoEl('dice-video-btn');
+                        if (btn) btn.classList.add('friend-waiting');
+                        const note = videoEl('dice-video-btn');
+                        if (note) note.setAttribute('title', 'Your friend started video. Tap VIDEO to join.');
+                    }
+                    return;
+                }
+                try {
+                    if (msg.t === 'vf') {
+                        videoRelayReceive(msg);
+                    } else if (msg.t === 'vjoin') {
+                        videoLeftIds.delete(msg.id);
+                        const btn = videoEl('dice-video-btn');
+                        if (btn) btn.classList.remove('friend-waiting');
+                        videoMaybeConnect();
+                    } else if (msg.t === 'vreset') {
+                        if (liveSelfId < msg.id) {
+                            const now = Date.now();
+                            if (now - videoLastResetHandledAt >= 5000) {
+                                videoLastResetHandledAt = now;
+                                videoCallPartner(msg.id, true);
+                            }
+                        }
+                    } else if (msg.t === 'vhello') {
+                        // partner asks the caller to (re)send an offer
+                        if (liveSelfId < msg.id) {
+                            const busy = videoPc && videoPeerId === msg.id && videoPc.connectionState !== 'closed' && videoPc.connectionState !== 'failed'
+                                && (videoPc.signalingState !== 'stable' || videoNegotiated || Date.now() - videoCallStartedAt < 10000);
+                            if (!busy) {
+                                if (videoPc && videoPeerId === msg.id) videoClosePeer(false);
+                                videoCallPartner(msg.id, false);
+                            } else if (videoPc.localDescription && videoPc.signalingState === 'have-local-offer') {
+                                videoPublish({ t: 'offer', to: msg.id, sdp: { type: videoPc.localDescription.type, sdp: videoPc.localDescription.sdp } });
+                            }
+                        }
+                    } else if (msg.t === 'offer') {
+                        if (!videoPc || videoPeerId !== msg.id) videoCreatePeer(msg.id, true);
+                        else videoAttachLocalTracks(videoPc);
+                        // A resent copy of the offer we already answered: send the same answer again
+                        if (videoPc.remoteDescription && videoPc.remoteDescription.sdp === msg.sdp.sdp && videoPc.localDescription && videoPc.signalingState === 'stable') {
+                            videoPublish({ t: 'answer', to: msg.id, sdp: { type: videoPc.localDescription.type, sdp: videoPc.localDescription.sdp } });
+                            return;
+                        }
+                        // A new offer (different ICE credentials) means the caller rebuilt the call: answer on a fresh connection
+                        const ufrag = (sdp) => ((String(sdp || '').match(/a=ice-ufrag:(\S+)/) || [])[1] || '');
+                        const oldUfrag = videoPc.remoteDescription ? ufrag(videoPc.remoteDescription.sdp) : '';
+                        const newUfrag = ufrag(msg.sdp.sdp);
+                        if (videoPc.signalingState !== 'stable' || (oldUfrag && newUfrag && oldUfrag !== newUfrag)) {
+                            videoCreatePeer(msg.id, true);
+                        }
+                        videoAttachLocalTracks(videoPc);
+                        const answeringPc = videoPc;
+                        await answeringPc.setRemoteDescription(msg.sdp);
+                        if (answeringPc !== videoPc || !videoOn) return;
+                        const queued = videoPendingIce.filter((item) => item && item.from === msg.id);
+                        videoPendingIce = videoPendingIce.filter((item) => item && item.from !== msg.id);
+                        for (const item of queued) { try { await answeringPc.addIceCandidate(item.c); } catch (_) {} }
+                        const answer = await answeringPc.createAnswer();
+                        if (answeringPc !== videoPc || !videoOn) return;
+                        await answeringPc.setLocalDescription(answer);
+                        await videoWaitForIce(answeringPc, 350);
+                        if (answeringPc !== videoPc || !videoOn || !answeringPc.localDescription) return;
+                        videoPublish({ t: 'answer', to: msg.id, sdp: { type: answeringPc.localDescription.type, sdp: answeringPc.localDescription.sdp } });
+                        videoNegotiated = true;
+                        videoAnsweredAt = Date.now();
+                        if (answeringPc.connectionState !== 'connected') { videoSetRemoteState('connecting'); setVideoStatus('Connecting video...'); }
+                    } else if (msg.t === 'answer') {
+                        if (videoPc && videoPeerId === msg.id && videoPc.signalingState === 'have-local-offer') {
+                            const pc = videoPc;
+                            await pc.setRemoteDescription(msg.sdp);
+                            if (pc !== videoPc || !videoOn) return;
+                            videoNegotiated = true;
+                            videoAnsweredAt = Date.now();
+                            if (pc.connectionState !== 'connected') { videoSetRemoteState('connecting'); setVideoStatus('Connecting video...'); }
+                            const queued = videoPendingIce.filter((item) => item && item.from === msg.id);
+                            videoPendingIce = videoPendingIce.filter((item) => item && item.from !== msg.id);
+                            for (const item of queued) { try { await pc.addIceCandidate(item.c); } catch (_) {} }
+                        }
+                    } else if (msg.t === 'ice') {
+                        if (videoPc && videoPeerId === msg.id && videoPc.remoteDescription) {
+                            try { await videoPc.addIceCandidate(msg.c); } catch (_) {}
+                        } else if (msg.c) {
+                            videoPendingIce.push({ from: msg.id, c: msg.c });
+                        }
+                    } else if (msg.t === 'vleave') {
+                        videoLeftIds.add(msg.id);
+                        if (msg.id === videoPeerId || !videoPeerId) {
+                            videoClosePeer(false);
+                            setVideoStatus('Your friend turned video off.');
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            function toggleDiceVideoMic() {
+                videoMicOn = !videoMicOn;
+                if (videoLocalStream) videoLocalStream.getAudioTracks().forEach((t) => { t.enabled = videoMicOn; });
+                videoSyncButtons();
+            }
+
+            function toggleDiceVideoCam() {
+                videoCamOn = !videoCamOn;
+                if (videoLocalStream) videoLocalStream.getVideoTracks().forEach((t) => { t.enabled = videoCamOn; });
+                videoSyncButtons();
+            }
+
+            async function switchDiceVideoCamera() {
+                if (!videoOn || videoSwitchingCam || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+                videoSwitchingCam = true;
+                const prevMode = videoFacingMode;
+                const nextMode = prevMode === 'user' ? 'environment' : 'user';
+                const flipBtn = videoEl('dice-video-flip');
+                if (flipBtn) flipBtn.disabled = true;
+                try {
+                    const keptAudio = videoLocalStream ? videoLocalStream.getAudioTracks().filter((t) => t.readyState === 'live') : [];
+                    const oldVideoTracks = videoLocalStream ? videoLocalStream.getVideoTracks().slice() : [];
+                    videoHoldFrame('dice-video-local-wrap', videoEl('dice-video-local'));
+                    let got = null;
+                    try {
+                        got = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
+                            video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 }, facingMode: { exact: nextMode } },
+                            audio: false
+                        }), 6000);
+                    } catch (_) { got = null; }
+                    if (!got || got === 'timeout') {
+                        try {
+                            got = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
+                                video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: nextMode } },
+                                audio: false
+                            }), 6000);
+                        } catch (_) { got = null; }
+                    }
+                    if (!got || got === 'timeout') {
+                        try {
+                            got = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                        } catch (_) { got = null; }
+                    }
+                    if (!videoOn) {
+                        if (got && got.getTracks) got.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+                        return;
+                    }
+                    if (!got || got === 'timeout' || !got.getVideoTracks || !got.getVideoTracks().length) {
+                        oldVideoTracks.forEach((t) => { try { t.stop(); } catch (_) {} });
+                        try {
+                            got = await videoWithTimeout(navigator.mediaDevices.getUserMedia({
+                                video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 }, facingMode: { ideal: nextMode } },
+                                audio: false
+                            }), 6000);
+                        } catch (_) { got = null; }
+                    }
+                    if (!got || got === 'timeout' || !got.getVideoTracks || !got.getVideoTracks().length) {
+                        setVideoStatus('Could not switch camera');
+                        try {
+                            const back = await videoGetMedia(prevMode);
+                            if (back && back.getVideoTracks().length && videoOn) {
+                                back.getAudioTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+                                const restored = new MediaStream([...back.getVideoTracks(), ...keptAudio]);
+                                videoLocalStream = restored;
+                                videoTuneLocalTracks(restored);
+                                videoBindLocalTrackHealth(restored);
+                                videoAttach(videoEl('dice-video-local'), restored, true);
+                                if (videoPc && videoPc.signalingState !== 'closed') {
+                                    const sender = videoPc.getSenders().find((s) => s.track && s.track.kind === 'video');
+                                    if (sender) { try { await sender.replaceTrack(back.getVideoTracks()[0]); } catch (_) {} }
+                                }
+                            }
+                        } catch (_) {}
+                        videoReleaseHold('dice-video-local-wrap', 200);
+                        return;
+                    }
+                    const newVideoTrack = got.getVideoTracks()[0];
+                    videoFacingMode = nextMode;
+                    videoCamOn = true;
+                    newVideoTrack.enabled = true;
+                    const combined = new MediaStream([newVideoTrack, ...keptAudio]);
+                    keptAudio.forEach((t) => { t.enabled = videoMicOn; });
+                    videoLocalStream = combined;
+                    videoTuneLocalTracks(combined);
+                    videoBindLocalTrackHealth(combined);
+                    videoAttach(videoEl('dice-video-local'), combined, true);
+                    oldVideoTracks.forEach((t) => { if (t !== newVideoTrack) { try { t.stop(); } catch (_) {} } });
+                    const localAfter = videoEl('dice-video-local');
+                    if (localAfter) {
+                        const drop = () => videoReleaseHold('dice-video-local-wrap', 40);
+                        if (localAfter.requestVideoFrameCallback) localAfter.requestVideoFrameCallback(() => drop());
+                        setTimeout(drop, 900);
+                    }
+                    if (videoPc && videoPc.signalingState !== 'closed') {
+                        const sender = videoPc.getSenders().find((s) => s.track && s.track.kind === 'video')
+                            || videoPc.getSenders().find((s) => !s.track);
+                        if (sender && typeof sender.replaceTrack === 'function') {
+                            try { await sender.replaceTrack(newVideoTrack); } catch (_) {}
+                        } else {
+                            try { videoPc.addTrack(newVideoTrack, combined); } catch (_) {}
+                        }
+                        videoTuneSender(videoPc);
+                    }
+                    videoSyncButtons();
+                    triggerHaptic('light');
+                } finally {
+                    videoSwitchingCam = false;
+                    if (flipBtn) flipBtn.disabled = false;
+                }
+            }
+
+            function requestLeaveGame() {
+                playClickSound();
+                triggerHaptic('light');
+                openDrawer('leave');
+            }
+
+            function leaveAndRefreshGame() {
+                try { localStorage.removeItem('dice94s_live_self_v1'); localStorage.removeItem('dice94s_live_seat_v1'); } catch (_) {}
+                try { if (videoOn) stopDiceVideo(); } catch (_) {}
+                try { leaveLiveRoomNotice(); } catch (_) {}
+                try { if (liveHeartbeatTimer) { clearInterval(liveHeartbeatTimer); liveHeartbeatTimer = null; } } catch (_) {}
+                try { if (liveRelayPingTimer) { clearInterval(liveRelayPingTimer); liveRelayPingTimer = null; } } catch (_) {}
+                try { if (liveRelayWs) { liveRelayWs.onclose = null; liveRelayWs.close(); liveRelayWs = null; } } catch (_) {}
+                try { destroyLivePeer(); } catch (_) {}
+                try {
+                    [
+                        STORAGE_KEYS.P1_BANK, STORAGE_KEYS.P1_BEST,
+                        STORAGE_KEYS.P2_BANK, STORAGE_KEYS.P2_BEST,
+                        STORAGE_KEYS.FLOW, STORAGE_KEYS.ROOM_CODE
+                    ].forEach((k) => localStorage.removeItem(k));
+                } catch (_) {}
+                try {
+                    sessionStorage.removeItem('dice94s_live_self_v1');
+                    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                        const k = sessionStorage.key(i);
+                        if (k && k.indexOf('dice94s_') === 0) sessionStorage.removeItem(k);
+                    }
+                } catch (_) {}
+                playClickSound();
+                triggerHaptic('medium');
+                const cleanUrl = window.location.origin + window.location.pathname;
+                if (window.location.href === cleanUrl) {
+                    window.location.reload();
+                } else {
+                    window.location.replace(cleanUrl);
+                }
+            }
+
+            function mountDiceVideoUi() {
+                const leaveBtn = document.getElementById('leave-game-btn');
+                if (leaveBtn && !leaveBtn.dataset.bound) {
+                    leaveBtn.dataset.bound = '1';
+                    leaveBtn.addEventListener('click', requestLeaveGame);
+                }
+                if (videoEl('dice-video-btn')) return;
+                const actions = document.querySelector('.hud-actions');
+                if (actions) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'hud-btn dice-video-btn';
+                    btn.id = 'dice-video-btn';
+                    btn.textContent = 'VIDEO';
+                    btn.title = 'Live video chat with your friend in this room';
+                    btn.addEventListener('click', () => { if (videoOn) stopDiceVideo(); else startDiceVideo(); });
+                    const audioBtn = document.getElementById('audio-toggle-btn');
+                    if (audioBtn && audioBtn.parentNode === actions) actions.insertBefore(btn, audioBtn);
+                    else actions.appendChild(btn);
+                }
+                const panel = document.createElement('div');
+                panel.id = 'dice-video-panel';
+                panel.setAttribute('aria-label', 'Live video chat');
+                panel.innerHTML =
+                    '<div class="dice-video-tiles">' +
+                      '<div class="dice-video-tile" id="dice-video-remote-wrap" data-state="waiting"><video id="dice-video-remote" playsinline webkit-playsinline autoplay></video><img id="dice-video-relay" alt="Friend video"><img id="dice-video-relay-b" class="dice-video-relay-b" alt="" aria-hidden="true"><div class="dice-video-placeholder"><i></i><b>FRIEND</b><em></em></div><span class="dice-video-label">FRIEND</span></div>' +
+                      '<div class="dice-video-tile local" id="dice-video-local-wrap"><video id="dice-video-local" playsinline webkit-playsinline autoplay muted></video><div class="dice-video-local-wait" aria-hidden="true">Starting camera...</div><span class="dice-video-label" id="dice-video-local-label">YOU</span></div>' +
+                    '</div>' +
+                    '<div class="dice-video-bar"><span id="dice-video-status">Starting...</span>' +
+                      '<button type="button" id="dice-video-mic">MIC ON</button>' +
+                      '<button type="button" id="dice-video-cam">CAM ON</button>' +
+                      '<button type="button" id="dice-video-flip" title="Switch Front / Back Camera">FRONT</button>' +
+                      '<button type="button" id="dice-video-end">END</button></div>';
+                const deck = document.querySelector('.bottom-deck');
+                if (deck && deck.parentNode) deck.parentNode.insertBefore(panel, deck);
+                else document.body.appendChild(panel);
+                videoEl('dice-video-mic').addEventListener('click', toggleDiceVideoMic);
+                videoEl('dice-video-cam').addEventListener('click', toggleDiceVideoCam);
+                videoEl('dice-video-flip').addEventListener('click', switchDiceVideoCamera);
+                videoEl('dice-video-end').addEventListener('click', stopDiceVideo);
+                const remoteTap = videoEl('dice-video-remote');
+                if (remoteTap) remoteTap.addEventListener('click', () => {
+                    if (videoRemoteAutoMuted) {
+                        videoRemoteAutoMuted = false;
+                        remoteTap.muted = false;
+                        if (videoRemoteHasFrames()) setVideoStatus('Video connected');
+                    }
+                    remoteTap.play && remoteTap.play().catch(() => {});
+                });
             }
 
             function initLiveRoom() {
@@ -4709,8 +6449,13 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                     liveJoinedViaLink = Boolean(stored.viaLink);
                 }
                 if (stored && stored.claim) liveMyClaim = stored.claim;
+                if (stored && (stored.seat === 1 || stored.seat === 2 || stored.seat === 3)) liveHeldSeat = stored.seat;
+                // Hold the expected seat while the room reconnects (covers slow mobile networks)
+                liveSeatHoldUntil = Date.now() + 20000;
+                setTimeout(() => { if (!liveLinked && Date.now() >= liveSeatHoldUntil) updateHUD(); }, 20200);
                 if (!liveMyClaim) liveMyClaim = Date.now();
                 storeSeat();
+                savePersistedState();
                 if (roomCodeInput) {
                     roomCodeInput.addEventListener('change', () => {
                         const typed = normalizeRoomInput(roomCodeInput.value);
@@ -4719,11 +6464,72 @@ d.appendChild(c);window.__mxCurtain=c;}catch(e){}})();</script><!--MX-HEAD-END--
                         storeSeat();
                     });
                 }
-                window.addEventListener('pagehide', () => {
+                const onLeavePage = (event) => {
+                    // iPhone/Safari fires pagehide when the app is backgrounded or the screen locks and
+                    // keeps the page in the back/forward cache. That is not leaving the game, so do not
+                    // tell the friend we left and do not tear down the connection.
+                    if (event && event.type === 'pagehide' && event.persisted) return;
                     leaveLiveRoomNotice();
                     try { if (livePeer) livePeer.destroy(); } catch (_) {}
-                });
+                };
+                window.addEventListener('pagehide', onLeavePage);
+                window.addEventListener('beforeunload', onLeavePage);
+                const resumeLiveRoom = () => {
+                    if (document.visibilityState === 'hidden') return;
+                    try {
+                        const ws = liveRelayWs;
+                        if (!ws || ws.readyState === 2 || ws.readyState === 3) {
+                            if (liveRelayRetryTimer) { clearTimeout(liveRelayRetryTimer); liveRelayRetryTimer = null; }
+                            liveRelayBrokerIdx = liveRelayGoodIdx;
+                            startLiveRelay(roomCode);
+                        } else if (liveRelayOpen && !liveLinked && liveRelayGoodIdx !== liveRelayBrokerIdx % LIVE_RELAY_BROKERS.length) {
+                            liveRelayBrokerIdx = liveRelayGoodIdx;
+                            startLiveRelay(roomCode);
+                        }
+                    } catch (_) {}
+                    try {
+                        if (!livePeer || livePeer.destroyed || livePeer.disconnected) startLivePeer(roomCode);
+                    } catch (_) {}
+                    try { liveSendAll(livePresenceMsg('hello')); } catch (_) {}
+                    try { liveSendAll({ t: 'want' }); } catch (_) {}
+                    try { refreshLiveStatus(); updateHUD(); } catch (_) {}
+                };
+                window.addEventListener('pageshow', resumeLiveRoom);
+                window.addEventListener('focus', resumeLiveRoom);
+                window.addEventListener('online', resumeLiveRoom);
+                document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resumeLiveRoom(); });
+                // If the relay goes quiet while a friend is expected, the socket may be dead without a close event.
+                setInterval(() => {
+                    if (document.visibilityState === 'hidden') return;
+                    if (!liveLinkedBefore && !liveJoinedViaLink) return;
+                    const ws = liveRelayWs;
+                    const dead = !ws || ws.readyState === 2 || ws.readyState === 3 || (liveRelayOpen && liveRelayLastRx && Date.now() - liveRelayLastRx > 12000);
+                    if (navigator.onLine === false) return;
+                    if (dead) {
+                        try { if (!ws || ws.readyState !== 0) liveRelayBrokerIdx = liveRelayGoodIdx; startLiveRelay(roomCode); } catch (_) {}
+                        return;
+                    }
+                    // Connected to a relay but alone after having a friend: we may be on the other broker.
+                    // Go back to the broker that worked last; if that is where we already are, briefly try the other one.
+                    if (liveRelayOpen && !liveLinked && liveLinkedBefore) {
+                        if (!liveRelayAloneSince) liveRelayAloneSince = Date.now();
+                        const aloneFor = Date.now() - liveRelayAloneSince;
+                        const cur = liveRelayBrokerIdx % LIVE_RELAY_BROKERS.length;
+                        if (cur !== liveRelayGoodIdx && aloneFor > 5000) {
+                            liveRelayAloneSince = 0;
+                            liveRelayBrokerIdx = liveRelayGoodIdx;
+                            try { startLiveRelay(roomCode); } catch (_) {}
+                        } else if (cur === liveRelayGoodIdx && aloneFor > 14000 && Date.now() - liveRelayOpenedAt > 14000) {
+                            liveRelayAloneSince = 0;
+                            liveRelayBrokerIdx = liveRelayGoodIdx + 1;
+                            try { startLiveRelay(roomCode); } catch (_) {}
+                        }
+                    } else {
+                        liveRelayAloneSince = 0;
+                    }
+                }, 4000);
                 startLiveRoom();
+                mountDiceVideoUi();
             }
 
             // --- Initial Boot ---
